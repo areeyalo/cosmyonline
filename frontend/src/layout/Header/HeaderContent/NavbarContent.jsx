@@ -1,0 +1,359 @@
+import {
+  AppBar,
+  Badge,
+  Box,
+  Button,
+  ButtonBase,
+  Divider,
+  Drawer,
+  Fab,
+  FormControlLabel,
+  FormGroup,
+  IconButton,
+  Link,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Toolbar,
+  Typography,
+  styled,
+} from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
+import PersonIcon from "@mui/icons-material/Person";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import React, { useEffect, useState } from "react";
+import { tokens } from "../../../theme";
+import useScrollTrigger from "@mui/material/useScrollTrigger";
+import AutoGraphIcon from "@mui/icons-material/AutoGraph";
+import Avatar from "../../../components/@extends/Avatar";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import { Outlet } from "react-router-dom";
+import logoPath from "../../../assets/images/logos/logo.jpg";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+import SearchIcon from "@mui/icons-material/Search";
+import AccountCircle from "@mui/icons-material/AccountCircle";
+import MailIcon from "@mui/icons-material/Mail";
+import NotificationsIcon from "@mui/icons-material/Notifications";
+import MoreIcon from "@mui/icons-material/MoreVert";
+import DescriptionIcon from "@mui/icons-material/Description";
+const NavbarContent = (props) => {
+  const [username, setUsername] = useState("");
+  const [open, setOpen] = React.useState(false);
+
+  const drawerWidth = 240;
+  useEffect(() => {
+    setUsername(sessionStorage.getItem("username"));
+  });
+
+  const handleDrawerOpen = () => {
+    setOpen(true);
+  };
+  const handleDrawerClose = () => {
+    setOpen(false);
+  };
+
+  //Setting Park
+  const [anchorEl, setAnchorEl] = React.useState(null);
+  const [mobileMoreAnchorEl, setMobileMoreAnchorEl] = React.useState(null);
+
+  const isOpen = Boolean(anchorEl);
+  const isMenuOpen = Boolean(anchorEl);
+  const isMobileMenuOpen = Boolean(mobileMoreAnchorEl);
+
+  const handleProfileMenuOpen = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleMobileMenuClose = () => {
+    setMobileMoreAnchorEl(null);
+  };
+
+  const handleClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleMobileMenuOpen = (event) => {
+    setMobileMoreAnchorEl(event.currentTarget);
+  };
+
+  const menuList = [
+    { name: "Main", link: "/main", icon: <AutoGraphIcon /> },
+    {
+      name: "Profile",
+      link: "/profile",
+      icon: <PersonIcon />,
+    },
+  ];
+
+  const DrawerHeader = styled("div")(({ theme }) => ({
+    display: "flex",
+    alignItems: "center",
+    padding: theme.spacing(0, 1),
+    // necessary for content to be below app bar
+    ...theme.mixins.toolbar,
+    justifyContent: "flex-end",
+  }));
+
+  function ScrollTop(props) {
+    const { children, window } = props;
+    // Note that you normally won't need to set the window ref as useScrollTrigger
+    // will default to window.
+    // This is only being set here because the demo is in an iframe.
+    const trigger = useScrollTrigger({
+      target: window ? window() : undefined,
+      disableHysteresis: true,
+      threshold: 100,
+    });
+
+    const handleClick = (event) => {
+      const anchor = (event.target.ownerDocument || document).querySelector(
+        "#back-to-top-anchor"
+      );
+
+      if (anchor) {
+        anchor.scrollIntoView({
+          block: "center",
+        });
+      }
+    };
+  }
+  const mobileMenuId = "primary-search-account-menu-mobile";
+  const renderMobileMenu = (
+    <Menu
+      anchorEl={mobileMoreAnchorEl}
+      anchorOrigin={{
+        vertical: "top",
+        horizontal: "right",
+      }}
+      id={mobileMenuId}
+      keepMounted
+      transformOrigin={{
+        vertical: "top",
+        horizontal: "right",
+      }}
+      open={isMobileMenuOpen}
+      onClose={handleMobileMenuClose}
+      sx={{width:"101.3%"}}
+    >
+      <MenuItem>
+        <IconButton size="large" aria-label="show 4 new mails" color="inherit">
+          <Badge badgeContent={4} color="error">
+            <MailIcon />
+          </Badge>
+        </IconButton>
+        <p>Messages</p>
+      </MenuItem>
+      <MenuItem>
+        <IconButton
+          size="large"
+          aria-label="show 17 new notifications"
+          color="inherit"
+        >
+          <Badge badgeContent={17} color="error">
+            <NotificationsIcon />
+          </Badge>
+        </IconButton>
+        <p>Notifications</p>
+      </MenuItem>
+      <MenuItem onClick={handleProfileMenuOpen}>
+        <IconButton
+          size="large"
+          aria-label="account of current user"
+          aria-controls="primary-search-account-menu"
+          aria-haspopup="true"
+          color="inherit"
+        >
+          <AccountCircle />
+        </IconButton>
+        <p>Profile</p>
+      </MenuItem>
+    </Menu>
+  );
+  return (
+    <Box sx={{ flexGrow: 3, mt: -1, ml: -1, width: "101%", boxShadow: 0 }}>
+      <AppBar
+        position="static"
+        component="nav"
+        sx={{ boxShadow: 2, background: "none" }}
+      >
+        <Toolbar>
+          {/* <IconButton
+            size="large"
+            edge="start"
+            color="inherit"
+            aria-label="menu"
+            onClick={handleDrawerOpen}
+            sx={{ mr: 2 }}
+          >
+            <MenuIcon />
+          </IconButton> */}
+          <Link href="/main">
+            <img
+              src={logoPath}
+              style={{ height: "30px" }}
+              alt="Cosmy Online"
+            ></img>
+          </Link>
+
+          <Box sx={{ flexGrow: 1 }} />
+          <Box sx={{ display: { xs: "none", md: "flex" } }}>
+            {/* Add to Card */}
+            <IconButton
+              size="large"
+              aria-label="Shopping Card"
+              color="inherit"
+              href="/shoppingcard"
+            >
+              <Badge
+                badgeContent={4}
+                color="error"
+                anchorOrigin={{
+                  vertical: "bottom",
+                  horizontal: "right",
+                }}
+              >
+                <ShoppingCartIcon sx={{ color: "primary.main" }} />
+              </Badge>
+            </IconButton>
+            {/* Order History */}
+            <IconButton
+              size="large"
+              aria-label="History"
+              color="inherit"
+              href="/history"
+            >
+              <Badge
+                badgeContent={4}
+                color="error"
+                anchorOrigin={{
+                  vertical: "bottom",
+                  horizontal: "right",
+                }}
+              >
+                <DescriptionIcon sx={{ color: "primary.main" }} />
+              </Badge>
+            </IconButton>
+
+            {/* Notification */}
+            <IconButton
+              size="large"
+              aria-label="show 17 new notifications"
+              color="inherit"
+            >
+              <Badge
+                badgeContent={17}
+                color="error"
+                anchorOrigin={{
+                  vertical: "bottom",
+                  horizontal: "right",
+                }}
+                sx={{ fontSize: "10px" }}
+              >
+                <NotificationsIcon sx={{ color: "primary.main" }} />
+              </Badge>
+            </IconButton>
+
+            {/* Profile */}
+            <ButtonBase onClick={handleClick} sx={{ marginLeft: "6px" }}>
+              <Avatar size="sm"></Avatar>
+            </ButtonBase>
+            {/* End: Profile */}
+            {/* Menu Tab */}
+            <Menu
+              anchorEl={anchorEl}
+              open={isOpen}
+              onClose={handleClose}
+              id="positioned-demo-menu"
+              aria-labelledby="positioned-demo-button"
+              placement="bottom-end"
+            >
+              <MenuItem>
+                <FormGroup>
+                  <Button>Profile</Button>
+                </FormGroup>
+              </MenuItem>
+            </Menu>
+            {/* End: Menu Tab */}
+          </Box>
+
+          {/* Setting Part */}
+          {/* <IconButton href="#">
+            <ShoppingCartIcon sx={{ color: "primary.main" }} />
+          </IconButton> */}
+
+          {/* End: Setting Part    */}
+
+          <Box sx={{ display: { xs: "flex", md: "none" } }}>
+            <IconButton
+              size="large"
+              aria-label="show more"
+              aria-controls={mobileMenuId}
+              aria-haspopup="true"
+              onClick={handleMobileMenuOpen}
+              color="primary.main"
+            >
+              <MoreIcon />
+            </IconButton>
+          </Box>
+        </Toolbar>
+
+        {/* Scroll To Top */}
+        <ScrollTop {...props}>
+          <Fab size="small" aria-label="scroll back to top">
+            <KeyboardArrowUpIcon />
+          </Fab>
+        </ScrollTop>
+
+        {/* End: Scroll to Top */}
+      </AppBar>
+
+      {renderMobileMenu}
+      {/* sidebar */}
+      <Drawer
+        sx={{
+          width: drawerWidth,
+          flexShrink: 0,
+          "& .MuiDrawer-paper": {
+            width: drawerWidth,
+            boxSizing: "border-box",
+          },
+        }}
+        variant="persistent"
+        anchor="left"
+        open={open}
+      >
+        <DrawerHeader>
+          <IconButton onClick={handleDrawerClose}>
+            {tokens.direction === "ltr" ? (
+              <ChevronLeftIcon />
+            ) : (
+              <ChevronRightIcon />
+            )}
+          </IconButton>
+        </DrawerHeader>
+        <Divider />
+        <List>
+          {menuList.map((menu, index) => (
+            <ListItem key={menu.name} disablePadding>
+              <ListItemButton href={menu.link}>
+                <ListItemIcon>{menu.icon}</ListItemIcon>
+                <ListItemText primary={menu.name} />
+              </ListItemButton>
+            </ListItem>
+          ))}
+        </List>
+        <Divider />
+      </Drawer>
+      <Outlet />
+    </Box>
+  );
+};
+
+export default NavbarContent;
