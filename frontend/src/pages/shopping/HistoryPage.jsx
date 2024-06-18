@@ -32,7 +32,6 @@ const HistoryPage = () => {
         setFilter(status);
     };
 
-
     function createData(name, calories, fat, carbs, protein) {
         return { name, calories, fat, carbs, protein };
     }
@@ -42,6 +41,35 @@ const HistoryPage = () => {
         createData('2', 'XXX-0000-0015', '01 - 05 - 2024', '30,152,896.00', 'Pending'),
         createData('3', 'XXX-0000-0015', '01 - 05 - 2024', '1,000,452.26', 'Cancel'),
     ];
+
+    const pharse = [
+        { id: '1', point: 20000, disCount: 40 ,pointStat: 1},
+        { id: '2', point: 25000, disCount: 50 ,pointStat: 20001},
+     ];
+     const value = 4000; // Test Set Point to reward
+  
+     const getSortPointStat = (pharse, value) => {
+  
+        const items = pharse
+            .filter(item => item.pointStat < value)
+            .sort((a, b) => b.pointStat - a.pointStat);
+ 
+        return items.length > 0 ? items[0] : null;
+    };
+    
+    const item = getSortPointStat(pharse, value);
+    const totPoint = item.point;
+    const totDisCount = item.disCount;
+
+    const valuePoint = parseInt(value, 10);
+    const valueMaxPoint = parseInt(totPoint, 10);
+    
+    let  percenPoint = 0;
+
+    if (valueMaxPoint !== 0) {
+        percenPoint = (valuePoint / valueMaxPoint) * 100;
+    }
+    const percentagePoint = percenPoint;
 
     const filteredRows = filter === 'All' ? rows : rows.filter(row => row.protein === filter);
 
@@ -95,13 +123,13 @@ const HistoryPage = () => {
                             />
                             <CardContent sx={{ my: 25 }}>
                                 <Box sx={{ my: 5 }}>
-                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} ><CardGiftcardIcon /> 2000 / 20000</Typography>
-                                    <Typography sx={{ color: 'red', font: 'normal normal bold 18px NotoSansThai' }} ><DiscountIcon /> Discount 50 %</Typography>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} ><CardGiftcardIcon /> {value} / {totPoint}</Typography>
+                                    <Typography sx={{ color: 'red', font: 'normal normal bold 18px NotoSansThai' }} ><DiscountIcon /> Discount {totDisCount} %</Typography>
                                     <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
                                         <Box sx={{ my: 2,  width: '100%', mr: 1, position: 'relative' }}>
                                             <LinearProgress
                                                 variant="determinate"
-                                                value={20}
+                                                value={percentagePoint}
                                                 sx={{ height: '20px', borderRadius: 50 }}
                                             />
                                             <Box
@@ -116,9 +144,7 @@ const HistoryPage = () => {
                                                     justifyContent: 'center',
                                                 }}
                                             >
-                                                <Typography variant="body2"sx={{ color: 'white', font: 'normal normal bold 16px NotoSansThai' }} >{`${Math.round(
-                                                    20,
-                                                )}%`}</Typography>
+                                                <Typography variant="body2"sx={{ color: 'white', font: 'normal normal bold 16px NotoSansThai' }} >{`${percentagePoint.toFixed(0)}%`}</Typography>
                                             </Box>
                                         </Box>
                                     </Box>
@@ -226,7 +252,7 @@ const HistoryPage = () => {
                                                                 letterSpacing: '0px',
                                                                 width: '200px',
                                                                 height: '40px',
-                                                            }}
+                                                            }}  
                                                         >
                                                             {row.protein}
                                                         </Button>
