@@ -11,7 +11,8 @@ import {
     CardContent,
     CardMedia,
     Button,
-    Alert
+    Alert,
+    LinearProgress
 } from "@mui/material";
 import { styled } from '@mui/material/styles';
 import Table from '@mui/material/Table';
@@ -22,6 +23,8 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import FilePresentIcon from '@mui/icons-material/FilePresent';
+import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
+import DiscountIcon from '@mui/icons-material/Discount';
 const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
 
@@ -92,6 +95,35 @@ const HistoryPage = () => {
                             />
                             <CardContent sx={{ my: 25 }}>
                                 <Box sx={{ my: 5 }}>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} ><CardGiftcardIcon /> 2000 / 20000</Typography>
+                                    <Typography sx={{ color: 'red', font: 'normal normal bold 18px NotoSansThai' }} ><DiscountIcon /> Discount 50 %</Typography>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                        <Box sx={{ my: 2,  width: '100%', mr: 1, position: 'relative' }}>
+                                            <LinearProgress
+                                                variant="determinate"
+                                                value={20}
+                                                sx={{ height: '20px', borderRadius: 50 }}
+                                            />
+                                            <Box
+                                                sx={{
+                                                    top: 0,
+                                                    left: 0,
+                                                    bottom: 0,
+                                                    right: 0,
+                                                    position: 'absolute',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                }}
+                                            >
+                                                <Typography variant="body2"sx={{ color: 'white', font: 'normal normal bold 16px NotoSansThai' }} >{`${Math.round(
+                                                    20,
+                                                )}%`}</Typography>
+                                            </Box>
+                                        </Box>
+                                    </Box>
+                                </Box>
+                                <Box sx={{ my: 5 }}>
                                     <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} >{pro.name}</Typography>
                                 </Box>
                                 <Box sx={{ my: 3 }}>
@@ -101,7 +133,6 @@ const HistoryPage = () => {
                                     <Typography sx={{ color: '#254151', font: 'normal normal bold 16px NotoSansThai' }}>{pro.phone}</Typography>
                                 </Box>
                             </CardContent>
-
                         </>
                     ))}
                 </Box>
@@ -125,7 +156,7 @@ const HistoryPage = () => {
                         sx={{ font: 'normal normal bold 18px NotoSansThai' }}
                         onClick={() => handleFilterChange('Approved')}
                     >
-                        Approve
+                        Approved
                     </Button>
                     <Button
                         ariant={filter === 'Pending' ? 'contained' : 'text'}
@@ -143,7 +174,7 @@ const HistoryPage = () => {
                     </Button>
                     <Box p={5}>
                         <TableContainer component={Paper}>
-                            <Table sx={{ minWidth: 700}} aria-label="customized table">
+                            <Table sx={{ minWidth: 700 }} aria-label="customized table">
                                 <TableHead>
                                     <TableRow>
                                         <StyledTableCell align="center">#</StyledTableCell>
@@ -230,7 +261,6 @@ const HistoryPage = () => {
                         color="primary"
                         sx={{
                             font: 'normal normal bold 18px NotoSansThai',
-                            letterSpacing: '0px',
                             width: '500px',
                             height: '40px',
                         }} href="/main">New Order</Button>
