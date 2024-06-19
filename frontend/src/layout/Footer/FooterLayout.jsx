@@ -15,6 +15,7 @@ import LocationOnIcon from '@mui/icons-material/LocationOn';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import CallIcon from '@mui/icons-material/Call';
 import EmailIcon from '@mui/icons-material/Email';
+import logo from "../../assets/images/logos/logo_no_R_white.png";
 const FooterLayout = () => {
 
     return (
@@ -26,13 +27,13 @@ const FooterLayout = () => {
                         borderColor: '#003F51',
                     }}>
                     <Grid container spacing={2} p={1}>
-                        <Grid item lg={6}>
+                        <Grid item lg={5}>
                             <Box sx={{ my: 5, ml: 5 }}>
-                                <Typography sx={{ color: '#68939F', font: 'normal normal bold 16px NotoSansThai' }}>Contact Information</Typography>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 12px NotoSansThai' }}>
-                                    <LocationOnIcon fontSize="18" /> Thai Wacoal Public Company Limited (Wacoal Production Planning Division)
+                                <Typography sx={{ color: '#68939F', font: 'normal normal bold 14px NotoSansThai' }}>Contact Information</Typography>
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 14px NotoSansThai' }}>
+                                    <LocationOnIcon fontSize="20" /> Thai Wacoal Public Company Limited (Wacoal Production Planning Division)
                                 </Typography>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 12px NotoSansThai' }}>
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 14px NotoSansThai' }}>
                                     132 Soi Charoenrat 7, Bangklo, Bangkholaem, Bangkok 10120, Thailand
                                 </Typography>
                             </Box>
@@ -40,30 +41,29 @@ const FooterLayout = () => {
                         <Grid item lg={3}>
                             </Grid>
                         <Grid item lg={2}>
-                            <Box sx={{ my: 5, ml: 5 }}>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 12px NotoSansThai'}} align='left'>
-                                <AccessTimeIcon fontSize="18" />   Mon - Fri / 8.00 a.m. - 5.00 p.m.
+                            <Box sx={{ my: 5, ml: 5, justifyContent: 'flex-end' }}>
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 14px NotoSansThai'}} align='left'>
+                                <AccessTimeIcon fontSize="14" />   Mon - Fri / 8.00 a.m. - 5.00 p.m.
                                 </Typography>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 12px NotoSansThai' }} align='left'>
-                                <CallIcon fontSize="18" />   +66 2 689 8705
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 14px NotoSansThai' }} align='left'>
+                                <CallIcon fontSize="14" />   +66 2 689 8705
                                 </Typography>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 12px NotoSansThai'}} align='left'>
-                                <EmailIcon fontSize="18" />   kanlaya.loh@wacoal.co.th
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 14px NotoSansThai'}} align='left'>
+                                <EmailIcon fontSize="14" />   kanlaya.loh@wacoal.co.th
                                 </Typography>
                             </Box>
                         </Grid>
                         <Grid item lg={1}>
-                            <Box sx={{ my: 5, ml: 5 }}>
+                            <Box sx={{ my: 4, ml: 5, display: 'flex', justifyContent: 'center' }}>
                             <CardMedia
                                 sx={{
-                                    width: 70,
-                                    height: 70,
+                                    width: 80,
+                                    height: 80,
                                     opacity: 1,
-                                    borderRadius: 50,
                                     align:'left'
                                 }}
                                 component="img"
-                                image="https://pbs.twimg.com/media/FxmtpfSacAI8UBs?format=jpg&name=large"
+                                image={logo}
                             />
                             </Box>
                         </Grid>

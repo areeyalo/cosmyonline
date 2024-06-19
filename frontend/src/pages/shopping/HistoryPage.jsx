@@ -43,31 +43,36 @@ const HistoryPage = () => {
     ];
 
     const pharse = [
-        { id: '1', point: 20000, disCount: 40 ,pointStat: 1},
-        { id: '2', point: 25000, disCount: 50 ,pointStat: 20001},
-     ];
-     const value = 4000; // Test Set Point to reward
-  
-     const getSortPointStat = (pharse, value) => {
-  
+        { id: '1', point: 20000, disCount: 40, pointStat: 1 , setPoint: 1},
+        { id: '2', point: 25000, disCount: 50, pointStat: 20000, setPoint: 1 },
+        { id: '3', point: 20000, disCount: 40, pointStat: 1, setPoint: 2 },
+        { id: '4', point: 25000, disCount: 50, pointStat: 20000, setPoint: 2 },
+    ];
+    const value = 20001; 
+
+    const getSortPointStat = (pharse, value) => {
+
         const items = pharse
             .filter(item => item.pointStat < value)
             .sort((a, b) => b.pointStat - a.pointStat);
- 
+
         return items.length > 0 ? items[0] : null;
     };
-    
+
     const item = getSortPointStat(pharse, value);
     const totPoint = item.point;
     const totDisCount = item.disCount;
 
     const valuePoint = parseInt(value, 10);
     const valueMaxPoint = parseInt(totPoint, 10);
-    
-    let  percenPoint = 0;
+
+    let percenPoint = 0;
 
     if (valueMaxPoint !== 0) {
         percenPoint = (valuePoint / valueMaxPoint) * 100;
+
+    }if (valuePoint > valueMaxPoint){
+        percenPoint = 100;
     }
     const percentagePoint = percenPoint;
 
@@ -126,7 +131,7 @@ const HistoryPage = () => {
                                     <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} ><CardGiftcardIcon /> {value} / {totPoint}</Typography>
                                     <Typography sx={{ color: 'red', font: 'normal normal bold 18px NotoSansThai' }} ><DiscountIcon /> Discount {totDisCount} %</Typography>
                                     <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-                                        <Box sx={{ my: 2,  width: '100%', mr: 1, position: 'relative' }}>
+                                        <Box sx={{ my: 2, width: '100%', mr: 1, position: 'relative' }}>
                                             <LinearProgress
                                                 variant="determinate"
                                                 value={percentagePoint}
@@ -144,7 +149,7 @@ const HistoryPage = () => {
                                                     justifyContent: 'center',
                                                 }}
                                             >
-                                                <Typography variant="body2"sx={{ color: 'white', font: 'normal normal bold 16px NotoSansThai' }} >{`${percentagePoint.toFixed(0)}%`}</Typography>
+                                                <Typography variant="body2" sx={{ color: 'white', font: 'normal normal bold 16px NotoSansThai' }} >{`${percentagePoint.toFixed(0)}%`}</Typography>
                                             </Box>
                                         </Box>
                                     </Box>
@@ -216,23 +221,27 @@ const HistoryPage = () => {
                                         filteredRows.map((row) => {
                                             let statusColorClass = "";
                                             let buttonColor = "primary";
-
+                                            let color = "";
                                             switch (row.protein) {
                                                 case "Approved":
                                                     statusColorClass = "text-success";
                                                     buttonColor = "success";
+                                                    color = "success.main";
                                                     break;
                                                 case "Pending":
                                                     statusColorClass = "text-warning";
                                                     buttonColor = "warning";
+                                                    color = "warning.main";
                                                     break;
                                                 case "Cancel":
                                                     statusColorClass = "text-danger";
                                                     buttonColor = "error";
+                                                    color = "error.main";
                                                     break;
                                                 default:
                                                     statusColorClass = "";
                                                     buttonColor = "error";
+                                                    color = "error.main";
                                             }
 
                                             return (
@@ -244,18 +253,22 @@ const HistoryPage = () => {
                                                     <StyledTableCell align="left">{row.fat}</StyledTableCell>
                                                     <StyledTableCell align="left">฿ {row.carbs}</StyledTableCell>
                                                     <StyledTableCell align="center">
-                                                        <Button
-                                                            variant="contained"
-                                                            color={buttonColor}
-                                                            sx={{
-                                                                font: 'normal normal bold 18px NotoSansThai',
-                                                                letterSpacing: '0px',
-                                                                width: '200px',
-                                                                height: '40px',
-                                                            }}  
+                                                        <Box
+                                                           sx={{
+                                                            borderRadius: 1,
+                                                            bgcolor: color,
+                                                            color: 'secondary.contrastText',
+                                                            px: 2, 
+                                                            py: 1, 
+                                                            display: 'flex',
+                                                            justifyContent: 'center',
+                                                            alignItems: 'center',
+                                                            width: 'auto', 
+                                                            borderRadius: 50,
+                                                        }}
                                                         >
                                                             {row.protein}
-                                                        </Button>
+                                                        </Box>
                                                     </StyledTableCell>
                                                     <StyledTableCell align="center">
                                                         <Button
