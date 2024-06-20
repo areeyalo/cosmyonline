@@ -1,11 +1,312 @@
-import { Typography } from "@mui/material";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import {
+    Box,
+    Breadcrumbs,
+    Container,
+    Divider,
+    Grid,
+    Typography,
+    Card,
+    CardActionArea,
+    CardContent,
+    CardMedia,
+    Button,
+    Alert,
+    LinearProgress
+} from "@mui/material";
+import { styled } from '@mui/material/styles';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell, { tableCellClasses } from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Paper from '@mui/material/Paper';
+import FilePresentIcon from '@mui/icons-material/FilePresent';
+import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
+import DiscountIcon from '@mui/icons-material/Discount';
+const HistoryPage = () => {
+    const [filter, setFilter] = useState('All');
 
-const HistoryPage = ()=> {
+    const handleFilterChange = (status) => {
+        setFilter(status);
+    };
 
-    return(
-        <Typography>HistoryPage</Typography>
-    )
-}
+    function createData(name, calories, fat, carbs, protein) {
+        return { name, calories, fat, carbs, protein };
+    }
+
+    const rows = [
+        createData('1', 'XXX-0000-0000', '01 - 05 - 2024', '10,152,500.56', 'Approved'),
+        createData('2', 'XXX-0000-0015', '01 - 05 - 2024', '30,152,896.00', 'Pending'),
+        createData('3', 'XXX-0000-0015', '01 - 05 - 2024', '1,000,452.26', 'Cancel'),
+    ];
+
+    const pharse = [
+        { id: '1', point: 20000, disCount: 40, pointStat: 1 , setPoint: 1},
+        { id: '2', point: 25000, disCount: 50, pointStat: 20000, setPoint: 1 },
+        { id: '3', point: 20000, disCount: 40, pointStat: 1, setPoint: 2 },
+        { id: '4', point: 25000, disCount: 50, pointStat: 20000, setPoint: 2 },
+    ];
+    const value = 20001; 
+
+    const getSortPointStat = (pharse, value) => {
+
+        const items = pharse
+            .filter(item => item.pointStat < value)
+            .sort((a, b) => b.pointStat - a.pointStat);
+
+        return items.length > 0 ? items[0] : null;
+    };
+
+    const item = getSortPointStat(pharse, value);
+    const totPoint = item.point;
+    const totDisCount = item.disCount;
+
+    const valuePoint = parseInt(value, 10);
+    const valueMaxPoint = parseInt(totPoint, 10);
+
+    let percenPoint = 0;
+
+    if (valueMaxPoint !== 0) {
+        percenPoint = (valuePoint / valueMaxPoint) * 100;
+
+    }if (valuePoint > valueMaxPoint){
+        percenPoint = 100;
+    }
+    const percentagePoint = percenPoint;
+
+    const filteredRows = filter === 'All' ? rows : rows.filter(row => row.protein === filter);
+
+    const profile = [{
+        name: "Thanapon Kulket",
+        location: "132 Soi Charoenrat 7 Bangklo Bangkholaem Bangkok 10120 Thailand",
+        phone: "0123456789"
+    }]
+
+    const StyledTableCell = styled(TableCell)(({ theme }) => ({
+        [`&.${tableCellClasses.head}`]: {
+            backgroundColor: '#68939F',
+            color: theme.palette.common.white,
+            font: 'normal normal bold 18px NotoSansThai'
+        },
+        [`&.${tableCellClasses.body}`]: {
+            font: 'normal normal bold 16px NotoSansThai',
+            color: '#254151'
+        },
+    }));
+
+    const StyledTableRow = styled(TableRow)(({ theme }) => ({
+        '&:nth-of-type(odd)': {
+
+        },
+        // hide last border
+        '&:last-child td, &:last-child th': {
+            border: 0,
+        },
+    }));
+
+    return (
+        <Grid container lg={12} sx={{ minHeight: "100vh" }}>
+            <Grid item lg={2} mt={5} p={1}>
+                <Box sx={{ display: "flex", margin: "auto", flexDirection: "column" }}>
+                    {profile.map((pro) => (
+                        <>
+                            <CardMedia
+                                sx={{
+                                    width: 200,
+                                    height: 200,
+                                    position: 'absolute',
+                                    top: 120,
+                                    left: 45,
+                                    border: '11px solid #003F51',
+                                    opacity: 1,
+                                    borderRadius: 50,
+                                }}
+                                component="img"
+                                image="https://pbs.twimg.com/media/FxmtpfSacAI8UBs?format=jpg&name=large"
+                            />
+                            <CardContent sx={{ my: 25 }}>
+                                <Box sx={{ my: 5 }}>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} ><CardGiftcardIcon /> {value} / {totPoint}</Typography>
+                                    <Typography sx={{ color: 'red', font: 'normal normal bold 18px NotoSansThai' }} ><DiscountIcon /> Discount {totDisCount} %</Typography>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                        <Box sx={{ my: 2, width: '100%', mr: 1, position: 'relative' }}>
+                                            <LinearProgress
+                                                variant="determinate"
+                                                value={percentagePoint}
+                                                sx={{ height: '20px', borderRadius: 50 }}
+                                            />
+                                            <Box
+                                                sx={{
+                                                    top: 0,
+                                                    left: 0,
+                                                    bottom: 0,
+                                                    right: 0,
+                                                    position: 'absolute',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                }}
+                                            >
+                                                <Typography variant="body2" sx={{ color: 'white', font: 'normal normal bold 16px NotoSansThai' }} >{`${percentagePoint.toFixed(0)}%`}</Typography>
+                                            </Box>
+                                        </Box>
+                                    </Box>
+                                </Box>
+                                <Box sx={{ my: 5 }}>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} >{pro.name}</Typography>
+                                </Box>
+                                <Box sx={{ my: 3 }}>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{pro.location}</Typography>
+                                </Box>
+                                <Box sx={{ my: 3 }}>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 16px NotoSansThai' }}>{pro.phone}</Typography>
+                                </Box>
+                            </CardContent>
+                        </>
+                    ))}
+                </Box>
+
+            </Grid>
+            <Divider orientation="vertical" variant="middle" flexItem sx={{ borderColor: '#68939F' }} />
+            <Grid item lg={8}>
+                <Box p={5}>
+                    <Typography sx={{ color: '#254151', font: 'normal normal bold 32px NotoSansThai' }}>Order History</Typography>
+                </Box>
+                <Box p={5}>
+                    <Button
+                        variant={filter === 'All' ? 'contained' : 'text'}
+                        sx={{ font: 'normal normal bold 18px NotoSansThai' }}
+                        onClick={() => handleFilterChange('All')}
+                    >
+                        All
+                    </Button>
+                    <Button
+                        variant={filter === 'Approved' ? 'contained' : 'text'}
+                        sx={{ font: 'normal normal bold 18px NotoSansThai' }}
+                        onClick={() => handleFilterChange('Approved')}
+                    >
+                        Approved
+                    </Button>
+                    <Button
+                        ariant={filter === 'Pending' ? 'contained' : 'text'}
+                        sx={{ font: 'normal normal bold 18px NotoSansThai' }}
+                        onClick={() => handleFilterChange('Pending')}
+                    >
+                        Pending
+                    </Button>
+                    <Button
+                        variant={filter === 'Cancel' ? 'contained' : 'text'}
+                        sx={{ font: 'normal normal bold 18px NotoSansThai' }}
+                        onClick={() => handleFilterChange('Cancel')}
+                    >
+                        Cancel
+                    </Button>
+                    <Box p={5}>
+                        <TableContainer component={Paper}>
+                            <Table sx={{ minWidth: 700 }} aria-label="customized table">
+                                <TableHead>
+                                    <TableRow>
+                                        <StyledTableCell align="center">#</StyledTableCell>
+                                        <StyledTableCell align="left">Order ID</StyledTableCell>
+                                        <StyledTableCell align="left">Date Create</StyledTableCell>
+                                        <StyledTableCell align="left">Amount</StyledTableCell>
+                                        <StyledTableCell align="center">Status</StyledTableCell>
+                                        <StyledTableCell align="center">File</StyledTableCell>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                    {filteredRows.length > 0 ? (
+                                        filteredRows.map((row) => {
+                                            let statusColorClass = "";
+                                            let buttonColor = "primary";
+                                            let color = "";
+                                            switch (row.protein) {
+                                                case "Approved":
+                                                    statusColorClass = "text-success";
+                                                    buttonColor = "success";
+                                                    color = "success.main";
+                                                    break;
+                                                case "Pending":
+                                                    statusColorClass = "text-warning";
+                                                    buttonColor = "warning";
+                                                    color = "warning.main";
+                                                    break;
+                                                case "Cancel":
+                                                    statusColorClass = "text-danger";
+                                                    buttonColor = "error";
+                                                    color = "error.main";
+                                                    break;
+                                                default:
+                                                    statusColorClass = "";
+                                                    buttonColor = "error";
+                                                    color = "error.main";
+                                            }
+
+                                            return (
+                                                <StyledTableRow key={row.name}>
+                                                    <StyledTableCell align="center" className={statusColorClass}>
+                                                        {row.name}
+                                                    </StyledTableCell>
+                                                    <StyledTableCell align="left">{row.calories}</StyledTableCell>
+                                                    <StyledTableCell align="left">{row.fat}</StyledTableCell>
+                                                    <StyledTableCell align="left">฿ {row.carbs}</StyledTableCell>
+                                                    <StyledTableCell align="center">
+                                                        <Box
+                                                           sx={{
+                                                            borderRadius: 1,
+                                                            bgcolor: color,
+                                                            color: 'secondary.contrastText',
+                                                            px: 2, 
+                                                            py: 1, 
+                                                            display: 'flex',
+                                                            justifyContent: 'center',
+                                                            alignItems: 'center',
+                                                            width: 'auto', 
+                                                            borderRadius: 50,
+                                                        }}
+                                                        >
+                                                            {row.protein}
+                                                        </Box>
+                                                    </StyledTableCell>
+                                                    <StyledTableCell align="center">
+                                                        <Button
+                                                            variant="contained"
+                                                            color="warning"
+                                                            sx={{
+                                                                width: '10',
+                                                                height: '40px',
+                                                            }}
+                                                        >
+                                                            <FilePresentIcon />
+                                                        </Button>
+                                                    </StyledTableCell>
+                                                </StyledTableRow>
+                                            );
+                                        })
+                                    ) : (
+                                        <Alert key="warning" variant="warning" className="text-center">
+                                            Order Not Found.
+                                        </Alert>
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    </Box>
+                </Box>
+                <Box p={5} align="center">
+                    <Button variant="contained"
+                        color="primary"
+                        sx={{
+                            font: 'normal normal bold 18px NotoSansThai',
+                            width: '500px',
+                            height: '40px',
+                        }} href="/main">New Order</Button>
+                </Box>
+            </Grid>
+        </Grid>
+    );
+};
 
 export default HistoryPage;
