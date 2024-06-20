@@ -2,7 +2,6 @@ package com.business.cosmy.dto;
 
 import java.math.BigInteger;
 
-import com.business.cosmy.entity.Products;
 
 import lombok.Data;
 

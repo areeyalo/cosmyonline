@@ -8,6 +8,9 @@ import MinimalLayout from "../layout/MinimalLayout";
 import DashboardLayout from "../layout/Dashboard";
 import ShoppingCard from "../pages/shopping/ShoppingCard";
 import HistoryPage from "../pages/shopping/HistoryPage";
+import SideBarLayout from "../layout/Sidebar/SideBarLayout";
+import CategoryLayout from "../layout/Sidebar/CategoryLayout";
+import OrderComplete from "../pages/shopping/OrderComplate";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/MainPage")));
 
@@ -20,6 +23,10 @@ const MainRoutes = {
       element: <MainPageDefault />,
     },
     {
+      path: "sidebar",
+      element: <CategoryLayout/>,
+    },
+    {
       path: "profile",
       element: <ProfilePage />,
     },
@@ -30,7 +37,7 @@ const MainRoutes = {
     {
       path: "history",
       element: <HistoryPage />,
-    },
+    }
   ],
 };
 

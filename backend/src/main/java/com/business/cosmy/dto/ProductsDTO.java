@@ -13,10 +13,13 @@ public class ProductsDTO {
     private BigInteger productId;
     private String productName;
     private String productDesc;
-    private DecimalFormat price;
+    private DecimalFormat minPrice;
+    private DecimalFormat maxPrice;
+    private String currency;
+    private String currencyCode;
     private Integer productGroupId;
     private Date createdOnDate;
     private String flagDel;
     private ProductImages productImages;
-    
+
 }

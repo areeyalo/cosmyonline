@@ -1,0 +1,9 @@
+.categ-focus{
+    background: #68939F;
+    border-radius: 30px;
+    color: white;
+}
+
+.list-category:hover{
+    border-radius: 20px;
+}
