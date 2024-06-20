@@ -6,6 +6,8 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.checkerframework.checker.units.qual.A;
+import org.hibernate.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -31,6 +33,10 @@ public class ProductService {
             String sortBy) {
         Pageable paging = PageRequest.of(pageNo, pageSize, Sort.by(sortBy));
         List<Products> pagedResult = new ArrayList<Products>();
+        //enable product image flag = 0 only
+        Session session = entityManager.unwrap(Session.class);
+        session.enableFilter("filterFlag");
+
         if (productGroupId != null) {
             pagedResult = productRepository.findAllByFlagDelAndProductGroupId(flag_del, productGroupId, paging);
         } else {
@@ -48,6 +54,13 @@ public class ProductService {
     public Integer countTotal(String flag_del) {
         Integer totalRow = 0;
         totalRow = productRepository.findByFlagDel(flag_del).size();
+        return totalRow;
+    }
+
+    public Integer countTotalbyProductGroupId(String flag_del, Integer productGroupId) {
+        Integer totalRow = 0;
+        // totalRow = productRepository.findByFlagDel(flag_del).size();
+        totalRow = productRepository.findByFlagDelAndProductGroupId(flag_del, productGroupId).size();
         return totalRow;
     }
 
