@@ -1,0 +1,12 @@
+.card-component{
+    height:100%;
+    border-radius: 20px;
+}
+
+.image-media::before{
+    background-color: blue;
+}
+
+.chip-price{
+    background-color: "none";
+}

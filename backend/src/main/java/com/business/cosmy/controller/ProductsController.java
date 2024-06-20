@@ -3,10 +3,6 @@ package com.business.cosmy.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,14 +32,22 @@ public class ProductsController {
     @GetMapping("/list")
     public ResponseEntity<ProductResult> getAllProducts(
             @RequestParam(required = true) Integer pageNo,
-            @RequestParam(defaultValue = "20") Integer pageSize,           
+            @RequestParam(defaultValue = "20") Integer pageSize,
             @RequestParam(required = false) Integer productGroupId,
             @RequestParam(defaultValue = "productName", required = false) String sortBy) {
         List<Products> products = productService.getAllProducts("0", productGroupId, pageNo, pageSize, sortBy);
-        Integer totalRow = productService.countTotal("0");
+
+        Integer totalRow = 0;
+        if (productGroupId != null) {
+            totalRow = productService.countTotalbyProductGroupId("0", productGroupId);
+        } else {
+            totalRow = productService.countTotal("0");
+        }
+
         ProductResult result = new ProductResult();
         result.totalRow = totalRow;
         result.productList = products;
+        result.totalPage = (int) Math.ceil((float) totalRow / pageSize);
         return ResponseEntity.ok(result);
     }
 

@@ -9,6 +9,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.JavaType;
+import org.hibernate.annotations.ParamDef;
+import org.hibernate.annotations.Where;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.persistence.CascadeType;
@@ -39,11 +44,23 @@ public class Products {
     @Column(name = "PRODUCT_DESC")
     private String productDesc;
 
-    @Column(name = "PRICE")
-    private BigDecimal price;
+    @Column(name = "MIN_PRICE")
+    private BigDecimal minPrice;
+
+    @Column(name = "MAX_PRICE")
+    private BigDecimal maxPrice;
+
+    @Column(name="CURRENCY")
+    private String currency;
+
+    @Column(name="CURRENCY_CODE")
+    private String currencyCode;
 
     @Column(name = "PRODUCT_GROUP_ID")
     private Integer productGroupId;
+
+    @Column(name = "PRODUCT_TYPE_ID")
+    private Integer productTypeId;
 
     @Column(name = "CREATED_ON")
     private LocalDateTime createdOn;
@@ -51,8 +68,14 @@ public class Products {
     @Column(name = "FLAG_DEL")
     private String flagDel;
 
+    
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "PRODUCT_ID")
+    @Filter(name="filterFlag")
     private List<ProductImages> productImages;
+
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "PRODUCT_TYPE_ID", referencedColumnName = "PRODUCT_TYPE_ID")
+    private List<ProductType> productType;
 
 }
