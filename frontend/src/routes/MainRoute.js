@@ -6,7 +6,7 @@ import ProfilePage from "../pages/profile";
 import LoginPage from "../pages/authentication/LoginPage";
 import MinimalLayout from "../layout/MinimalLayout";
 import DashboardLayout from "../layout/Dashboard";
-import ShoppingCard from "../pages/shopping/ShoppingCard";
+import ShoppingCart from "../pages/shopping/ShoppingCart";
 import HistoryPage from "../pages/shopping/HistoryPage";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/MainPage")));
@@ -24,8 +24,8 @@ const MainRoutes = {
       element: <ProfilePage />,
     },
     {
-      path: "shoppingcard",
-      element: <ShoppingCard />,
+      path: "shoppingcart",
+      element: <ShoppingCart />,
     },
     {
       path: "history",

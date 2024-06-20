@@ -207,9 +207,9 @@ const NavbarContent = (props) => {
             {/* Add to Card */}
             <IconButton
               size="large"
-              aria-label="Shopping Card"
+              aria-label="Shopping Cart"
               color="inherit"
-              href="/shoppingcard"
+              href="/shoppingcart"
             >
               <Badge
                 badgeContent={4}
