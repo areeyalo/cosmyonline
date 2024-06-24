@@ -24,7 +24,7 @@ import {
     Modal
 } from "@mui/material";
 import OrderDetails from "../../components/OrderDetail/OrderDetail";
-import OrderSummary from "../../components/OrderSummary.jsx/OrderSummary";
+import OrderSummary from "../../components/OrderSummary/OrderSummary";
 const ShoppingCart = () => {
 
     const [open, setOpen] = React.useState(false);
@@ -57,7 +57,7 @@ const ShoppingCart = () => {
         border: '2px solid #000',
         boxShadow: 24,
         p: 4,
-      };
+    };
 
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
@@ -88,8 +88,8 @@ const ShoppingCart = () => {
                                 height: '40px',
                             }}
                             onClick={handleOpen} // ทำ modal pop up แสดง
-                            // href="/history"   // เลือก path ที่จะให้ไปแสดง
-                            >
+                        // href="/history"   // เลือก path ที่จะให้ไปแสดง
+                        >
                             Comfirm Order</Button>
                     </Box>
                     <Modal

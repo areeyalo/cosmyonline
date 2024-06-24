@@ -41,6 +41,12 @@ public class ProductImages {
     @Column(name = "FLAG_DEL")
     private String flagDel;
 
+    @Column(name = "IMAGE_HEAD")
+    private Integer imageHead;
+
+    @Column(name = "COLOR_CODE")
+    private String colorCode;
+
     // @ManyToOne(fetch = FetchType.LAZY, optional = false)
     // @JoinColumn(name = "productId", nullable = false)
     // @OnDelete(action = OnDeleteAction.CASCADE)

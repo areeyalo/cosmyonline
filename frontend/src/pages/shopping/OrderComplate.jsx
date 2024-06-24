@@ -24,7 +24,7 @@ import {
     Stack,
 } from "@mui/material";
 import OrderDetails from "../../components/OrderDetail/OrderDetail";
-import OrderSummary from "../../components/OrderSummary.jsx/OrderSummary";
+import OrderSummary from "../../components/OrderSummary/OrderSummary";
 
 const OrderComplete = () => {
     const { orderId } = useParams();

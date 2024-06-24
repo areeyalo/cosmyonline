@@ -44,12 +44,12 @@ const HistoryPage = () => {
     ];
 
     const pharse = [
-        { id: '1', point: 20000, disCount: 40, pointStat: 1 , setPoint: 1},
+        { id: '1', point: 20000, disCount: 40, pointStat: 1, setPoint: 1 },
         { id: '2', point: 25000, disCount: 50, pointStat: 20000, setPoint: 1 },
         { id: '3', point: 20000, disCount: 40, pointStat: 1, setPoint: 2 },
         { id: '4', point: 25000, disCount: 50, pointStat: 20000, setPoint: 2 },
     ];
-    const value = 20001; 
+    const value = 20001;
 
     const getSortPointStat = (pharse, value) => {
 
@@ -72,7 +72,7 @@ const HistoryPage = () => {
     if (valueMaxPoint !== 0) {
         percenPoint = (valuePoint / valueMaxPoint) * 100;
 
-    }if (valuePoint > valueMaxPoint){
+    } if (valuePoint > valueMaxPoint) {
         percenPoint = 100;
     }
     const percentagePoint = percenPoint;
@@ -255,18 +255,18 @@ const HistoryPage = () => {
                                                     <StyledTableCell align="left">฿ {row.carbs}</StyledTableCell>
                                                     <StyledTableCell align="center">
                                                         <Box
-                                                           sx={{
-                                                            borderRadius: 1,
-                                                            bgcolor: color,
-                                                            color: 'secondary.contrastText',
-                                                            px: 2, 
-                                                            py: 1, 
-                                                            display: 'flex',
-                                                            justifyContent: 'center',
-                                                            alignItems: 'center',
-                                                            width: 'auto', 
-                                                            borderRadius: 50,
-                                                        }}
+                                                            sx={{
+                                                                borderRadius: 1,
+                                                                bgcolor: color,
+                                                                color: 'secondary.contrastText',
+                                                                px: 2,
+                                                                py: 1,
+                                                                display: 'flex',
+                                                                justifyContent: 'center',
+                                                                alignItems: 'center',
+                                                                width: 'auto',
+                                                                borderRadius: 50,
+                                                            }}
                                                         >
                                                             {row.protein}
                                                         </Box>
@@ -279,7 +279,7 @@ const HistoryPage = () => {
                                                                 width: '10',
                                                                 height: '40px',
                                                             }}
-                                                             href={`/orderComplete/${row.calories}`}
+                                                            href={`/orderComplete/${row.calories}`}
                                                         >
                                                             <FilePresentIcon />
                                                         </Button>
