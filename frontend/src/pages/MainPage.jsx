@@ -56,7 +56,6 @@ const MainPage = () => {
       productGroupId
     )
       .then((result) => {
-        console.log(result);
         setProducts(result.productList);
         setPages(result.totalPage);
         dispatch(unLoading());
@@ -82,7 +81,7 @@ const MainPage = () => {
   };
 
   return (
-    <Grid container lg={12} md={12} sm={12} xs={12} sx={{ minHeight: "100vh" }}>
+    <Grid container lg={12} md={12} sm={12} xs={12} sx={{ minHeight: "73vh" }}>
       {/* <SideBarLayout productGroupId={productGroup} onItemClicked={handleItemClick} /> */}
       <Grid item lg={2} md={2} sm={3} xs={4} mt={5} p={1}>
         <Typography
@@ -171,6 +170,7 @@ const MainPage = () => {
                     ? ""
                     : ` - ${res.currencyCode}${res.maxPrice}`;
                 let priceText = minPrice + maxPrice;
+                let pathLocation = `product/${res.productId}`;
                 return (
                   <Grid
                     item
@@ -184,8 +184,8 @@ const MainPage = () => {
                   >
                     <Card className="card-component">
                       <CardActionArea
-                        href={res.productId}
-                        target="_blank"
+                        href={pathLocation}
+                        target="_self"
                         sx={{
                           backgroundColor: "#F1F1F1",
                           height: "100%",
@@ -292,7 +292,7 @@ const MainPage = () => {
           </Grid>
           {/*End: Product Part */}
           {/* Pagination2 */}
-          <Grid item lg={12} display="flex" sx={{ float: "right" }} mt={5}>
+          <Grid item lg={12} display="flex" sx={{ float: "right" }} mt={5} mb={5}>
             <Pagination
               count={pages}
               page={currentPage}
