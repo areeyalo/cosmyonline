@@ -37,7 +37,12 @@ const MainRoutes = {
     {
       path: "history",
       element: <HistoryPage />,
+    },
+    {
+      path: "ordercomplete" ,
+      element: <OrderComplete />,
     }
+
   ],
 };
 

@@ -91,7 +91,7 @@ const MainPage = () => {
           fontWeight={600}
           sx={{ marginLeft: "1rem", paddingBottom: "1rem" }}
         >
-          Category
+          Categoryssssssss
         </Typography>
 
         {/* List of Category */}
