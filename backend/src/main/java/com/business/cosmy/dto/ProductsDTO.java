@@ -17,7 +17,7 @@ public class ProductsDTO {
     private DecimalFormat maxPrice;
     private String currency;
     private String currencyCode;
-    private Integer productGroupId;
+    private Integer productTypeId;
     private Date createdOnDate;
     private String flagDel;
     private ProductImages productImages;
