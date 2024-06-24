@@ -149,16 +149,7 @@ const OrderSummary = () => {
                         </Typography>
                     </Box>
                 </Grid>
-            </Grid>
-            <Box align="center" sx={{ mt: 4 }}>
-                <Button variant="contained"
-                    color="primary"
-                    sx={{
-                        font: 'bold 18px NotoSansThai',
-                        width: '600px',
-                        height: '40px',
-                    }}>Comfirm Order</Button>
-            </Box>
+            </Grid>  
         </Grid>
     );
 };

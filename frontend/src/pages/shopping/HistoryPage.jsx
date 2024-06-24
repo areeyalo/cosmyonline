@@ -279,6 +279,7 @@ const HistoryPage = () => {
                                                                 width: '10',
                                                                 height: '40px',
                                                             }}
+                                                             href={`/orderComplete/${row.calories}`}
                                                         >
                                                             <FilePresentIcon />
                                                         </Button>

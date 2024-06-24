@@ -100,7 +100,6 @@ const OrderDetails = () => {
     return (
 
         <Grid item lg={12}>
-            <Box p={3}>
                 <TableContainer component={Card} sx={{ height: 'calc(100vh - 150px)', overflow: 'hidden',position:"relative" }}>
                     <Table stickyHeader aria-label="sticky table">
                         <TableHead>
@@ -214,7 +213,6 @@ const OrderDetails = () => {
                         </Table>
                     </TableContainer>
                 </TableContainer>
-            </Box>
         </Grid>
     );
 };
