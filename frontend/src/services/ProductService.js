@@ -3,12 +3,18 @@ const baseURL = process.env.REACT_APP_BASE_URL;
 
 const getProductList = async (pageNo, pageSize, sortBy,productGroupId)=>{
     ///api/products/list?pageNo=0&pageSize=2&sortBy=productName
-    return await axios.get(`${baseURL}/api/products/list?pageNo=${pageNo}&pageSize=${pageSize}&sortBy=${sortBy}&productGroupId=${productGroupId}`).then((response) => {
+    return await axios.get(`${baseURL}/api/products/list?pageNo=${pageNo}&pageSize=${pageSize}&sortBy=${sortBy}&productTypeId=${productGroupId}`).then((response) => {
         return response.data;
       });
 }
 
+const getProductDetail = async(productId)=>{
+    return await axios.get(`${baseURL}/api/products/${productId}`).then((response)=>{
+        return response.data;
+    })
+}
 const ProductService ={
-    getProductList
+    getProductList,
+    getProductDetail
 }
 export default ProductService;

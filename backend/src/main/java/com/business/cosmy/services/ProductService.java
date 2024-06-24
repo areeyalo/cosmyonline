@@ -38,7 +38,7 @@ public class ProductService {
         session.enableFilter("filterFlag");
 
         if (productGroupId != null) {
-            pagedResult = productRepository.findAllByFlagDelAndProductGroupId(flag_del, productGroupId, paging);
+            pagedResult = productRepository.findAllByFlagDelAndProductTypeId(flag_del, productGroupId, paging);
         } else {
             pagedResult = productRepository.findAllByFlagDel(flag_del,
                     paging);
@@ -57,11 +57,16 @@ public class ProductService {
         return totalRow;
     }
 
-    public Integer countTotalbyProductGroupId(String flag_del, Integer productGroupId) {
+    public Integer countTotalbyProductTypeId(String flag_del, Integer productGroupId) {
         Integer totalRow = 0;
         // totalRow = productRepository.findByFlagDel(flag_del).size();
-        totalRow = productRepository.findByFlagDelAndProductGroupId(flag_del, productGroupId).size();
+        totalRow = productRepository.findByFlagDelAndProductTypeId(flag_del, productGroupId).size();
         return totalRow;
+    }
+
+    public Products findProductByProductId(Integer productId){
+        Products product = productRepository.findProductByProductId(productId);
+        return product;
     }
 
 }

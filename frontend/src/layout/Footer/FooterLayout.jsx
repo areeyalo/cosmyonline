@@ -30,10 +30,10 @@ const FooterLayout = () => {
                         <Grid item lg={5}>
                             <Box sx={{ my: 5, ml: 5 }}>
                                 <Typography sx={{ color: '#68939F', font: 'normal normal bold 14px NotoSansThai' }}>Contact Information</Typography>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 14px NotoSansThai' }}>
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal 500 14px NotoSansThai' }}>
                                     <LocationOnIcon fontSize="20" /> Thai Wacoal Public Company Limited (Wacoal Production Planning Division)
                                 </Typography>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 14px NotoSansThai' }}>
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal 500 14px NotoSansThai' }}>
                                     132 Soi Charoenrat 7, Bangklo, Bangkholaem, Bangkok 10120, Thailand
                                 </Typography>
                             </Box>
@@ -42,13 +42,13 @@ const FooterLayout = () => {
                             </Grid>
                         <Grid item lg={2}>
                             <Box sx={{ my: 5, ml: 5, justifyContent: 'flex-end' }}>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 14px NotoSansThai'}} align='left'>
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal 500 14px NotoSansThai'}} align='left'>
                                 <AccessTimeIcon fontSize="14" />   Mon - Fri / 8.00 a.m. - 5.00 p.m.
                                 </Typography>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 14px NotoSansThai' }} align='left'>
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal 500 14px NotoSansThai' }} align='left'>
                                 <CallIcon fontSize="14" />   +66 2 689 8705
                                 </Typography>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal bold 14px NotoSansThai'}} align='left'>
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal 500 14px NotoSansThai'}} align='left'>
                                 <EmailIcon fontSize="14" />   kanlaya.loh@wacoal.co.th
                                 </Typography>
                             </Box>

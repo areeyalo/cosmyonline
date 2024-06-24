@@ -11,9 +11,10 @@ import com.business.cosmy.entity.Products;
 public interface ProductRepository extends PagingAndSortingRepository<Products, BigInteger>{
 
     List<Products> findAllByFlagDel(String flag_del, Pageable pageable);
-    List<Products> findAllByFlagDelAndProductGroupId(String flagDel, Integer productGroupId, Pageable pageable);
-    List<Products> findByFlagDelAndProductGroupId(String flagDel, Integer productGroupId);
+    List<Products> findAllByFlagDelAndProductTypeId(String flagDel, Integer productGroupId, Pageable pageable);
+    List<Products> findByFlagDelAndProductTypeId(String flagDel, Integer productGroupId);
     List<Products> findByFlagDel(String flagDel);
+    Products findProductByProductId(Integer productId);
 
 
 }
