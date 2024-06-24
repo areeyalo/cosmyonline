@@ -56,8 +56,6 @@ public class Products {
     @Column(name="CURRENCY_CODE")
     private String currencyCode;
 
-    @Column(name = "PRODUCT_GROUP_ID")
-    private Integer productGroupId;
 
     @Column(name = "PRODUCT_TYPE_ID")
     private Integer productTypeId;
@@ -77,5 +75,6 @@ public class Products {
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "PRODUCT_TYPE_ID", referencedColumnName = "PRODUCT_TYPE_ID")
     private List<ProductType> productType;
+
 
 }
