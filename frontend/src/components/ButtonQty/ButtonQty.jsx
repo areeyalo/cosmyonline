@@ -1,42 +1,35 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { ButtonGroup, Button, IconButton } from "@mui/material";
+import { ButtonGroup, Button, IconButton, TextField } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import { useSelector, useDispatch, useStore } from "react-redux";
 // import { increaseProduct, reduceProduct } from "../../redux/actions/cartAction";
 
 const ButtonQty = (props) => {
-  const store = useStore();
   const dispatch = useDispatch();
-  const [product, setProduct] = useState({});
+  const [qty, setQty] = useState(props.product);
 
-  const [qty, setQty] = useState(props.qty);
-  // const state = useSelector((state) => state.store.cart);
   console.log("ButtonQty", props.product);
 
-  // useEffect(() => {
-  //   setProduct(
-  //     state.find(
-  //       (el) =>
-  //         el.clothingCatId == props.product.clothingCatId &&
-  //         el.size == props.product.size
-  //     )
-  //   );
-  // }, []);
+  const addQty = () => {
+    setQty(qty + 1);
+  };
 
-  //   const removeQty = async (e) => {
-  //     await dispatch(reduceProduct(props.product));
-  //   };
+  const removeQty = () => {
+    if (qty > 0) {
+      setQty(qty - 1);
+    }
+  };
 
-  //   const addQtyCart = async (e) => {
-  //     await dispatch(increaseProduct(props.product));
-  //   };
+  const handleQtyChange = (event) => {
+    const value = parseInt(event.target.value, 10);
+    if (!isNaN(value)) {
+      setQty(value);
+    }
+  };
+
   return (
     <>
-      {/* <ButtonGroup
-        size="small"
-        variant="contained"
-      > */}
       <Button
         variant="contained"
         aria-label="remove"
@@ -48,16 +41,31 @@ const ButtonQty = (props) => {
           minWidth: 0,
           padding: 0,
         }}
-      // onClick={(e) => removeQty()}
+        onClick={removeQty}
       >
         <RemoveIcon />
       </Button>
-      <Button variant="text" sx={{
+      {/* <Button variant="text" sx={{
         font: 'normal normal bold 16px NotoSansThai',
+      }}>
+        {qty}
+      </Button> */}
 
-      }} >
-        {props.product}
-      </Button>
+      <TextField
+        sx={{
+          font: 'bold 16px NotoSansThai',
+          width: '70px',
+          '& .MuiOutlinedInput-root': {
+            '& fieldset': {
+              border: 'none',
+              borderBottom: '1px solid black',
+            },
+          },
+        }}
+        size="small"
+        value={qty}
+        onChange={handleQtyChange}
+      />
       <Button
         variant="contained"
         aria-label="add"
@@ -69,11 +77,10 @@ const ButtonQty = (props) => {
           minWidth: 0,
           padding: 0,
         }}
-      // onClick={(e) => addQtyCart(1)}
+        onClick={addQty}
       >
         <AddIcon />
       </Button>
-      {/* </ButtonGroup> */}
     </>
   );
 };

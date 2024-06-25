@@ -25,6 +25,7 @@ import {
 } from "@mui/material";
 import OrderDetails from "../../components/OrderDetail/OrderDetail";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
+import imgTest from "../../assets/images/product/WB7951.jpg";
 const ShoppingCart = () => {
 
     const [open, setOpen] = React.useState(false);
@@ -59,13 +60,47 @@ const ShoppingCart = () => {
         p: 4,
     };
 
+    const order = [{
+        productId: "WB3X26",
+        productDetail: [{
+            color: "BE",
+            imgProd: { imgTest },
+            sizeDetail: [{ size: "A2", price: 790, qty: 100, }, { size: "A3", price: 790, qty: 150, }]
+        }, {
+            color: "BL",
+            imgProd: { imgTest },
+            sizeDetail: [{ size: "A2", price: 790, qty: 100, }, { size: "A3", price: 790, qty: 150, }]
+        }]
+    }, {
+        productId: "WU3194",
+        productDetail: [{
+            imgProd: { imgTest },
+            color: "BE",
+            sizeDetail: [{ size: "A2", price: 790, qty: 150, }, { size: "A3", price: 790, qty: 150, }]
+        }]
+    }, {
+        productId: "WB7951",
+        productDetail: [{
+            imgProd: { imgTest },
+            color: "BL",
+            sizeDetail: [{ size: "A2", price: 790, qty: 150, }, { size: "A3", price: 790, qty: 150, }]
+        }]
+    }, {
+        productId: "WB3A14",
+        productDetail: [{
+            imgProd: { imgTest },
+            color: "GR",
+            sizeDetail: [{ size: "A2", price: 790, qty: 150, }, { size: "A3", price: 790, qty: 150, }]
+        }]
+    }]
+
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
             <Grid item lg={8}>
                 <Box p={3}>
                     <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Cart</Typography>
                     <Grid item xs={12} md={12} lg={12} xl={12} mt={2}>
-                        <OrderDetails />
+                        <OrderDetails  order={order}/>
                     </Grid>
                 </Box>
             </Grid>
@@ -78,7 +113,7 @@ const ShoppingCart = () => {
                     <Typography sx={{ color: '#254151', font: 'normal bold 16px NotoSansThai', mt: 2 }}>{formatPhoneNumber(profile.phone)}</Typography>
                 </Box>
                 <Grid p={2} item xs={12} md={12} lg={12} xl={12}>
-                    <OrderSummary />
+                    <OrderSummary order={order}/>
                     <Box align="center" sx={{ mt: 4 }}>
                         <Button variant="contained"
                             color="primary"

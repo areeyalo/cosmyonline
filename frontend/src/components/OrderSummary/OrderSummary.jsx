@@ -16,9 +16,9 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-import Grid2 from "@mui/material/Unstable_Grid2/Grid2";
 
-const OrderSummary = () => {
+const OrderSummary = (props) => {
+    const [order, setOrder] = useState(props.order);
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
             backgroundColor: '#68939F',
@@ -43,11 +43,24 @@ const OrderSummary = () => {
         },
     }));
 
-    const order = [
-        { productId: 'WB3X26', qty: 50, amount: 21250 },
-        { productId: 'WU3194', qty: 200, amount: 368200 },
-        { productId: 'WY1128', qty: 150, amount: 154150 }
-    ]
+    const calculateSummary = (productDetails) => {
+        let totalQty = 0;
+        let totalAmount = 0;
+
+        productDetails.forEach(detail => {
+            detail.sizeDetail.forEach(size => {
+                totalQty += size.qty;
+                totalAmount += size.price * size.qty;
+            });
+        });
+
+        return { totalQty, totalAmount };
+    };
+
+    const totalSum = order.reduce((sum, product) => {
+        const { totalAmount } = calculateSummary(product.productDetail);
+        return sum + totalAmount;
+      }, 0);
 
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
@@ -77,17 +90,18 @@ const OrderSummary = () => {
                     </TableHead>
                     <TableBody>
                         {order.length > 0 ? (
-                            order.map((row) => {
+                            order.map((product) => {
+                                const { totalQty, totalAmount } = calculateSummary(product.productDetail);
                                 return (
-                                    <StyledTableRow key={row.productId}>
+                                    <StyledTableRow key={product.productId}>
                                         <StyledTableCell align="left">
-                                            {row.productId}
+                                            {product.productId}
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
-                                            {row.qty}
+                                            {totalQty}
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
-                                            {row.amount}
+                                        ฿ {totalAmount.toLocaleString()}
                                         </StyledTableCell> 
                                     </StyledTableRow>
                                 );
@@ -120,7 +134,7 @@ const OrderSummary = () => {
                 <Grid item lg={6}>
                     <Box sx={{ justifyContent: 'flex-end' }}>
                         <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
-                            ฿ 548,658
+                        ฿ {totalSum.toLocaleString()}
                         </Typography>
                         <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
                             -
@@ -155,3 +169,4 @@ const OrderSummary = () => {
 };
 
 export default OrderSummary;
+

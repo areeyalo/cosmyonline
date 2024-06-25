@@ -22,8 +22,8 @@ import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import imgTest from "../../assets/images/product/WB7951.jpg";
 import ButtonQty from "../ButtonQty/ButtonQty";
 import DeleteIcon from '@mui/icons-material/Delete';
-const OrderDetails = () => {
-
+const OrderDetails = (props) => {
+    const [order, setOrder] = useState(props.order);
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
             fontWeight: "bold",
@@ -49,40 +49,6 @@ const OrderDetails = () => {
         },
     }));
 
-    const order = [{
-        productId: "WB3X26",
-        productDetail: [{
-            color: "BE",
-            imgProd: { imgTest },
-            sizeDetail: [{ size: "A2", price: 790, qty: 100, }, { size: "A3", price: 790, qty: 150, }]
-        }, {
-            color: "BL",
-            imgProd: { imgTest },
-            sizeDetail: [{ size: "A2", price: 790, qty: 100, }, { size: "A3", price: 790, qty: 150, }]
-        }]
-    }, {
-        productId: "WU3194",
-        productDetail: [{
-            imgProd: { imgTest },
-            color: "BE",
-            sizeDetail: [{ size: "A2", price: 790, qty: 150, }, { size: "A3", price: 790, qty: 150, }]
-        }]
-    }, {
-        productId: "WB7951",
-        productDetail: [{
-            imgProd: { imgTest },
-            color: "BL",
-            sizeDetail: [{ size: "A2", price: 790, qty: 150, }, { size: "A3", price: 790, qty: 150, }]
-        }]
-    }, {
-        productId: "WB3A14",
-        productDetail: [{
-            imgProd: { imgTest },
-            color: "GR",
-            sizeDetail: [{ size: "A2", price: 790, qty: 150, }, { size: "A3", price: 790, qty: 150, }]
-        }]
-    }]
-
     const calculateSummary = (productDetails) => {
         let totalQty = 0;
         let totalAmount = 0;
@@ -95,6 +61,24 @@ const OrderDetails = () => {
         });
 
         return { totalQty, totalAmount };
+    };
+
+    const removeProduct = (productIndex, detailIndex, sizeIndex) => {
+        setOrder(prevOrder => {
+            const updatedOrder = [...prevOrder];
+            const productDetails = updatedOrder[productIndex].productDetail;
+            const sizeDetails = productDetails[detailIndex].sizeDetail;
+
+            sizeDetails.splice(sizeIndex, 1);
+            if (sizeDetails.length === 0) {
+                productDetails.splice(detailIndex, 1);
+            }
+            if (productDetails.length === 0) {
+                updatedOrder.splice(productIndex, 1);
+            }
+
+            return updatedOrder;
+        });
     };
 
     return (
@@ -159,7 +143,7 @@ const OrderDetails = () => {
                                                                     className="font-01-14"
                                                                     aria-label="remove"
                                                                     size="small"
-                                                                    // onClick={(e) => removeQty()}
+                                                                    onClick={() => removeProduct(index, detailIdx, sizeIdx)}
                                                                     color="error"
                                                                 >
                                                                     <DeleteIcon />

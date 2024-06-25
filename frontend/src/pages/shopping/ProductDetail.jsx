@@ -4,8 +4,8 @@ import { useParams } from "react-router-dom";
 import ProductService from "../../services/ProductService";
 import { unLoading, showLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
-import imgTest from "../../assets/images/product/WB7951.jpg";
 import OrderSelect from "../../components/OrderSelect/OrderSelect.jsx";
+
 const ProductDetail = () => {
   const { productId } = useParams();
   const [product, setProduct] = useState([]);
@@ -25,12 +25,13 @@ const ProductDetail = () => {
         let filePath =
           result.productImages.length > 0
             ? result.productImages[0].filePath
-            : "./assets/images/products/noimage.jpg";
+            : "../assets/images/products/noimage.jpg";
+
         console.log(filePath)
         setFilePath(filePath);
         let color = result.productImages[0].colorCode
         const filteredImages = result.productImages.filter(image => image.imageHead === 0 && image.colorCode === color);
-        const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
+        const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);  
         setImgDetail(sortedImages);
       })
       .catch((err) => {
@@ -50,7 +51,7 @@ const ProductDetail = () => {
       (image) => image.colorCode === colorCode && image.imageHead === 1
     );
 
-    const newFilePath = selectedImage ? selectedImage.filePath : "./assets/images/products/noimage.jpg";
+    const newFilePath = selectedImage ? selectedImage.filePath : "../assets/images/products/noimage.jpg";
     setFilePath(newFilePath);
 
     const filteredImages = product.productImages.filter(
