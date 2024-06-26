@@ -10,8 +10,10 @@ import ShoppingCart from "../pages/shopping/ShoppingCart";
 import HistoryPage from "../pages/shopping/HistoryPage";
 import SideBarLayout from "../layout/Sidebar/SideBarLayout";
 import CategoryLayout from "../layout/Sidebar/CategoryLayout";
-import OrderComplete from "../pages/shopping/OrderComplate";
+import OrderComplete from "../pages/shopping/OrderComplete";
 import ProductDetail from "../pages/shopping/ProductDetail";
+import Testy from "../pages/shopping/Testy";
+
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/MainPage")));
 
@@ -45,6 +47,10 @@ const MainRoutes = {
     {
       path: "ordercomplete" ,
       element: <OrderComplete />,
+    },
+    {
+      path: "testy" ,
+      element: <Testy />,
     }
 
   ],
