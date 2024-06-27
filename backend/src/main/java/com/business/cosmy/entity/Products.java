@@ -76,5 +76,12 @@ public class Products {
     @JoinColumn(name = "PRODUCT_TYPE_ID", referencedColumnName = "PRODUCT_TYPE_ID")
     private List<ProductType> productType;
 
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "PRODUCT_ID")
+    private List<ProductCupSize> productCupSize;
 
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "PRODUCT_ID")
+    @Filter(name="filterFlagColor")
+    private List<ProductColors> productColors;
 }

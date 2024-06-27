@@ -47,6 +47,9 @@ public class ProductImages {
     @Column(name = "COLOR_CODE")
     private String colorCode;
 
+    @Column(name = "HEX_COLOR_CODE")
+    private String hexColorCode;
+
     // @ManyToOne(fetch = FetchType.LAZY, optional = false)
     // @JoinColumn(name = "productId", nullable = false)
     // @OnDelete(action = OnDeleteAction.CASCADE)
