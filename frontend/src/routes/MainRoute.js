@@ -10,12 +10,13 @@ import ShoppingCart from "../pages/shopping/ShoppingCart";
 import HistoryPage from "../pages/shopping/HistoryPage";
 import SideBarLayout from "../layout/Sidebar/SideBarLayout";
 import CategoryLayout from "../layout/Sidebar/CategoryLayout";
-import OrderComplete from "../pages/shopping/OrderComplete";
+import OrderComplete from "../pages/shopping/OrderComplate";
 import ProductDetail from "../pages/shopping/ProductDetail";
+import FooterLayout from "../layout/Footer/FooterLayout";
+import AppContent from "../layout/AppContent";
+import { Outlet } from "react-router-dom";
 import OrderError from "../pages/shopping/OrderError";
 import Testy from "../pages/shopping/Testy";
-
-
 const MainPageDefault = Loadable(lazy(() => import("../pages/MainPage")));
 
 const MainRoutes = {
@@ -38,26 +39,27 @@ const MainRoutes = {
       path: "shoppingcart",
       element: <ShoppingCart />,
     },
-    { path: "/product/:productId", 
-      element: <ProductDetail/> 
-    },
+    { path: "/product/:productId", element: <ProductDetail /> },
     {
       path: "history",
       element: <HistoryPage />,
     },
     {
-      path: "ordercomplete" ,
+      path: "ordercomplete/:orderId",
       element: <OrderComplete />,
     },
     {
-      path: "ordererror" ,
+      path: "ordercomplete",
+      element: <OrderComplete />,
+    },
+    {
+      path: "ordererror",
       element: <OrderError />,
     },
     {
-      path: "testy" ,
+      path: "testy",
       element: <Testy />,
-    }
-
+    },
   ],
 };
 
