@@ -47,6 +47,10 @@ const MainRoutes = {
     {
       path: "ordercomplete/:orderId",
       element: <OrderComplete/>,
+    },
+    {
+      path: "ordercomplete" ,
+      element: <OrderComplete />,
     }
   ]
 };
