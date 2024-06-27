@@ -168,13 +168,13 @@ const Testy = () => {
             <Grid p={5} container spacing={1} sx={{ mt: 1 }}>
               <Grid item xs={12} md={12} lg={6} xl={6} sx={{padding: "50px"}}>
                 <Box sx={{ justifyContent: "flex-start" }}>
-                  <Box sx={{ display: "flex"}}>
+                  <Box sx={{ display: "flex",  justifyContent: "space-between"}}>
                     <Typography
                       sx={{
                         color: "#003F51",
                         font: "bold 24px NotoSansThai",
                         mt: 1,
-                        justifyContent: "space-between"
+                       
                       }}
                       align="left"
                     >
