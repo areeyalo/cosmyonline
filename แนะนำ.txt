@@ -1,0 +1,29 @@
+npm i / npm install => install all library
+npm i <library_name> e.g. npm install react-dom --save
+
+
+
+
+react 
+npm start //ต้องเข้าไปที่ path ของ frontend
+
+
+backend 
+spring boot java
+mvn spring-boot:run // ต้องเข้าไปที่ path ของ backend
+
+lg
+
+<Box p={5}>
+                        <TableContainer component={Paper}>
+                            <Table sx={{ minWidth: 700 }} aria-label="customized table">
+                                <TableHead>
+                                    <TableRow>
+                                        <StyledTableCell align="center">#</StyledTableCell>
+                                        <StyledTableCell align="left">Order ID</StyledTableCell>
+                                        <StyledTableCell align="left">Date Create</StyledTableCell>
+                                        <StyledTableCell align="left">Amount</StyledTableCell>
+                                        <StyledTableCell align="center">Status</StyledTableCell>
+                                        <StyledTableCell align="center">File</StyledTableCell>
+                                    </TableRow>
+                                </TableHead>

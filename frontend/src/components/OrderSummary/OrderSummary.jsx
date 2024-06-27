@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { NumericFormat } from "react-number-format";
 import {
     Grid,
     TableContainer,
