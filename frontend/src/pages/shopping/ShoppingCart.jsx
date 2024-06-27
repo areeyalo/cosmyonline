@@ -88,8 +88,8 @@ const ShoppingCart = () => {
                                 width: '600px',
                                 height: '40px',
                             }}
-                            onClick={handleOpen} // ทำ modal pop up แสดง
-                            // href="/history"   // เลือก path ที่จะให้ไปแสดง
+                            //onClick={handleOpen} // ทำ modal pop up แสดง
+                            href="/ordercomplete"   // เลือก path ที่จะให้ไปแสดง
                             >
                             Comfirm Order</Button>
                     </Box>
