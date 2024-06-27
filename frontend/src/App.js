@@ -8,8 +8,9 @@ import router from "./routes/router";
 import store from "./redux/store/store";
 import Loading from "./backdrop/loading";
 import ScrollTop from "./components/third-party/ScollTop";
-import FooterLayout from "./layout/Footer/FooterLayout";
 import { Container } from "@mui/material";
+import FooterLayout from "./layout/Footer/FooterLayout";
+import AppContent from "./layout/AppContent";
 function App() {
   return (
     <ThemeProvider theme={tokens}>
@@ -17,9 +18,9 @@ function App() {
         <Provider store={store}>
           <Loading />
           <RouterProvider router={router}></RouterProvider>
+          <FooterLayout />
         </Provider>
       </ScrollTop>
-      <FooterLayout />
     </ThemeProvider>
   );
 }

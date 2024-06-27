@@ -13,8 +13,16 @@ const getProductDetail = async(productId)=>{
         return response.data;
     })
 }
+
+const getProductCupsize = async(productId)=>{
+    return await axios.get(`${baseURL}/api/products/cupsize/${productId}`).then((response)=>{
+        return response.data;
+    })
+}
+
 const ProductService ={
     getProductList,
-    getProductDetail
+    getProductDetail,
+    getProductCupsize
 }
 export default ProductService;

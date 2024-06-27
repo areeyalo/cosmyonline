@@ -28,7 +28,7 @@ const MainPage = () => {
   const [category, setCategory] = useState([]);
   const [pages, setPages] = useState(1);
   
-  const [pageSize, setPageSize] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const[currentPage, setCurrentPage] = useState(1);
   const[currentPage2, setCurrentPage2] = useState(1);
   const dispatch = useDispatch();

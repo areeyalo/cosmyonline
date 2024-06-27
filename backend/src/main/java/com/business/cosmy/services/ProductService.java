@@ -36,7 +36,8 @@ public class ProductService {
         //enable product image flag = 0 only
         Session session = entityManager.unwrap(Session.class);
         session.enableFilter("filterFlag");
-
+        session.enableFilter("filterFlagColor");
+        
         if (productGroupId != null) {
             pagedResult = productRepository.findAllByFlagDelAndProductTypeId(flag_del, productGroupId, paging);
         } else {
