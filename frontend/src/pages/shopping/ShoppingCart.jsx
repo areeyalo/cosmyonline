@@ -24,7 +24,7 @@ import {
     Modal
 } from "@mui/material";
 import OrderDetails from "../../components/OrderDetail/OrderDetail";
-import OrderSummary from "../../components/OrderSummary.jsx/OrderSummary";
+import OrderSummary from "../../components/OrderSummary/OrderSummary";
 import OrderComplete from "./OrderComplete";
 const ShoppingCart = () => {
 
