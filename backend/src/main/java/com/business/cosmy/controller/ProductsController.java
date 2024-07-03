@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
-@CrossOrigin(origins = "*", allowedHeaders = "*")
-@RequestMapping("/api/products")
+@CrossOrigin(origins = "*"products, allowedHeaders = "*")
+@RequestMapping("/api/")
 public class ProductsController {
 
     @Autowired
