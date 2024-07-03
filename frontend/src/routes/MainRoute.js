@@ -12,16 +12,19 @@ import SideBarLayout from "../layout/Sidebar/SideBarLayout";
 import CategoryLayout from "../layout/Sidebar/CategoryLayout";
 import OrderComplete from "../pages/shopping/OrderComplate";
 import ProductDetail from "../pages/shopping/ProductDetail";
-
+import AppContent from "../layout/AppContent";
+import { Outlet } from "react-router-dom";
+import OrderError from "../pages/shopping/OrderError";
+import Testy from "../pages/shopping/Testy";
 const MainPageDefault = Loadable(lazy(() => import("../pages/MainPage")));
 
 const MainRoutes = {
   path: "/",
-  element: <NavbarContent />,
+  element:  <NavbarContent />,
   children: [
     {
       path: "main",
-      element: <MainPageDefault />,
+      element: <MainPageDefault/>
     },
     {
       path: "sidebar",
@@ -35,9 +38,7 @@ const MainRoutes = {
       path: "shoppingcart",
       element: <ShoppingCart />,
     },
-    { path: "/product/:productId", 
-      element: <ProductDetail/> 
-    },
+    { path: "/product/:productId", element: <ProductDetail /> },
     {
       path: "history",
       element: <HistoryPage />,
@@ -45,8 +46,20 @@ const MainRoutes = {
     {
       path: "ordercomplete/:orderId",
       element: <OrderComplete/>,
+    },
+    {
+      path: "ordercomplete" ,
+      element: <OrderComplete />,
+    },
+    {
+      path: "ordererror",
+      element: <OrderError />,
+    },
+    {
+      path: "testy",
+      element: <Testy />,
     }
-  ],
+  ]
 };
 
 export default MainRoutes;

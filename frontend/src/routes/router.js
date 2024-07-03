@@ -3,6 +3,7 @@ import { createBrowserRouter, useRouteError } from "react-router-dom";
 import MainRoutes from "./MainRoute";
 import LoginRoutes from "./LoginRoutes";
 
+
 function ErrorPage() {
   const error = useRouteError();
   return (
@@ -11,6 +12,7 @@ function ErrorPage() {
     </h1>
   );
 }
+
 const router = createBrowserRouter([LoginRoutes, MainRoutes], {
   basename: "/",
 });

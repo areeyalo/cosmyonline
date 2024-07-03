@@ -2,6 +2,8 @@ package com.business.cosmy.entity;
 
 import java.math.BigInteger;
 
+import org.hibernate.annotations.FilterDef;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -13,14 +15,15 @@ import lombok.Data;
 @Entity
 @Table(name = "CM_MAS_COLORS")
 @Data
+@FilterDef(name="filterFlagColor", defaultCondition="FLAG_DEL = '0'")
 public class ProductColors {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "COLOR_ID")
     private BigInteger Id;
 
-    @Column(name="CUP_SIZE_ID")
-    private BigInteger cupSizeId;
+    @Column(name="PRODUCT_ID")
+    private String productId;
 
     @Column(name="COLOR_CODE")
     private String colorCode;
@@ -36,4 +39,6 @@ public class ProductColors {
 
     @Column(name="FLAG_DEL")
     private String flagDel;
+
+    
 }

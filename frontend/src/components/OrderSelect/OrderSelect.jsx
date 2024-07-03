@@ -134,10 +134,10 @@ const OrderSelect = (props) => {
             </TableContainer>
             <Grid item lg={12} sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
                 <Box sx={{ display: 'flex', gap: 2 }}>
-                    <Button variant="contained" sx={{ font: 'normal normal bold 18px NotoSansThai', width: '300px' }}>
+                    <Button variant="contained" sx={{ font: 'normal normal 500 18px NotoSansThai', width: '300px' }}>
                         Add to cart
                     </Button>
-                    <Button variant="contained" sx={{ font: 'normal normal bold 18px NotoSansThai', width: '300px' }}>
+                    <Button variant="contained" sx={{ font: 'normal normal 500 18px NotoSansThai', width: '300px' }}>
                         Continue Shopping
                     </Button>
                 </Box>

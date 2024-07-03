@@ -26,8 +26,8 @@ public class ProductImages {
     @Column(name="IMAGE_ID")
     private BigInteger imageId;
 
-    // @Column(name="PRODUCT_ID")
-    // private BigInteger productId;
+    @Column(name="PRODUCT_ID")
+    private BigInteger productId;
 
     @Column(name="IMAGE_NO")
     private Integer imageNo;
@@ -46,6 +46,9 @@ public class ProductImages {
 
     @Column(name = "COLOR_CODE")
     private String colorCode;
+
+    @Column(name = "HEX_COLOR_CODE")
+    private String hexColorCode;
 
     // @ManyToOne(fetch = FetchType.LAZY, optional = false)
     // @JoinColumn(name = "productId", nullable = false)

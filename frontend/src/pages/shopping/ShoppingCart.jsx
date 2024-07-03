@@ -26,6 +26,7 @@ import {
 import OrderDetails from "../../components/OrderDetail/OrderDetail";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
 import imgTest from "../../assets/images/product/WB7951.jpg";
+import OrderComplete from "./OrderComplete";
 const ShoppingCart = () => {
 
     const [open, setOpen] = React.useState(false);
@@ -122,9 +123,9 @@ const ShoppingCart = () => {
                                 width: '600px',
                                 height: '40px',
                             }}
-                            onClick={handleOpen} // ทำ modal pop up แสดง
-                        // href="/history"   // เลือก path ที่จะให้ไปแสดง
-                        >
+                            //onClick={handleOpen} // ทำ modal pop up แสดง
+                            href="/ordercomplete"   // เลือก path ที่จะให้ไปแสดง
+                            >
                             Comfirm Order</Button>
                     </Box>
                     <Modal
@@ -139,6 +140,7 @@ const ShoppingCart = () => {
                             </Typography>
                             <Typography id="modal-modal-description" sx={{ mt: 2 }}>
                                 Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
+                                <OrderComplete />
                             </Typography>
                         </Box>
                     </Modal>

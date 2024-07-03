@@ -1,5 +1,6 @@
 package com.business.cosmy.controller;
 
+import java.math.BigInteger;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,7 +57,7 @@ public class ProductsController {
     }
 
     @GetMapping("/{productId}")
-    public ResponseEntity<Products> getProductDetail(@PathVariable("productId") Integer productId)
+    public ResponseEntity<Products> getProductDetail(@PathVariable("productId") BigInteger productId)
             throws ResourceNotFoundException {
         Products product = productService.findProductByProductId(productId);
         if (product != null)

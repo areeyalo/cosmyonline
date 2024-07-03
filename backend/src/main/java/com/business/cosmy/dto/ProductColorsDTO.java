@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 public class ProductColorsDTO {
     private BigInteger colorId;
-    private BigInteger cupSizeId;
+    private BigInteger productId;
     private String colorCode;
     private String colorSap;
     private String colorDesc;

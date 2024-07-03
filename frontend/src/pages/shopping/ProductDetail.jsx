@@ -1,4 +1,11 @@
-import { Box, Grid, Typography, CardMedia, Button, CardActionArea } from "@mui/material";
+import {
+  Box,
+  Grid,
+  Typography,
+  CardMedia,
+  Button,
+  CardActionArea,
+} from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import ProductService from "../../services/ProductService";
@@ -9,6 +16,7 @@ import OrderSelect from "../../components/OrderSelect/OrderSelect.jsx";
 const ProductDetail = () => {
   const { productId } = useParams();
   const [product, setProduct] = useState([]);
+  const [colors, setColors] = useState([]);
   const [selectedColor, setSelectedColor] = useState("");
   const [filePath, setFilePath] = useState("");
   const [imgDetail, setImgDetail] = useState([]);
@@ -20,6 +28,7 @@ const ProductDetail = () => {
       .then((result) => {
         console.log(result.productImages);
         setProduct(result);
+        setColors(result.productColors);
         dispatch(unLoading());
 
         let filePath =
@@ -44,14 +53,16 @@ const ProductDetail = () => {
   }, []);
 
   const handleColorSelect = (colorCode) => {
-    console.log('Selected color:', colorCode);
+    console.log("Selected color:", colorCode);
     setSelectedColor(colorCode);
 
     const selectedImage = product.productImages.find(
       (image) => image.colorCode === colorCode && image.imageHead === 1
     );
 
-    const newFilePath = selectedImage ? selectedImage.filePath : "../assets/images/products/noimage.jpg";
+    const newFilePath = selectedImage
+      ? selectedImage.filePath
+      : "../assets/images/products/noimage.jpg";
     setFilePath(newFilePath);
 
     const filteredImages = product.productImages.filter(
@@ -62,12 +73,11 @@ const ProductDetail = () => {
     setImgDetail(sortedImages);
   };
 
-
-  const colors = [
-    { code: 'BE', name: 'BE' },
-    { code: 'NN', name: 'NN' },
-    { code: 'BL', name: 'BL' }
-  ]
+  // const colors = [
+  //   { code: "BE", name: "BE" },
+  //   { code: "NN", name: "NN" },
+  //   { code: "BL", name: "BL" },
+  // ];
 
   const handleImageClick = (filePath) => {
     setFilePath(filePath);
@@ -75,11 +85,9 @@ const ProductDetail = () => {
 
   return (
     <Grid container lg={12} sx={{ minHeight: "100vh" }}>
-      <Grid item lg={1} mt={4}>
-
-      </Grid>
+      <Grid item lg={1} mt={4}></Grid>
       <Grid item lg={4} mt={4}>
-        <Box sx={{ my: 4, ml: 5, display: 'flex', justifyContent: 'center' }}>
+        <Box sx={{ my: 4, ml: 5, display: "flex", justifyContent: "center" }}>
           <CardMedia
             component="img"
             image={filePath}
@@ -92,15 +100,23 @@ const ProductDetail = () => {
         </Box>
         <Box p={2} display="flex" flexDirection="row" alignItems="center">
           {imgDetail.map((color) => (
-            <CardActionArea key={color.imageId} onClick={() => handleImageClick(color.filePath)}>
+            <CardActionArea
+              key={color.imageId}
+              onClick={() => handleImageClick(color.filePath)}
+              sx={{
+                padding:"5px"
+              }}
+            >
               <CardMedia
                 component="img"
                 image={color.filePath}
-                alt="green iguana"
+                alt={color.fileName}
                 sx={{
                   objectFit: "scale-down",
                   maxHeight: "100px",
-                  width: '100%',
+                  width: "100%",
+                  borderRadius:"20px",
+                  border :"solid 1px #ccc"
                 }}
               />
             </CardActionArea>
@@ -109,61 +125,81 @@ const ProductDetail = () => {
       </Grid>
       <Grid item lg={6} mt={4}>
         <Box p={3}>
-          <Typography sx={{ color: '#003F51', font: 'bold 24px NotoSansThai' }}>{product.productName}</Typography>
-          <Typography sx={{ color: '#003F51', font: 'bold 24px NotoSansThai' }}>{product.productDesc}</Typography>
-          <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 3 }}>Color</Typography>
+          <Typography sx={{ color: "primary.main", font: "bold 24px NotoSansThai" }}>
+            {product.productName}
+          </Typography>
+          <Typography sx={{ color: "primary.main", font: "500 24px NotoSansThai" }}>
+            {product.productDesc}
+          </Typography>
+          <Typography
+            sx={{ color: "primary.main", font: "bold 16px NotoSansThai", mt: 3 }}
+          >
+            Color
+          </Typography>
         </Box>
         <Box p={2} display="flex" flexDirection="row" alignItems="center">
           {colors.map((color) => (
-            <Box key={color.code} textAlign="center" mx={1}>
+            <Box key={color.colorCode} textAlign="center" mx={1}>
               <Button
                 variant="contained"
-                onClick={() => handleColorSelect(color.code)}
+                onClick={() => handleColorSelect(color.colorCode)}
                 sx={{
-                  width: 50,
-                  height: 50,
-                  backgroundColor: color.code === 'BL' ? '#000' : color.code === 'BE' ? '#F0E0D6' : '#E8DCC9',
-                  color: '#fff',
-                  '&:hover': {
-                    backgroundColor: color.code === 'BL' ? '#333' : color.code === 'BE' ? '#E0CFC3' : '#D0B8A9',
+                  width: 60,
+                  height: 60,
+                  backgroundColor: color.hexColorCode,
+                  color: "#fff",
+                  "&:hover": {
+                    backgroundColor: color.hexColorCode,
                   },
+                  flexGrow: 3,
+                  boxShadow: "none",
+                  borderRadius: "10px",
+                  border: "1px solid #A1A1A1;",
                 }}
               />
-              <Typography sx={{ mt: 1, color: '#003F51', font: 'bold 14px NotoSansThai' }}>
-                {color.name}
+              <Typography
+                sx={{ mt: 1, color: "#003F51", font: "bold 14px NotoSansThai" }}
+              >
+                {color.colorCode}
               </Typography>
             </Box>
           ))}
         </Box>
-        <Box p={3} sx={{ borderBottom: '3px solid #68939F' }}>
-          <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai' }}>{selectedColor == "" ? "Code color" : selectedColor}</Typography>
+        <Box p={3} sx={{ borderBottom: "1px solid #68939F" }}>
+          <Typography sx={{ color: "#003F51", font: "600 16px NotoSansThai" }}>
+            {selectedColor == "" ? "CODE COLOR" : selectedColor}
+          </Typography>
         </Box>
-        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', p: 3 }}>Order</Typography>
+        <Typography
+          sx={{ color: "#003F51", font: "bold 20px NotoSansThai", p: 3 }}
+        >
+          Order
+        </Typography>
         {selectedColor == "" && (
           <Box mt={7} align="center">
-            <Typography sx={{ color: '#003F51', font: 'bold 38px NotoSansThai' }}>Select Color</Typography>
+            <Typography
+              sx={{ color: "#003F51", font: "bold 38px NotoSansThai" }}
+            >
+              Select Color
+            </Typography>
           </Box>
         )}
         {selectedColor != "" && (
           <Box p={3}>
-            <OrderSelect
-              productId={productId}
-            />
+            <OrderSelect productId={productId} />
           </Box>
         )}
       </Grid>
-      <Grid item lg={1} mt={4}>
-      </Grid>
-      <Grid item lg={1} mt={4}>
-      </Grid>
+      <Grid item lg={1} mt={4}></Grid>
+      <Grid item lg={1} mt={4}></Grid>
       <Grid item lg={10} mt={4}>
-        <Box p={3} sx={{ borderTop: '3px solid #68939F' }}>
-          <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai' }}>Product Description</Typography>
+        <Box p={3} sx={{ borderTop: "1px solid #68939F" }}>
+          <Typography sx={{ color: "#003F51", font: "bold 20px NotoSansThai" }}>
+            Product Description
+          </Typography>
         </Box>
       </Grid>
-      <Grid item lg={1} mt={4}>
-
-      </Grid>
+      <Grid item lg={1} mt={4}></Grid>
     </Grid>
   );
 };
