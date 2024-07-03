@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import {
     Grid,
@@ -18,6 +18,12 @@ import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 
 const OrderSummary = (props) => {
     const [order, setOrder] = useState(props.order);
+    const [carts, setCarts] = useState(props.carts);
+
+    useEffect(() => {
+        setCarts(props.carts);
+    }, [props.carts]);
+
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
             backgroundColor: '#68939F',
@@ -27,7 +33,7 @@ const OrderSummary = (props) => {
         },
         [`&.${tableCellClasses.body}`]: {
             font: "bold 16px NotoSansThai",
-            color:'#003F51'
+            color: '#003F51'
         },
     }));
 
@@ -42,24 +48,26 @@ const OrderSummary = (props) => {
         },
     }));
 
-    const calculateSummary = (productDetails) => {
+    const calculateSummary = (items) => {
         let totalQty = 0;
         let totalAmount = 0;
 
-        productDetails.forEach(detail => {
-            detail.sizeDetail.forEach(size => {
-                totalQty += size.qty;
-                totalAmount += size.price * size.qty;
-            });
+        items.forEach(size => {
+            totalQty += size.reqQty;
+            totalAmount += size.price * size.reqQty;
         });
+        
 
         return { totalQty, totalAmount };
-    };
+    }
 
-    const totalSum = order.reduce((sum, product) => {
-        const { totalAmount } = calculateSummary(product.productDetail);
-        return sum + totalAmount;
-      }, 0);
+    const totalSum = carts.reduce((sum, product) => {
+        product.productDetails.forEach(detail => {
+            const { totalAmount } = calculateSummary(detail.items);
+            sum += totalAmount; 
+        });
+        return sum;
+    }, 0);
 
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
@@ -88,23 +96,27 @@ const OrderSummary = (props) => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {order.length > 0 ? (
-                            order.map((product) => {
-                                const { totalQty, totalAmount } = calculateSummary(product.productDetail);
-                                return (
-                                    <StyledTableRow key={product.productId}>
-                                        <StyledTableCell align="left">
-                                            {product.productId}
-                                        </StyledTableCell>
-                                        <StyledTableCell align="right">
-                                            {totalQty}
-                                        </StyledTableCell>
-                                        <StyledTableCell align="right">
-                                        ฿ {totalAmount.toLocaleString()}
-                                        </StyledTableCell> 
-                                    </StyledTableRow>
-                                );
-                            })
+                        {carts.length > 0 ? (
+                            carts.map((product, index) => (
+                                product.productDetails.map((detail) => {
+                                    const { totalQty, totalAmount } = calculateSummary(detail.items);
+                                    return (
+                                        <React.Fragment key={detail.productId}>
+                                            <StyledTableRow key={detail.productId}>
+                                                <StyledTableCell align="left">
+                                                    {detail.productId} {detail.color}
+                                                </StyledTableCell>
+                                                <StyledTableCell align="right">
+                                                    {totalQty}
+                                                </StyledTableCell>
+                                                <StyledTableCell align="right">
+                                                    ฿ {totalAmount.toLocaleString()}
+                                                </StyledTableCell>
+                                            </StyledTableRow>
+                                        </React.Fragment>
+                                    );
+                                })
+                            ))
                         ) : (
                             <Alert key="warning" variant="warning" className="text-center">
                                 Order Not Found.
@@ -133,16 +145,16 @@ const OrderSummary = (props) => {
                 <Grid item lg={6}>
                     <Box sx={{ justifyContent: 'flex-end' }}>
                         <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
-                        ฿ {totalSum.toLocaleString()}
+                            ฿ {totalSum.toLocaleString()}
                         </Typography>
                         <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
                             -
                         </Typography>
                         <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
-                            ฿ 548,658
+                            -
                         </Typography>
                         <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1, mb: 1 }} align='right'>
-                            ฿ 56,241
+                            -
                         </Typography>
                     </Box>
                 </Grid>
@@ -158,11 +170,11 @@ const OrderSummary = (props) => {
                 <Grid item lg={6}>
                     <Box sx={{ justifyContent: 'flex-end' }}>
                         <Typography sx={{ color: '#003F51', font: 'bold 24px NotoSansThai' }} align='right'>
-                            ฿ 548,658
+                            ฿ {totalSum.toLocaleString()}
                         </Typography>
                     </Box>
                 </Grid>
-            </Grid>  
+            </Grid>
         </Grid>
     );
 };

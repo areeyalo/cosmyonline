@@ -20,13 +20,13 @@ const ProductDetail = () => {
   const [selectedColor, setSelectedColor] = useState("");
   const [filePath, setFilePath] = useState("");
   const [imgDetail, setImgDetail] = useState([]);
+
   const dispatch = useDispatch();
 
   const getProductDetail = async (productId) => {
     dispatch(showLoading());
     await ProductService.getProductDetail(productId)
-      .then((result) => {
-        console.log(result.productImages);
+      .then((result) => { 
         setProduct(result);
         setColors(result.productColors);
         dispatch(unLoading());
@@ -36,7 +36,6 @@ const ProductDetail = () => {
             ? result.productImages[0].filePath
             : "../assets/images/products/noimage.jpg";
 
-        console.log(filePath)
         setFilePath(filePath);
         let color = result.productImages[0].colorCode
         const filteredImages = result.productImages.filter(image => image.imageHead === 0 && image.colorCode === color);
@@ -48,12 +47,26 @@ const ProductDetail = () => {
         console.log(err);
       });
   };
+
+  const getProductColors = async (productId) => {
+    dispatch(showLoading());
+    await ProductService.getProductColors(productId)
+      .then((result) => {
+        setColors(result);
+        dispatch(unLoading()); 
+      })
+      .catch((err) => {
+        dispatch(unLoading());
+        console.log(err);
+      });
+  };
+
   useEffect(() => {
     getProductDetail(productId);
+    getProductColors(productId);
   }, []);
 
   const handleColorSelect = (colorCode) => {
-    console.log("Selected color:", colorCode);
     setSelectedColor(colorCode);
 
     const selectedImage = product.productImages.find(
@@ -71,19 +84,21 @@ const ProductDetail = () => {
 
     const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
     setImgDetail(sortedImages);
+
   };
 
   // const colors = [
-  //   { code: "BE", name: "BE" },
-  //   { code: "NN", name: "NN" },
-  //   { code: "BL", name: "BL" },
-  // ];
+  //   { code: 'BE', name: 'BE' },
+  //   { code: 'NN', name: 'NN' },
+  //   { code: 'BL', name: 'BL' }
+  // ]
 
   const handleImageClick = (filePath) => {
     setFilePath(filePath);
   };
 
   return (
+    
     <Grid container lg={12} sx={{ minHeight: "100vh" }}>
       <Grid item lg={1} mt={4}></Grid>
       <Grid item lg={4} mt={4}>
@@ -144,11 +159,11 @@ const ProductDetail = () => {
                 variant="contained"
                 onClick={() => handleColorSelect(color.colorCode)}
                 sx={{
-                  width: 60,
-                  height: 60,
+                  width: 50,
+                  height: 50,
                   backgroundColor: color.hexColorCode,
-                  color: "#fff",
-                  "&:hover": {
+                  color: '#fff',
+                  '&:hover': {
                     backgroundColor: color.hexColorCode,
                   },
                   flexGrow: 3,
@@ -157,9 +172,7 @@ const ProductDetail = () => {
                   border: "1px solid #A1A1A1;",
                 }}
               />
-              <Typography
-                sx={{ mt: 1, color: "#003F51", font: "bold 14px NotoSansThai" }}
-              >
+              <Typography sx={{ mt: 1, color: '#003F51', font: 'bold 14px NotoSansThai' }}>
                 {color.colorCode}
               </Typography>
             </Box>
@@ -170,12 +183,8 @@ const ProductDetail = () => {
             {selectedColor == "" ? "CODE COLOR" : selectedColor}
           </Typography>
         </Box>
-        <Typography
-          sx={{ color: "#003F51", font: "bold 20px NotoSansThai", p: 3 }}
-        >
-          Order
-        </Typography>
-        {selectedColor == "" && (
+        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', p: 3 }}>Order</Typography>
+        {!selectedColor && (
           <Box mt={7} align="center">
             <Typography
               sx={{ color: "#003F51", font: "bold 38px NotoSansThai" }}
@@ -184,11 +193,14 @@ const ProductDetail = () => {
             </Typography>
           </Box>
         )}
-        {selectedColor != "" && (
+        {/* {selectedColor && ( */}
           <Box p={3}>
-            <OrderSelect productId={productId} />
+            <OrderSelect
+              productId={productId}
+              selectedColor={selectedColor}
+            />
           </Box>
-        )}
+        {/* )} */}
       </Grid>
       <Grid item lg={1} mt={4}></Grid>
       <Grid item lg={1} mt={4}></Grid>

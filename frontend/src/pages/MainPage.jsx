@@ -74,6 +74,7 @@ const MainPage = () => {
     setProductGroup(catId);
     getProductList(0, pageSize, "productName", catId);
   };
+  
   const handlePageChange = (event, page) => {
     getProductList(page - 1, pageSize, "productName", productGroup);
     setCurrentPage(page);

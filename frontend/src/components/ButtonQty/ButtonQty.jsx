@@ -9,8 +9,6 @@ const ButtonQty = (props) => {
   const dispatch = useDispatch();
   const [qty, setQty] = useState(props.product);
 
-  console.log("ButtonQty", props.product);
-
   const addQty = () => {
     setQty(qty + 1);
   };

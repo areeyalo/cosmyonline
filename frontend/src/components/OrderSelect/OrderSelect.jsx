@@ -16,11 +16,24 @@ import {
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import ProductService from "../../services/ProductService";
+import CartsSerivce from "../../services/CartsSerivce";
 import { unLoading, showLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
+
 const OrderSelect = (props) => {
     const [productId, setProductId] = useState(props.productId);
     const [productCupsize, setProductCupsize] = useState([]);
+    const [addCart, setAddCart] = useState([]);
+    const [productName, setProductName] = useState(""); 
+    const [selectedColor, setSelectedColor] = useState(props.selectedColor); 
+    const customerId = "95847";
+    const [totalCarts, setTotalCarts] = useState("");
+
+    useEffect(() => {
+        setSelectedColor(props.selectedColor); 
+    }, [props.selectedColor]);
+
+    console.log(selectedColor)
     const dispatch = useDispatch();
 
     const getProductCupsize = async (productId) => {
@@ -29,6 +42,8 @@ const OrderSelect = (props) => {
             .then((result) => {
 
                 setProductCupsize(result.cupSize);
+                setProductId(result.productId); 
+                setSelectedColor(result.color); 
                 dispatch(unLoading());
             })
             .catch((err) => {
@@ -38,9 +53,8 @@ const OrderSelect = (props) => {
     };
     useEffect(() => {
         getProductCupsize(productId);
+        getProductList(customerId);
     }, []);
-
-    console.log(productCupsize.cupSize);
 
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
@@ -66,7 +80,65 @@ const OrderSelect = (props) => {
         },
     }));
 
+    const [formData, setFormData] = useState(
+        productCupsize.reduce((acc, curr) => {
+            acc[curr.id] = '';
+            return acc;
+        }, {})
+    );
 
+    const handleInputChange = (id, value) => {
+        setFormData((prev) => ({
+            ...prev,
+            [id]: value,
+        }));
+    };
+
+    const handleSubmit = async() => {
+        const items = productCupsize
+            .map((row) => ({
+                cup: row.cup,
+                size: row.size,
+                reqQty: parseInt(formData[row.id]) || 0,
+            }))
+            .filter((item) => item.reqQty > 0);
+
+        if (items.length > 0) {
+            const result = [
+                {
+                    productId: productId,
+                    color: selectedColor,
+                    items: items,
+                }
+            ];
+
+            if(totalCarts != 0) {
+                await CartsSerivce.createItemsCart(customerId, productId, selectedColor, items).then((res) => {
+                    console.log(res)
+                })
+            }else{
+                await CartsSerivce.createCart(customerId, result).then((res) => {
+                    console.log(res)
+              })
+            }
+        } else {
+            console.log("No items to add to the cart");
+        }
+    };
+
+    const getProductList = async (customerId) => {
+        dispatch(showLoading());
+        await CartsSerivce.getCartsByCustomerId(
+            customerId
+        ).then((res) => {
+            setTotalCarts(res.data[0].productDetails.length);  
+            dispatch(unLoading());
+        }).catch((err) => {
+            setTotalCarts("0");
+                dispatch(unLoading());
+                console.log(err);
+            });
+    };
 
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
@@ -113,13 +185,14 @@ const OrderSelect = (props) => {
                                         </StyledTableCell>
                                         <StyledTableCell align="right"></StyledTableCell>
                                         <StyledTableCell align="center">
-                                            <TextField
-                                                size="small"
-                                                id="outlined-required"
-                                                defaultValue=""
-                                                color="primary"
-                                                focused
-                                            />
+                                        <TextField
+                                            size="small"
+                                            id={`outlined-required-${row.id}`}
+                                            value={formData[row.id]}
+                                            onChange={(e) => handleInputChange(row.id, e.target.value)}
+                                            color="primary"
+                                            focused
+                                        />
                                         </StyledTableCell>
                                     </StyledTableRow>
                                 );
@@ -131,17 +204,21 @@ const OrderSelect = (props) => {
                         )}
                     </TableBody>
                 </Table>
+                <Grid item lg={12} sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
+                    <Box sx={{ display: 'flex', gap: 2 }}>
+                        <Button
+                            variant="contained"
+                            sx={{ font: 'normal normal bold 18px NotoSansThai', width: '300px' }}
+                            onClick={handleSubmit}
+                        >
+                            Add to cart
+                        </Button>
+                        <Button variant="contained" sx={{ font: 'normal normal bold 18px NotoSansThai', width: '300px' }}>
+                            Continue Shopping
+                        </Button>
+                    </Box>
+                </Grid>
             </TableContainer>
-            <Grid item lg={12} sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
-                <Box sx={{ display: 'flex', gap: 2 }}>
-                    <Button variant="contained" sx={{ font: 'normal normal 500 18px NotoSansThai', width: '300px' }}>
-                        Add to cart
-                    </Button>
-                    <Button variant="contained" sx={{ font: 'normal normal 500 18px NotoSansThai', width: '300px' }}>
-                        Continue Shopping
-                    </Button>
-                </Box>
-            </Grid>
         </Grid>
     );
 };

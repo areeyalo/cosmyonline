@@ -12,5 +12,5 @@ public interface ProductCupSizeRepository extends JpaRepository<ProductCupSize, 
     
     List<ProductCupSize> findAllByProductId(BigInteger productId);
     List<ProductCupSize> findAllByProductIdAndFlagDel(BigInteger productId, String flagDel);
-	ProductCupSize findByProductIdAndCupAndSize(BigInteger productId, String cup, String size);
+    ProductCupSize findByProductIdAndCupAndSize(BigInteger productId, String cup, String size);
 }
