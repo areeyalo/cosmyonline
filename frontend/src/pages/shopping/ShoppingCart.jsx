@@ -25,19 +25,39 @@ import {
 } from "@mui/material";
 import OrderDetails from "../../components/OrderDetail/OrderDetail";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
+import imgTest from "../../assets/images/product/WB7951.jpg";
 import OrderComplete from "./OrderComplete";
+import CartsSerivce from "../../services/CartsSerivce";
+import { useDispatch } from "react-redux";
+import { showLoading, unLoading } from "../../redux/action/loadingAction";
 const ShoppingCart = () => {
 
+    const customerId = "95847";
+    const [carts, setCarts] = useState([]);
     const [open, setOpen] = React.useState(false);
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
+    const dispatch = useDispatch();
 
-    const profile = {
-        name: "Thanapon Kulket",
-        branch: "Thai Wacoal Public Company Limited (Head office)",
-        location: "132 Soi Charoenrat 7 Bangklo Bangkholaem Bangkok 10120 Thailand",
-        phone: "0123456789"
-    }
+    useEffect(() => {
+        getProductList(customerId);
+    }, []);
+
+    const getProductList = async (customerId) => {
+        dispatch(showLoading());
+        await CartsSerivce.getCartsByCustomerId(
+            customerId
+        ).then((res) => {
+            setCarts(res.data);  
+            console.log(res.data.productDetails)
+            dispatch(unLoading());
+        }).catch((err) => {
+                setCarts([]);
+                dispatch(unLoading());
+                console.log(err);
+            });
+    };
+    console.log(carts)
 
     const formatPhoneNumber = (phoneNumber) => {
         const cleaned = ('' + phoneNumber).replace(/\D/g, '');
@@ -66,20 +86,21 @@ const ShoppingCart = () => {
                 <Box p={3}>
                     <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Cart</Typography>
                     <Grid item xs={12} md={12} lg={12} xl={12} mt={2}>
-                        <OrderDetails />
+                        <OrderDetails carts={carts}/>
                     </Grid>
                 </Box>
             </Grid>
             <Grid item lg={4} sx={{ borderLeft: '3px solid #68939F' }}>
+            {carts.map((cart, index) => (
                 <Box p={3}>
                     <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Company</Typography>
-                    <Typography sx={{ color: '#254151', font: 'bold 20px NotoSansThai', mt: 3 }}>{profile.name}</Typography>
-                    <Typography sx={{ color: '#254151', font: 'normal 16px NotoSansThai', mt: 2 }}>{profile.branch}</Typography>
-                    <Typography sx={{ color: '#254151', font: 'normal 16px NotoSansThai', mt: 1 }}>{profile.location}</Typography>
-                    <Typography sx={{ color: '#254151', font: 'normal bold 16px NotoSansThai', mt: 2 }}>{formatPhoneNumber(profile.phone)}</Typography>
+                    <Typography sx={{ color: '#254151', font: 'bold 20px NotoSansThai', mt: 3 }}>{cart.custName}</Typography>
+                    <Typography sx={{ color: '#254151', font: 'normal 16px NotoSansThai', mt: 1 }}>{cart.custAddress}</Typography>
+                    <Typography sx={{ color: '#254151', font: 'normal bold 16px NotoSansThai', mt: 2 }}>{formatPhoneNumber(cart.custPhone)}</Typography>
                 </Box>
+            ))}
                 <Grid p={2} item xs={12} md={12} lg={12} xl={12}>
-                    <OrderSummary />
+                    <OrderSummary carts={carts} />
                     <Box align="center" sx={{ mt: 4 }}>
                         <Button variant="contained"
                             color="primary"

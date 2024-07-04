@@ -23,7 +23,7 @@ public class ProductColors {
     private BigInteger Id;
 
     @Column(name="PRODUCT_ID")
-    private String productId;
+    private BigInteger productId;
 
     @Column(name="COLOR_CODE")
     private String colorCode;

@@ -1,5 +1,6 @@
 package com.business.cosmy.controller;
 
+import java.math.BigInteger;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.business.cosmy.entity.ProductColors;
 import com.business.cosmy.entity.Products;
 import com.business.cosmy.exception.ResourceNotFoundException;
 import com.business.cosmy.model.ProductResult;
@@ -56,7 +58,7 @@ public class ProductsController {
     }
 
     @GetMapping("/{productId}")
-    public ResponseEntity<Products> getProductDetail(@PathVariable("productId") Integer productId)
+    public ResponseEntity<Products> getProductDetail(@PathVariable("productId") BigInteger productId)
             throws ResourceNotFoundException {
         Products product = productService.findProductByProductId(productId);
         if (product != null)
@@ -64,6 +66,16 @@ public class ProductsController {
         else
             throw new ResourceNotFoundException("Product Not Found", HttpStatus.NO_CONTENT);
 
+    }
+
+    @GetMapping("/{productId}/colors")
+    public ResponseEntity<List<ProductColors>> getProductColors(@PathVariable("productId") BigInteger productId)
+    throws ResourceNotFoundException {
+        List<ProductColors> colors = productService.getProductColors(productId);
+        if( colors != null)
+            return ResponseEntity.ok(colors);
+        else
+            throw new ResourceNotFoundException("Product Not Found", HttpStatus.NO_CONTENT);
     }
 
 }

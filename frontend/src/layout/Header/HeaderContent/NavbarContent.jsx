@@ -212,7 +212,7 @@ const NavbarContent = (props) => {
               href="/shoppingcart"
             >
               <Badge
-                badgeContent={4}
+                badgeContent={1}
                 color="error"
                 anchorOrigin={{
                   vertical: "bottom",

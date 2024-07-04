@@ -15,7 +15,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.business.cosmy.entity.ProductColors;
 import com.business.cosmy.entity.Products;
+import com.business.cosmy.repositories.ProductColorsRepository;
 import com.business.cosmy.repositories.ProductRepository;
 
 import jakarta.persistence.EntityManager;
@@ -28,6 +30,9 @@ public class ProductService {
 
     @PersistenceContext
     private EntityManager entityManager;
+
+    @Autowired
+    ProductColorsRepository productColorsRepository;
 
     public List<Products> getAllProducts(String flag_del, Integer productGroupId, Integer pageNo, Integer pageSize,
             String sortBy) {
@@ -65,9 +70,13 @@ public class ProductService {
         return totalRow;
     }
 
-    public Products findProductByProductId(Integer productId){
+    public Products findProductByProductId(BigInteger productId){
         Products product = productRepository.findProductByProductId(productId);
         return product;
+    }
+
+    public List<ProductColors> getProductColors (BigInteger productId){
+        return productColorsRepository.findByProductIdAndFlagDel(productId,"0");
     }
 
 }
