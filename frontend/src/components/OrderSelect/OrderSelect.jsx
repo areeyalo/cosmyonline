@@ -82,15 +82,15 @@ const OrderSelect = (props) => {
 
     const [formData, setFormData] = useState(
         productCupsize.reduce((acc, curr) => {
-            acc[curr.id] = '';
+            acc[curr.cupSizeId] = '';
             return acc;
         }, {})
     );
 
-    const handleInputChange = (id, value) => {
+    const handleInputChange = (cupSizeId, value) => {
         setFormData((prev) => ({
             ...prev,
-            [id]: value,
+            [cupSizeId]: value,
         }));
     };
 
@@ -99,7 +99,7 @@ const OrderSelect = (props) => {
             .map((row) => ({
                 cup: row.cup,
                 size: row.size,
-                reqQty: parseInt(formData[row.id]) || 0,
+                reqQty: parseInt(formData[row.cupSizeId]) || 0,
             }))
             .filter((item) => item.reqQty > 0);
 
@@ -187,9 +187,9 @@ const OrderSelect = (props) => {
                                         <StyledTableCell align="center">
                                         <TextField
                                             size="small"
-                                            id={`outlined-required-${row.id}`}
-                                            value={formData[row.id]}
-                                            onChange={(e) => handleInputChange(row.id, e.target.value)}
+                                            id={`outlined-required-${row.cupSizeId}`}
+                                            value={formData[row.cupSizeId]}
+                                            onChange={(e) => handleInputChange(row.cupSizeId, e.target.value)}
                                             color="primary"
                                             focused
                                         />

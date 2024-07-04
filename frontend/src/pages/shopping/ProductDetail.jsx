@@ -87,12 +87,6 @@ const ProductDetail = () => {
 
   };
 
-  // const colors = [
-  //   { code: 'BE', name: 'BE' },
-  //   { code: 'NN', name: 'NN' },
-  //   { code: 'BL', name: 'BL' }
-  // ]
-
   const handleImageClick = (filePath) => {
     setFilePath(filePath);
   };
