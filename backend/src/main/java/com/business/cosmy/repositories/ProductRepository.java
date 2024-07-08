@@ -14,7 +14,7 @@ public interface ProductRepository extends PagingAndSortingRepository<Products, 
     List<Products> findAllByFlagDelAndProductTypeId(String flagDel, Integer productGroupId, Pageable pageable);
     List<Products> findByFlagDelAndProductTypeId(String flagDel, Integer productGroupId);
     List<Products> findByFlagDel(String flagDel);
-    Products findProductByProductId(Integer productId);
+    Products findProductByProductId(BigInteger productId);
 
 
 }

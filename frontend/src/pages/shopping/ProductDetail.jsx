@@ -1,4 +1,3 @@
-//สิ่งที่ต้องทำต่อคือกรุ๊ป พอกดกรุ๊ปอื่นก็ต้องแนะนำกรุ๊ปนั้นๆ
 import {
   Box,
   Button,
@@ -14,10 +13,9 @@ import React, { useEffect, useState } from "react";
 import { Card } from "reactstrap";
 import { useParams } from "react-router-dom";
 import ProductService from "../../services/ProductService";
-import ItemCategoryService from "../../services/ItemCategoryService"; 
+
 import { unLoading, showLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
-import imgTest from "../../assets/images/product/WB7951.jpg";
 import OrderSelect from "../../components/OrderSelect/OrderSelect.jsx";
 
 const ProductDetail = () => {
@@ -30,33 +28,61 @@ const ProductDetail = () => {
   const [imgDetail, setImgDetail] = useState([]);
   const dispatch = useDispatch();
 
-  const [productGroup, setProductGroup] = useState(1);
-  const [category, setCategory] = useState([]);
+  const [productGroup, setProductGroup] = useState(); //เก็บค่า productGroup
+  
   const [pages, setPages] = useState(1);
 
   const [pageSize, setPageSize] = useState(20);
   const [currentPage, setCurrentPage] = useState(1);
 
-  const getCategoryList = async () => {
+  
+
+  useEffect(() => {
+    //get product detail
+    getProductDetail(productId);
+
+  }, [productId], []);
+
+  useEffect(() => {
+    getProductList(0, pageSize, "productName", productGroup);
+  }, [pageSize,productGroup]); //หาตามหน้า ตามประเภท
+  
+
+  const getProductDetail = async (productId) => {
     dispatch(showLoading());
-    try {
-      const response = await ItemCategoryService.getItemCategorylist();
-      setCategory(response.data);
-    } catch (err) {
-      console.log(err);
-    } finally {
-      dispatch(unLoading());
-    }
+    await ProductService.getProductDetail(productId)
+      .then((result) => { 
+        setProduct(result);
+        console.log(result); //แสดง result ออกมาดู
+        setProductGroup(result.productTypeId) //เอา productTypeId ที่อยู่ใน result มาเซ็ทค่าใน setProductGroup --> productGroup มีประเภทตาม productId นั้น ๆ
+        setColors(result.productColors);
+        dispatch(unLoading());
+
+        let filePath =
+          result.productImages.length > 0
+            ? result.productImages[0].filePath
+            : "../assets/images/products/noimage.jpg";
+
+        setFilePath(filePath);
+        let color = result.productImages[0].colorCode
+        const filteredImages = result.productImages.filter(image => image.imageHead === 0 && image.colorCode === color);
+        const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);  
+        setImgDetail(sortedImages);
+      })
+      .catch((err) => {
+        dispatch(unLoading());
+        console.log(err);
+      });
   };
 
-  const getProductList = async (pageNo, pageSize, sortBy, productGroupId) => {
+  const getProductList = async (pageNo, pageSize, sortBy, productGroup) => {
     dispatch(showLoading());
     try {
       const result = await ProductService.getProductList(
         pageNo,
         pageSize,
         sortBy,
-        productGroupId
+        productGroup
       );
       setProducts(result.productList);
       setPages(result.totalPage);
@@ -67,59 +93,23 @@ const ProductDetail = () => {
     }
   };
 
+  const getProductColors = async (productId) => {
+    dispatch(showLoading());
+    await ProductService.getProductColors(productId)
+      .then((result) => {
+        setColors(result);
+        dispatch(unLoading()); 
+      })
+      .catch((err) => {
+        dispatch(unLoading());
+        console.log(err);
+      });
+  };
+
   useEffect(() => {
-    getCategoryList();
-    //get product detail
-    getProductDetail(productId);
-    getProductType(productId);
-    getProductList(0, pageSize, "productName", productGroup);
-  }, [productId], []);
-
-  const handleClick = (catId) => {
-    setProductGroup(catId);
-    getProductList(0, pageSize, "productName", catId);
-  };
-
-  const getProductType = async (productId) => {
-    dispatch(showLoading());
-    try {
-      const result = await ProductService.getProductDetail(productId);
-      setProductGroup(result.productGroup);
-    }catch (err) {
-      console.log(err);
-    } finally {
-      dispatch(unLoading());
-    }
-  };
-
-  
-
-  const getProductDetail = async (productId) => {
-    dispatch(showLoading());
-    try {
-      const result = await ProductService.getProductDetail(productId);
-      setProduct(result);
-      setColors(result.productColors);
-
-      let filePath =
-        result.productImages.length > 0
-          ? result.productImages[0].filePath
-          : "../assets/images/products/noimage.jpg";
-      setFilePath(filePath);
-
-      let color = result.productImages[0].colorCode;
-      const filteredImages = result.productImages.filter(
-        (image) => image.imageHead === 0 && image.colorCode === color
-      );
-      const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
-      setImgDetail(sortedImages);
-    } catch (err) {
-      console.log(err);
-    } finally {
-      dispatch(unLoading());
-    }
-  };
-
+    
+    getProductColors(productId);
+  }, []);
 
   const handleColorSelect = (colorCode) => {
     setSelectedColor(colorCode);
@@ -139,6 +129,7 @@ const ProductDetail = () => {
 
     const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
     setImgDetail(sortedImages);
+
   };
 
   const handleImageClick = (filePath) => {
@@ -146,6 +137,7 @@ const ProductDetail = () => {
   };
 
   return (
+    
     <Grid container lg={12} sx={{ minHeight: "100vh" }}>
       <Grid item lg={1} mt={4}></Grid>
       <Grid item lg={4} mt={4}>
@@ -206,11 +198,11 @@ const ProductDetail = () => {
                 variant="contained"
                 onClick={() => handleColorSelect(color.colorCode)}
                 sx={{
-                  width: 60,
-                  height: 60,
+                  width: 50,
+                  height: 50,
                   backgroundColor: color.hexColorCode,
-                  color: "#fff",
-                  "&:hover": {
+                  color: '#fff',
+                  '&:hover': {
                     backgroundColor: color.hexColorCode,
                   },
                   flexGrow: 3,
@@ -219,9 +211,7 @@ const ProductDetail = () => {
                   border: "1px solid #A1A1A1;",
                 }}
               />
-              <Typography
-                sx={{ mt: 1, color: "#003F51", font: "bold 14px NotoSansThai" }}
-              >
+              <Typography sx={{ mt: 1, color: '#003F51', font: 'bold 14px NotoSansThai' }}>
                 {color.colorCode}
               </Typography>
             </Box>
@@ -232,12 +222,8 @@ const ProductDetail = () => {
             {selectedColor === "" ? "CODE COLOR" : selectedColor}
           </Typography>
         </Box>
-        <Typography
-          sx={{ color: "#003F51", font: "bold 20px NotoSansThai", p: 3 }}
-        >
-          Order
-        </Typography>
-        {selectedColor === "" && (
+        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', p: 3 }}>Order</Typography>
+        {!selectedColor && (
           <Box mt={7} align="center">
             <Typography
               sx={{ color: "#003F51", font: "bold 38px NotoSansThai" }}
@@ -246,11 +232,14 @@ const ProductDetail = () => {
             </Typography>
           </Box>
         )}
-        {selectedColor !== "" && (
+        {/* {selectedColor && ( */}
           <Box p={3}>
-            <OrderSelect productId={productId} />
+            <OrderSelect
+              productId={productId}
+              selectedColor={selectedColor}
+            />
           </Box>
-        )}
+        {/* )} */}
       </Grid>
       <Grid item lg={1} mt={4}></Grid>
       <Grid item lg={1} mt={4}></Grid>

@@ -10,7 +10,7 @@ import ShoppingCart from "../pages/shopping/ShoppingCart";
 import HistoryPage from "../pages/shopping/HistoryPage";
 import SideBarLayout from "../layout/Sidebar/SideBarLayout";
 import CategoryLayout from "../layout/Sidebar/CategoryLayout";
-import OrderComplete from "../pages/shopping/OrderComplate";
+import OrderComplete from "../pages/shopping/OrderComplete";
 import ProductDetail from "../pages/shopping/ProductDetail";
 import AppContent from "../layout/AppContent";
 import { Outlet } from "react-router-dom";
