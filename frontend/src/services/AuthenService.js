@@ -27,6 +27,6 @@ const login = async (username, password) => {
         });
 }
 const authendService = {
-    login
+    login,
 }
 export default authendService;
