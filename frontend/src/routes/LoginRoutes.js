@@ -30,7 +30,7 @@ const LoginRoutes = {
     {
       path: "/forgotpassword",
       element: <ForgotPassword />,
-    },
+    }
   ],
 };
 

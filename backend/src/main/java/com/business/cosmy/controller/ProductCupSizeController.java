@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.entity.ProductCupSize;
-import com.business.cosmy.entity.Products;
 import com.business.cosmy.exception.ResourceNotFoundException;
 import com.business.cosmy.model.ProductCupSizeResult;
 import com.business.cosmy.services.ProductCupSizeService;

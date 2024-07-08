@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Avatar,
   Box,
@@ -27,6 +27,7 @@ import authendService from "../../services/AuthenService";
 import EventBus from "../../common/EventBus";
 import logo from "../../assets/images/logos/wacoal_logo.png";
 import logoPath from "../../assets/images/logos/logo.jpg";
+import TokenService from "../../services/TokenService";
 const LinkStyled = styled(Link)(() => ({
   height: "70px",
   width: "180px",
@@ -60,9 +61,16 @@ const override = {
   left: "50%",
 };
 
-export default function LoginPage() {
+export default function LoginPage(props) {
+  const accessToken = TokenService.getAccessToken();
   const dispatch = useDispatch();
 
+  useEffect(() => {
+    console.log("accessToken: ", accessToken);
+    if (accessToken.length > 0) {
+      window.location.href = "/main";
+    }
+  }, []);
   const handleSubmit = async (event) => {
     dispatch(showLoading());
 
@@ -78,9 +86,24 @@ export default function LoginPage() {
       });
     if (result) {
       console.log(result);
-      sessionStorage.setItem("username", result.username); //set session username
-      dispatch(unLoading());
-      window.location.href = "/main";
+      localStorage.setItem("username", result.username); //set session username
+      TokenService.setAccessToken(result.accessToken);
+      let access_token = result.accessToken;
+      if (access_token == null || access_token.length == 0) {
+        dispatch(unLoading());
+        Swal.fire({
+          title: "Error!",
+          text: "Username or Password is not corrected. Please try again.",
+          icon: "error",
+          confirmButtonText: "OK",
+        }).then((result) => {
+          if (result.isConfirmed) {
+          }
+        });
+      } else {
+        dispatch(unLoading());
+        window.location.href = "/main";
+      }
     }
   };
   function handleErrorResponse(error) {
@@ -117,7 +140,7 @@ export default function LoginPage() {
         backgroundSize: "cover",
         backgroundPosition: "right top",
         minHeight: "100vh",
-        display:"flex"
+        display: "flex",
       }}
     >
       <CssBaseline />
@@ -130,10 +153,14 @@ export default function LoginPage() {
         md={6}
         sm={10}
         xs={12}
-        sx={{ backgroundColor: "white", borderRadius: "15px", height: "36rem", margin:"4rem 0.5rem 0.5rem 0.5rem", }}
+        sx={{
+          backgroundColor: "white",
+          borderRadius: "15px",
+          height: "36rem",
+          margin: "4rem 0.5rem 0.5rem 0.5rem",
+        }}
         boxShadow={3}
       >
-      
         <Box p={4}>
           <Box sx={{ display: "flex" }}>
             <img src={logoPath} alt="Logo" height="55px" />
