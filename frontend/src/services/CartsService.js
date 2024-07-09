@@ -19,11 +19,29 @@ const createItemsCart = (customerId,productId,color,body)=>{
     );
 }
 
+//Update reqQty in cart
+const updateReqQty = (customerId,productId,color,itemRequests)=>{
+    return axios.put(`${baseURL}/api/carts/updateqty/${customerId}/products/${productId}/color/${color}/items`,
+        itemRequests
+    );
+}
+
+//Delete item in cart
+const delItem = (customerId, productId, color, cup, size) => {
+    return axios.delete(`${baseURL}/api/carts/removeItem/${customerId}/products/${productId}/color/${color}/items`, {
+        params: {
+            cup: cup,
+            size: size
+        }
+    });
+};
 
 const CartsSerivce = {
     getCartsByCustomerId,
     createCart,
     createItemsCart,
+    updateReqQty,
+    delItem,
 }
 
 export default CartsSerivce;

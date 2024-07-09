@@ -104,7 +104,7 @@ const OrderSummary = (props) => {
                                         <React.Fragment key={detail.productId}>
                                             <StyledTableRow key={detail.productId}>
                                                 <StyledTableCell align="left">
-                                                    {detail.productId} {detail.color}
+                                                    {detail.productName} {detail.color}
                                                 </StyledTableCell>
                                                 <StyledTableCell align="right">
                                                     {totalQty}

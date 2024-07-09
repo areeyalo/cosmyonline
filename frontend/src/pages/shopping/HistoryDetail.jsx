@@ -26,7 +26,7 @@ import {
 import OrderDetails from "../../components/OrderDetail/OrderDetail";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
 
-const OrderComplete = () => {
+const HistoryDetail = () => {
     const { orderId } = useParams();
 
     const rows = [
@@ -43,7 +43,7 @@ const OrderComplete = () => {
 
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
-            <Grid item lg={8}>
+            {/* <Grid item lg={8}>
                 <Box p={3}>
                     <OrderDetails />
                 </Box>
@@ -75,7 +75,7 @@ const OrderComplete = () => {
                     </Grid>
                 </Grid>
                 <Box p={3}>
-                    <OrderSummary />
+                     <OrderSummary />
                     {row.status === 'Pending' && (
                     <Box align="center" sx={{ mt: 4 }}>
                         <Button variant="contained"
@@ -98,9 +98,9 @@ const OrderComplete = () => {
                             href="/history">Back</Button>
                     </Box>
                 </Box>
-            </Grid>
+            </Grid> */}
         </Grid>
     )
 }
 
-export default OrderComplete;
+export default HistoryDetail;

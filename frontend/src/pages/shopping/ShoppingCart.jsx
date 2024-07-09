@@ -25,9 +25,8 @@ import {
 } from "@mui/material";
 import OrderDetails from "../../components/OrderDetail/OrderDetail";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
-import imgTest from "../../assets/images/product/WB7951.jpg";
 import OrderComplete from "./OrderComplete";
-import CartsSerivce from "../../services/CartsSerivce";
+import CartsSerivce from "../../services/CartsService";
 import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 const ShoppingCart = () => {

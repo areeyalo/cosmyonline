@@ -16,7 +16,7 @@ import {
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import ProductService from "../../services/ProductService";
-import CartsSerivce from "../../services/CartsSerivce";
+import CartsService from "../../services/CartsService";
 import { unLoading, showLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 
@@ -113,11 +113,11 @@ const OrderSelect = (props) => {
             ];
 
             if(totalCarts != 0) {
-                await CartsSerivce.createItemsCart(customerId, productId, selectedColor, items).then((res) => {
+                await CartsService.createItemsCart(customerId, productId, selectedColor, items).then((res) => {
                     console.log(res)
                 })
             }else{
-                await CartsSerivce.createCart(customerId, result).then((res) => {
+                await CartsService.createCart(customerId, result).then((res) => {
                     console.log(res)
               })
             }
@@ -128,7 +128,7 @@ const OrderSelect = (props) => {
 
     const getProductList = async (customerId) => {
         dispatch(showLoading());
-        await CartsSerivce.getCartsByCustomerId(
+        await CartsService.getCartsByCustomerId(
             customerId
         ).then((res) => {
             setTotalCarts(res.data[0].productDetails.length);  

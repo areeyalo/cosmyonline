@@ -23,6 +23,7 @@ import com.business.cosmy.repositories.ProductCupSizeRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.ProfileRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CartsService {
@@ -177,5 +178,50 @@ public class CartsService {
             System.out.println("Cart not found for customerId: " + customerId);
         }
     }
+    
+    public Carts updateReqQty(Integer customerId, BigInteger productId, String color, List<ItemRequest> itemRequests) {
+        Optional<Carts> optionalCarts = cartsRepository.findByCustomerId(customerId);
 
+        if (optionalCarts.isPresent()) {
+            Carts cart = optionalCarts.get();
+
+            cart.getProductDetails().forEach(productDetail -> {
+                if (productDetail.getProductId().equals(productId) && productDetail.getColor().equals(color)) {
+                    productDetail.getItems().forEach(item -> {
+                        itemRequests.forEach(itemRequest -> {
+                            if (item.getCup().equals(itemRequest.getCup()) && item.getSize().equals(itemRequest.getSize())) {
+                                item.setReqQty(itemRequest.getReqQty());
+                            }
+                        });
+                    });
+                }
+            });
+
+            return cartsRepository.save(cart);
+        } else {
+            throw new RuntimeException("Cart not found");
+        }
+    }
+    
+    @Transactional
+    public void removeItem(Integer customerId, BigInteger productId, String color, String cup, String size) {
+        Optional<Carts> optionalCart = cartsRepository.findByCustomerId(customerId);
+
+        if (optionalCart.isPresent()) {
+            Carts cart = optionalCart.get();
+            List<ProductDetail> productDetailsList = cart.getProductDetails();
+
+            productDetailsList.forEach(productDetail -> {
+                if (productDetail.getProductId().equals(productId) && productDetail.getColor().equals(color)) {
+                    List<CartItem> items = productDetail.getItems();
+
+                    items.removeIf(item -> item.getCup().equals(cup) && item.getSize().equals(size));
+                }
+            });
+
+            cartsRepository.save(cart);
+        } else {
+            throw new RuntimeException("Cart not found");
+        }
+    }
 }

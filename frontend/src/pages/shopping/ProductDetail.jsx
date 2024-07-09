@@ -60,6 +60,8 @@ const ProductDetail = () => {
         console.log(err);
       });
   };
+  console.log("products ",product)
+  console.log("productType ",product.productTypeId)
 
   useEffect(() => {
     getProductDetail(productId);
