@@ -41,13 +41,18 @@ import MailIcon from "@mui/icons-material/Mail";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import MoreIcon from "@mui/icons-material/MoreVert";
 import DescriptionIcon from "@mui/icons-material/Description";
+import LogoutIcon from "@mui/icons-material/Logout";
+import { useDispatch } from "react-redux";
+import { showLoading, unLoading } from "../../../redux/action/loadingAction";
+import TokenService from "../../../services/TokenService";
 const NavbarContent = (props) => {
+  const dispatch = useDispatch();
   const [username, setUsername] = useState("");
   const [open, setOpen] = React.useState(false);
 
   const drawerWidth = 240;
   useEffect(() => {
-    setUsername(sessionStorage.getItem("username"));
+    setUsername(localStorage.getItem("username"));
   });
 
   const handleDrawerOpen = () => {
@@ -57,6 +62,13 @@ const NavbarContent = (props) => {
     setOpen(false);
   };
 
+  const handleLogout = () => {
+    dispatch(showLoading());
+    // clear all local storage
+    TokenService.clearLocalStorage();
+    dispatch(unLoading());
+    window.location.href = "/";
+  };
   //Setting Park
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [mobileMoreAnchorEl, setMobileMoreAnchorEl] = React.useState(null);
@@ -89,6 +101,11 @@ const NavbarContent = (props) => {
       name: "Profile",
       link: "/profile",
       icon: <PersonIcon />,
+    },
+    {
+      name: "Log Out",
+      link: "/",
+      icon: <LogoutIcon />,
     },
   ];
 
@@ -140,7 +157,7 @@ const NavbarContent = (props) => {
       }}
       open={isMobileMenuOpen}
       onClose={handleMobileMenuClose}
-      sx={{width:"101.3%"}}
+      sx={{ width: "101.3%" }}
     >
       <MenuItem>
         <IconButton size="large" aria-label="show 4 new mails" color="inherit">
@@ -277,6 +294,8 @@ const NavbarContent = (props) => {
               <MenuItem>
                 <FormGroup>
                   <Button>Profile</Button>
+                  <Divider />
+                  <Button onClick={handleLogout}>Log Out</Button>
                 </FormGroup>
               </MenuItem>
             </Menu>

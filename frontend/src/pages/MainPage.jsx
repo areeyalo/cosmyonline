@@ -21,8 +21,22 @@ import ItemCategoryService from "../services/ItemCategoryService";
 import "../assets/css/main.css";
 import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../redux/action/loadingAction";
+import TokenService from "../services/TokenService";
 
 const MainPage = () => {
+  const dispatch = useDispatch();
+  const accessToken = TokenService.getAccessToken();
+
+  //check session
+  dispatch(showLoading());
+  if(accessToken.length <= 0){
+    window.location.href = "/";
+  }else{
+    dispatch(unLoading());
+  }
+  //end check session
+
+
   const [products, setProducts] = useState([]);
   const [productGroup, setProductGroup] = useState(1);
   const [category, setCategory] = useState([]);
@@ -31,7 +45,7 @@ const MainPage = () => {
   const [pageSize, setPageSize] = useState(20);
   const[currentPage, setCurrentPage] = useState(1);
   const[currentPage2, setCurrentPage2] = useState(1);
-  const dispatch = useDispatch();
+  
 
   //list category
   const getCategoryList = async () => {
