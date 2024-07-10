@@ -6,7 +6,6 @@ import {
   CardMedia,
   Chip,
   Grid,
-  Pagination,
   Typography,
 } from "@mui/material";
 import React, { useEffect, useState } from "react";
@@ -30,32 +29,26 @@ const ProductDetail = () => {
   const dispatch = useDispatch();
 
   const [productGroup, setProductGroup] = useState(); //เก็บค่า productGroup
-  
   const [pages, setPages] = useState(1);
-
   const [pageSize, setPageSize] = useState(20);
   const [currentPage, setCurrentPage] = useState(1);
-
-  
 
   useEffect(() => {
     //get product detail
     getProductDetail(productId);
-
   }, [productId], []);
 
   useEffect(() => {
     getProductList(0, pageSize, "productName", productGroup);
-  }, [pageSize,productGroup]); //หาตามหน้า ตามประเภท
-  
+  }, [pageSize, productGroup]); //หาตามหน้า ตามประเภท
 
   const getProductDetail = async (productId) => {
     dispatch(showLoading());
     await ProductService.getProductDetail(productId)
-      .then((result) => { 
+      .then((result) => {
         setProduct(result);
         console.log(result); //แสดง result ออกมาดู
-        setProductGroup(result.productTypeId) //เอา productTypeId ที่อยู่ใน result มาเซ็ทค่าใน setProductGroup --> productGroup มีประเภทตาม productId นั้น ๆ
+        setProductGroup(result.productTypeId); //เอา productTypeId ที่อยู่ใน result มาเซ็ทค่าใน setProductGroup --> productGroup มีประเภทตาม productId นั้น ๆ
         setColors(result.productColors);
         dispatch(unLoading());
 
@@ -65,9 +58,11 @@ const ProductDetail = () => {
             : "../assets/images/products/noimage.jpg";
 
         setFilePath(filePath);
-        let color = result.productImages[0].colorCode
-        const filteredImages = result.productImages.filter(image => image.imageHead === 0 && image.colorCode === color);
-        const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);  
+        let color = result.productImages[0].colorCode;
+        const filteredImages = result.productImages.filter(
+          (image) => image.imageHead === 0 && image.colorCode === color
+        );
+        const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
         setImgDetail(sortedImages);
       })
       .catch((err) => {
@@ -99,7 +94,7 @@ const ProductDetail = () => {
     await ProductService.getProductColors(productId)
       .then((result) => {
         setColors(result);
-        dispatch(unLoading()); 
+        dispatch(unLoading());
       })
       .catch((err) => {
         dispatch(unLoading());
@@ -108,7 +103,6 @@ const ProductDetail = () => {
   };
 
   useEffect(() => {
-    
     getProductColors(productId);
   }, []);
 
@@ -130,7 +124,6 @@ const ProductDetail = () => {
 
     const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
     setImgDetail(sortedImages);
-
   };
 
   const handleImageClick = (filePath) => {
@@ -138,7 +131,6 @@ const ProductDetail = () => {
   };
 
   return (
-    
     <Grid container lg={12} sx={{ minHeight: "100vh" }}>
       <Grid item lg={1} mt={4}></Grid>
       <Grid item lg={4} mt={4}>
@@ -202,8 +194,8 @@ const ProductDetail = () => {
                   width: 50,
                   height: 50,
                   backgroundColor: color.hexColorCode,
-                  color: '#fff',
-                  '&:hover': {
+                  color: "#fff",
+                  "&:hover": {
                     backgroundColor: color.hexColorCode,
                   },
                   flexGrow: 3,
@@ -212,7 +204,7 @@ const ProductDetail = () => {
                   border: "1px solid #A1A1A1;",
                 }}
               />
-              <Typography sx={{ mt: 1, color: '#003F51', font: 'bold 14px NotoSansThai' }}>
+              <Typography sx={{ mt: 1, color: "#003F51", font: "bold 14px NotoSansThai" }}>
                 {color.colorCode}
               </Typography>
             </Box>
@@ -223,24 +215,19 @@ const ProductDetail = () => {
             {selectedColor === "" ? "CODE COLOR" : selectedColor}
           </Typography>
         </Box>
-        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', p: 3 }}>Order</Typography>
+        <Typography sx={{ color: "#003F51", font: "bold 20px NotoSansThai", p: 3 }}>
+          Order
+        </Typography>
         {!selectedColor && (
           <Box mt={7} align="center">
-            <Typography
-              sx={{ color: "#003F51", font: "bold 38px NotoSansThai" }}
-            >
+            <Typography sx={{ color: "#003F51", font: "bold 38px NotoSansThai" }}>
               Select Color
             </Typography>
           </Box>
         )}
-        {/* {selectedColor && ( */}
-          <Box p={3}>
-            <OrderSelect
-              productId={productId}
-              selectedColor={selectedColor}
-            />
-          </Box>
-        {/* )} */}
+        <Box p={3}>
+          <OrderSelect productId={productId} selectedColor={selectedColor} />
+        </Box>
       </Grid>
       <Grid item lg={1} mt={4}></Grid>
       <Grid item lg={1} mt={4}></Grid>
@@ -257,31 +244,26 @@ const ProductDetail = () => {
                 mb: 5,
               }}
             >
-              <Typography
-                sx={{ color: "#003F51", font: "bold 20px NotoSansThai", marginTop: "50px"  }}
-              >
+              <Typography sx={{ color: "#003F51", font: "bold 20px NotoSansThai", marginTop: "50px" }}>
                 You may also like
               </Typography>
-              
             </Box>
             <Grid
               container
               spacing={2}
               alignItems="stretch"
-              mt={1}                      //ปรับระยะห่างระหว่าง card กับข้อความ you may also like
+              mt={1} //ปรับระยะห่างระหว่าง card กับข้อความ you may also like
               justify="space-between"
             >
               {products.length > 0 ? (
-                products.map((res) => {
+                products.slice(0, 4).map((res) => { // slice to limit to 4 products
                   let filePath =
                     res.productImages.length > 0
                       ? res.productImages[0].filePath
-                      : "../assets/images/products/noimage.jpg";       //เพิ่มจุดมา 1 จุดหน้า slash เพื่อให้card noimage ขนาดเท่าcard ที่มีรูป
+                      : "../assets/images/products/noimage.jpg";                               //แก้ไขตรงนี้ที่ทำให้ card noimage เหมือนหน้าแรก โดยการเพิ่มจุด 1 จุดนำหน้า slash
                   let minPrice = `${res.currencyCode}${res.minPrice}`;
                   let maxPrice =
-                    res.minPrice === res.maxPrice
-                      ? ""
-                      : ` - ${res.currencyCode}${res.maxPrice}`;
+                    res.minPrice === res.maxPrice ? "" : ` - ${res.currencyCode}${res.maxPrice}`;
                   let priceText = minPrice + maxPrice;
                   let pathLocation = `product/${res.productId}`;
                   return (
@@ -358,10 +340,7 @@ const ProductDetail = () => {
                               />
                             </Box>
 
-                            <Typography
-                              variant="body2"
-                              color="primary.main"
-                            >
+                            <Typography variant="body2" color="primary.main">
                               {res.productDesc}
                             </Typography>
                           </CardContent>
@@ -390,7 +369,7 @@ const ProductDetail = () => {
                           </CardContent>
                         </CardActionArea>
                       </Card>
-                      <Box sx={{ marginBottom: "70px"}}></Box>
+                      <Box sx={{ marginBottom: "70px" }}></Box>
                     </Grid>
                   );
                 })
@@ -400,7 +379,6 @@ const ProductDetail = () => {
                 </Typography>
               )}
             </Grid>
-            
           </Grid>
         </Box>
       </Grid>
@@ -410,5 +388,3 @@ const ProductDetail = () => {
 };
 
 export default ProductDetail;
-
-
