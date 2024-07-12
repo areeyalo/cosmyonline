@@ -62,7 +62,7 @@ public class OrderService {
                         
                         OrderDetail newDetail = new OrderDetail();
                         newDetail.setOrderNo(requests.getOrderNo());
-                        newDetail.setSeqNo(requests.getCustomerId());
+                        newDetail.setSeqNo(10);
                         newDetail.setStyle(products.getProductName());
                         newDetail.setCup(items.getCup() );
                         newDetail.setSize(items.getSize());
