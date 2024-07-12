@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.mongoDB.dto.payload.request.ItemRequest;
 import com.business.cosmy.mongoDB.dto.payload.request.ProductDetailRequest;
+import com.business.cosmy.mongoDB.dto.payload.request.ProductRequest;
 import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.mongoDB.service.CartsService;
 
@@ -31,14 +32,14 @@ public class CartsController {
     private CartsService cartsService;
 
     @PostMapping("/create/carts/{customerId}")
-    public ResponseEntity<Carts> createCarts(@PathVariable("customerId") Integer customerId, @RequestBody List<ProductDetailRequest> requests) {
+    public ResponseEntity<Carts> createCarts(@PathVariable("customerId") Integer customerId, @RequestBody List<ProductRequest> requests) {
         Carts carts = cartsService.createCustomer(customerId, requests);
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<List<Carts>> getCartsByCustomerId(@PathVariable("customerId") Integer customerId) {
-        List<Carts> customers = cartsService.getCartsByCustomerId(customerId);
+        List<Carts> customers = cartsService.getCartsByCustomerId(customerId,"0");
         return ResponseEntity.ok(customers);
     }
 
@@ -74,5 +75,14 @@ public class CartsController {
             @RequestParam String cup,
             @RequestParam String size) {
     	cartsService.removeItem(customerId, productId, color, cup, size);
+    }
+    
+    @PutMapping("/updateCarts/{customerId}/orderNo/{orderNo}")
+    public ResponseEntity<Carts> updateCart(
+            @PathVariable("customerId") Integer customerId,
+            @PathVariable("orderNo") String orderNo) {
+
+        Carts carts = cartsService.updateCart(customerId, orderNo);
+        return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 }

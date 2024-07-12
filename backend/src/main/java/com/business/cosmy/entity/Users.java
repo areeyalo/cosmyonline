@@ -40,4 +40,7 @@ public class Users {
 
     @Column(name="FLAG_DEL")
     private String flagDel;
+    
+    @Column(name = "CUST_ID")
+    private Integer custId;
 }

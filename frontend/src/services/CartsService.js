@@ -36,12 +36,17 @@ const delItem = (customerId, productId, color, cup, size) => {
     });
 };
 
+const updateCart = (customerId, orderNo) => {
+    return axios.put(`${baseURL}/api/carts/updateCarts/${customerId}/orderNo/${orderNo}`);
+}
+
 const CartsSerivce = {
     getCartsByCustomerId,
     createCart,
     createItemsCart,
     updateReqQty,
     delItem,
+    updateCart,
 }
 
 export default CartsSerivce;

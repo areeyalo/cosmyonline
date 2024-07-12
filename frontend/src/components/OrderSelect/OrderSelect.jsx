@@ -107,11 +107,14 @@ const OrderSelect = (props) => {
             const result = [
                 {
                     productId: productId,
-                    color: selectedColor,
-                    items: items,
+                    productDetails: [
+                        {
+                            color: selectedColor,
+                            items: items,
+                        }
+                    ]
                 }
             ];
-
             if(totalCarts != 0) {
                 await CartsService.createItemsCart(customerId, productId, selectedColor, items).then((res) => {
                     console.log(res)
