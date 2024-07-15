@@ -30,8 +30,8 @@ import logoPath from "../../assets/images/logos/logo.jpg";
 import ResetPasswordService from "../../services/ResetPasswordService";
 import AlertService from "../../services/AlertService";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import AOS from "aos";
-import "aos/dist/aos.css";
+import AOS from 'aos';
+import 'aos/dist/aos.css';
 const LinkStyled = styled(Link)(() => ({
   height: "70px",
   width: "180px",

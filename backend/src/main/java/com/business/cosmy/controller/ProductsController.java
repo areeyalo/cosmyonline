@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
-@RequestMapping("/api/products")
+@RequestMapping("/api/products/")
 public class ProductsController {
 
     @Autowired
