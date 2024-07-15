@@ -15,14 +15,18 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-
+import authendService from "../../services/AuthenService";
 const OrderSummary = (props) => {
     const [order, setOrder] = useState(props.order);
+    const [selectedCartData, setSelectedCartData] = useState(props.selectedCartData);
     const [carts, setCarts] = useState(props.carts);
-
+    useEffect(() => {
+        setSelectedCartData(props.selectedCartData);
+    }, [props.selectedCartData]);
     useEffect(() => {
         setCarts(props.carts);
     }, [props.carts]);
+    console.log(selectedCartData)
 
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
@@ -47,27 +51,6 @@ const OrderSummary = (props) => {
             borderBottom: 'none',
         },
     }));
-
-    const calculateSummary = (items) => {
-        let totalQty = 0;
-        let totalAmount = 0;
-
-        items.forEach(size => {
-            totalQty += size.reqQty;
-            totalAmount += size.price * size.reqQty;
-        });
-        
-
-        return { totalQty, totalAmount };
-    }
-
-    const totalSum = carts.reduce((sum, product) => {
-        product.productDetails.forEach(detail => {
-            const { totalAmount } = calculateSummary(detail.items);
-            sum += totalAmount; 
-        });
-        return sum;
-    }, 0);
 
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
@@ -96,27 +79,38 @@ const OrderSummary = (props) => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {carts.length > 0 ? (
-                            carts.map((product, index) => (
-                                product.productDetails.map((detail) => {
-                                    const { totalQty, totalAmount } = calculateSummary(detail.items);
-                                    return (
-                                        <React.Fragment key={detail.productId}>
-                                            <StyledTableRow key={detail.productId}>
-                                                <StyledTableCell align="left">
-                                                    {detail.productId} {detail.color}
-                                                </StyledTableCell>
-                                                <StyledTableCell align="right">
-                                                    {totalQty}
-                                                </StyledTableCell>
-                                                <StyledTableCell align="right">
-                                                    ฿ {totalAmount.toLocaleString()}
-                                                </StyledTableCell>
-                                            </StyledTableRow>
-                                        </React.Fragment>
-                                    );
-                                })
-                            ))
+                        {selectedCartData && selectedCartData.products && selectedCartData.products.length > 0 ? (
+                            selectedCartData.products.map((cart, cartIdx) => {
+                                const calculateTotalAmount = (productDetails) => {
+                                    let totalAmount = 0;
+                                    let totalQty = 0;
+
+                                    productDetails.forEach((detail) => {
+                                        detail.items.forEach((item) => {
+                                            totalQty += item.reqQty;
+                                            totalAmount += item.reqQty * item.price;
+                                        });
+                                    });
+
+                                    return { totalQty, totalAmount };
+                                };
+
+                                const { totalQty, totalAmount } = calculateTotalAmount(cart.productDetails);
+
+                                return (
+                                    <StyledTableRow key={cartIdx} sx={{ borderBottom: 'none' }}>
+                                        <StyledTableCell align="left">
+                                            {selectedCartData.orderNo}
+                                        </StyledTableCell>
+                                        <StyledTableCell align="right">
+                                            {totalQty}
+                                        </StyledTableCell>
+                                        <StyledTableCell align="right">
+                                            ฿ {totalAmount.toLocaleString()}
+                                        </StyledTableCell>
+                                    </StyledTableRow>
+                                );
+                            })
                         ) : (
                             <Alert key="warning" variant="warning" className="text-center">
                                 Order Not Found.
@@ -145,7 +139,7 @@ const OrderSummary = (props) => {
                 <Grid item lg={6}>
                     <Box sx={{ justifyContent: 'flex-end' }}>
                         <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
-                            ฿ {totalSum.toLocaleString()}
+                            {/* Add amount here if needed */}
                         </Typography>
                         <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
                             -
@@ -170,7 +164,7 @@ const OrderSummary = (props) => {
                 <Grid item lg={6}>
                     <Box sx={{ justifyContent: 'flex-end' }}>
                         <Typography sx={{ color: '#003F51', font: 'bold 24px NotoSansThai' }} align='right'>
-                            ฿ {totalSum.toLocaleString()}
+                            {/* Add total amount here if needed */}
                         </Typography>
                     </Box>
                 </Grid>
