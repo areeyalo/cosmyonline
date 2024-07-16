@@ -1,33 +1,18 @@
 import React, { useEffect, useState } from "react";
 import {
     Box,
-    Breadcrumbs,
-    Container,
-    Divider,
     Grid,
     Typography,
-    Card,
-    CardHeader,
-    CardActionArea,
-    CardContent,
-    CardMedia,
     Button,
-    Alert,
-    LinearProgress,
-    Paper,
-    List,
-    ListItem,
-    ListItemButton,
-    ListItemText,
-    ListItemIcon,
-    Stack,
+    TextField,
     Modal
 } from "@mui/material";
-import OrderDetails from "../../components/OrderDetail/OrderDetail";
+import OrderDetail from "../../components/OrderDetail/OrderDetail";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
-import imgTest from "../../assets/images/product/WB7951.jpg";
 import OrderComplete from "./OrderComplete";
-import CartsSerivce from "../../services/CartsSerivce";
+import CartsSerivce from "../../services/CartsService";
+import ProfileService from "../../services/ProfileService";
+import OrderSerivce from "../../services/OrderSerivce";
 import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 const ShoppingCart = () => {
@@ -35,12 +20,19 @@ const ShoppingCart = () => {
     const customerId = "95847";
     const [carts, setCarts] = useState([]);
     const [open, setOpen] = React.useState(false);
+    const [profile, setProfile] = useState("");
+    const [selectedCartData, setSelectedCartData] = useState(null);
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
     const dispatch = useDispatch();
 
+    const handleCartSelect = (cartData) => {
+        setSelectedCartData(cartData);
+    };
+
     useEffect(() => {
         getProductList(customerId);
+        getProfileByCustId(customerId);
     }, []);
 
     const getProductList = async (customerId) => {
@@ -48,16 +40,15 @@ const ShoppingCart = () => {
         await CartsSerivce.getCartsByCustomerId(
             customerId
         ).then((res) => {
-            setCarts(res.data);  
-            console.log(res.data.productDetails)
+            setCarts(res.data);
+            console.log(res.data)
             dispatch(unLoading());
         }).catch((err) => {
-                setCarts([]);
-                dispatch(unLoading());
-                console.log(err);
-            });
+            setCarts([]);
+            dispatch(unLoading());
+            console.log(err);
+        });
     };
-    console.log(carts)
 
     const formatPhoneNumber = (phoneNumber) => {
         const cleaned = ('' + phoneNumber).replace(/\D/g, '');
@@ -80,27 +71,73 @@ const ShoppingCart = () => {
         p: 4,
     };
 
+    const getProfileByCustId = async (customerId) => {
+        dispatch(showLoading());
+        await ProfileService.getProfileByCustId(
+            customerId
+        ).then((res) => {
+            setProfile(res.data);
+            dispatch(unLoading());
+        }).catch((err) => {
+            setProfile([]);
+            dispatch(unLoading());
+            console.log(err);
+        });
+    };
+
+    const comfirmOrder = async () => {
+        dispatch(showLoading());
+
+        try {
+        await OrderSerivce.createOrder(selectedCartData).then((res) => {
+            console.log(res.data) 
+            window.location.href = "/ordercomplete"; })
+
+        await CartsSerivce.updateCart(selectedCartData.customerId, selectedCartData.orderNo)
+
+        } catch (err) {
+            console.log(err);
+        } finally {
+            dispatch(unLoading());
+        }
+
+    };
+
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
             <Grid item lg={8}>
                 <Box p={3}>
                     <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Cart</Typography>
                     <Grid item xs={12} md={12} lg={12} xl={12} mt={2}>
-                        <OrderDetails carts={carts}/>
+                        <OrderDetail carts={carts} onCartSelect={handleCartSelect}/>
                     </Grid>
                 </Box>
             </Grid>
             <Grid item lg={4} sx={{ borderLeft: '3px solid #68939F' }}>
-            {carts.map((cart, index) => (
-                <Box p={3}>
+                <Box p={3} sx={{
+                    '& .MuiTextField-root': { mt: 4, width: '70ch' },
+                }}>
                     <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Company</Typography>
-                    <Typography sx={{ color: '#254151', font: 'bold 20px NotoSansThai', mt: 3 }}>{cart.custName}</Typography>
-                    <Typography sx={{ color: '#254151', font: 'normal 16px NotoSansThai', mt: 1 }}>{cart.custAddress}</Typography>
-                    <Typography sx={{ color: '#254151', font: 'normal bold 16px NotoSansThai', mt: 2 }}>{formatPhoneNumber(cart.custPhone)}</Typography>
+                    <Typography sx={{ color: '#254151', font: 'bold 20px NotoSansThai', mt: 3 }}>{profile.nameEn}</Typography>
+                    <Typography sx={{ color: '#254151', font: 'normal bold 16px NotoSansThai', mt: 2 }}>{formatPhoneNumber(profile.phoneNo)}</Typography>
+                    <TextField
+                        id="outlined-multiline-static"
+                        color="secondary"
+                        label="Note"
+                        multiline
+                        rows={4}
+                        defaultValue="Note Detail"
+                        InputProps={{
+                            style: { fontSize: '24px' },
+                        }}
+                        InputLabelProps={{
+                            style: { fontSize: '24px' },
+                        }}
+                    />
                 </Box>
-            ))}
+
                 <Grid p={2} item xs={12} md={12} lg={12} xl={12}>
-                    <OrderSummary carts={carts} />
+                <OrderSummary  carts={carts} selectedCartData={selectedCartData}/>
                     <Box align="center" sx={{ mt: 4 }}>
                         <Button variant="contained"
                             color="primary"
@@ -109,9 +146,8 @@ const ShoppingCart = () => {
                                 width: '600px',
                                 height: '40px',
                             }}
-                            //onClick={handleOpen} // ทำ modal pop up แสดง
-                            href="/ordercomplete"   // เลือก path ที่จะให้ไปแสดง
-                            >
+                            onClick={comfirmOrder}
+                        >
                             Comfirm Order</Button>
                     </Box>
                     <Modal

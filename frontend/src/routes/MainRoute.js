@@ -12,6 +12,7 @@ import SideBarLayout from "../layout/Sidebar/SideBarLayout";
 import CategoryLayout from "../layout/Sidebar/CategoryLayout";
 import OrderComplete from "../pages/shopping/OrderComplete";
 import ProductDetail from "../pages/shopping/ProductDetail";
+import HistoryDetail from "../pages/shopping/HistoryDetail";
 import AppContent from "../layout/AppContent";
 import { Outlet } from "react-router-dom";
 import OrderError from "../pages/shopping/OrderError";
@@ -45,7 +46,7 @@ const MainRoutes = {
     },
     {
       path: "ordercomplete/:orderId",
-      element: <OrderComplete/>,
+      element: <HistoryDetail/>,
     },
     {
       path: "ordercomplete" ,

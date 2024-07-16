@@ -1,9 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { ButtonGroup, Button, IconButton, TextField } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import RemoveIcon from "@mui/icons-material/Remove";
 import { useSelector, useDispatch, useStore } from "react-redux";
-// import { increaseProduct, reduceProduct } from "../../redux/actions/cartAction";
 
 const ButtonQty = (props) => {
   const dispatch = useDispatch();
@@ -11,11 +8,13 @@ const ButtonQty = (props) => {
 
   const addQty = () => {
     setQty(qty + 1);
+    props.onQtyChange(qty + 1); 
   };
 
   const removeQty = () => {
     if (qty > 0) {
       setQty(qty - 1);
+      props.onQtyChange(qty - 1); 
     }
   };
 
@@ -23,12 +22,13 @@ const ButtonQty = (props) => {
     const value = parseInt(event.target.value, 10);
     if (!isNaN(value)) {
       setQty(value);
+      props.onQtyChange(value); 
     }
   };
 
   return (
     <>
-      <Button
+    <Button
         variant="contained"
         aria-label="remove"
         size="small"
@@ -41,13 +41,8 @@ const ButtonQty = (props) => {
         }}
         onClick={removeQty}
       >
-        <RemoveIcon />
+        -
       </Button>
-      {/* <Button variant="text" sx={{
-        font: 'normal normal bold 16px NotoSansThai',
-      }}>
-        {qty}
-      </Button> */}
 
       <TextField
         sx={{
@@ -64,6 +59,7 @@ const ButtonQty = (props) => {
         value={qty}
         onChange={handleQtyChange}
       />
+
       <Button
         variant="contained"
         aria-label="add"
@@ -77,7 +73,7 @@ const ButtonQty = (props) => {
         }}
         onClick={addQty}
       >
-        <AddIcon />
+        +
       </Button>
     </>
   );

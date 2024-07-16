@@ -24,5 +24,15 @@ public class Carts {
     @NotNull
     private String custPhone;
     
-    private List<ProductDetail> productDetails;
+    @NotNull
+    private String flagDel;
+    
+    @NotNull
+    private String orderNo;
+    
+    @NotNull
+    private String createDate;
+    
+    private List<Product> products;
+
 }
