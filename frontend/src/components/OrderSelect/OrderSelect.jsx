@@ -93,7 +93,7 @@ const OrderSelect = (props) => {
             [cupSizeId]: value,
         }));
     };
-
+ console.log(totalCarts)
     const handleSubmit = async() => {
         const items = productCupsize
             .map((row) => ({
@@ -134,7 +134,7 @@ const OrderSelect = (props) => {
         await CartsService.getCartsByCustomerId(
             customerId
         ).then((res) => {
-            setTotalCarts(res.data[0].productDetails.length);  
+            setTotalCarts(res.data[0].products.length);  
             dispatch(unLoading());
         }).catch((err) => {
             setTotalCarts("0");

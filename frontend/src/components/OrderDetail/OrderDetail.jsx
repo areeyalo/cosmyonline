@@ -208,7 +208,7 @@ const OrderDetail = (props) => {
                                             <TableRow key={`${productsIndex}-${detailIndex}`} sx={{ borderBottom: 'none' }}>
                                             {detailIndex === 0 && (
                                                     <>
-                                                        <StyledTableCell rowSpan={products.productDetails.length} sx={{ width: '5%', textAlign: 'center' }}>
+                                                        <StyledTableCell colSpan={1} sx={{ width: '5%', textAlign: 'center' }}>
                                                         <Radio
                                                                 checked={selectedOrderNo === cart.orderNo}
                                                                 onChange={handleRadioChange}
@@ -244,8 +244,8 @@ const OrderDetail = (props) => {
                                                         </>
                                                     )}
                                                     <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</StyledTableCell>
-                                                    <StyledTableCell sx={{ width: '10%', textAlign: 'left' }}>฿ {item.price}</StyledTableCell>
-                                                    <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>
+                                                    <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>฿ {item.price}</StyledTableCell>
+                                                    <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>
                                                         <ButtonQty product={item.reqQty} onQtyChange={(newQty) => handleEdit(cartIndex, productsIndex, detailIndex, itemIndex, newQty)} />
                                                     </StyledTableCell>
                                                     <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>

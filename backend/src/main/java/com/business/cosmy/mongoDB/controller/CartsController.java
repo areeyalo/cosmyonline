@@ -49,11 +49,16 @@ public class CartsController {
     // }
 
     @PostMapping("/{customerId}/products/{productId}/color/{color}/items")
-    public void addItem(@PathVariable Integer customerId,
-                        @PathVariable BigInteger productId,
-                        @PathVariable String color,
-                        @RequestBody List<ItemRequest> itemRequests) {
-        cartsService.addItem(customerId, productId, color, itemRequests);
+    public ResponseEntity<Carts> addItem(@PathVariable Integer customerId,
+                                         @PathVariable BigInteger productId,
+                                         @PathVariable String color,
+                                         @RequestBody List<ItemRequest> itemRequests) {
+        Carts updatedCart = cartsService.addItem(customerId, productId, color, itemRequests);
+        if (updatedCart != null) {
+            return ResponseEntity.ok(updatedCart);
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
     }
     
     @PutMapping("/updateqty/{customerId}/products/{productId}/color/{color}/items")
