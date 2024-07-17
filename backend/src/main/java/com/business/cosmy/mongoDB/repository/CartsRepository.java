@@ -11,7 +11,7 @@ public interface CartsRepository extends MongoRepository<Carts,String>{
     
     List<Carts> findCartsByCustomerIdAndFlagDel(Integer customerId, String flagDel);
 
-    Optional<Carts> findByCustomerId(Integer customerId);
+    Optional<Carts> findByCustomerIdAndFlagDel(Integer customerId, String flagDel);
     
     String findLatestOrderNoByCreateDate(String createDate);
     

@@ -29,4 +29,7 @@ public class Profile {
 
     @Column(name="PHONE_NO")
     private String phoneNo;
+    
+    @Column(name="LOCATION")
+    private String location;
 }

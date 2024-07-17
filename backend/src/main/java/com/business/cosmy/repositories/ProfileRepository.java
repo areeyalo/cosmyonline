@@ -6,6 +6,6 @@ import com.business.cosmy.entity.Profile;
 
 public interface ProfileRepository extends JpaRepository<Profile, Integer> {
 
-    Profile findByCustId(Integer custId);
+	Profile findProfileByCustId(Integer custId);
     
 }
