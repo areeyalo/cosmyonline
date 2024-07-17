@@ -1,13 +1,15 @@
-package com.business.cosmy.repositories;
+//ไม่แน่ใจว่าใช้ไหม
 
-import java.util.List;
+// package com.business.cosmy.repositories;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+// import java.util.List;
 
-import com.business.cosmy.entity.OrderHistory;
+// import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface OrderHistoryRepository extends JpaRepository<OrderHistory, Integer> {
+// import com.business.cosmy.entity.OrderHistory;
 
-    List<OrderHistory> findByCustomerId(String CUST_ID);
-    Long countByCustomerId(String CUST_ID);
-}
+// public interface OrderHistoryRepository extends JpaRepository<OrderHistory, Integer> {  //Jpa ใช้สำหรับคำสั่งพื้นฐาน เช่น ลบ
+
+//     List<OrderHistory> findByCustomerId(String CUST_ID);
+//     Long countByCustomerId(String CUST_ID);
+// }

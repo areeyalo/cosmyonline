@@ -1,0 +1,14 @@
+package com.business.cosmy.dto;
+
+import java.math.BigDecimal;
+import lombok.Data;
+
+@Data
+public class OrderHistoryDTO {
+    private String custId;
+    private String orderNo;
+    private String createdDate;
+    private String productName;
+    private Integer reqQty;
+    private BigDecimal price;
+}
