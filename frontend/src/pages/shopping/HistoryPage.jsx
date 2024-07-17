@@ -37,7 +37,7 @@ const HistoryPage = () => {
         return { name, calories, fat, carbs, protein };
     }
 
-    const rows = [
+    const rows = [  //ต้องแก้ตรงนี้ให้ดึงข้อมูลจากฐานข้อมูล
         createData('1', 'XXX-0000-0000', '01 - 05 - 2024', '10,152,500.56', 'Approved'),
         createData('2', 'XXX-0000-0015', '01 - 05 - 2024', '30,152,896.00', 'Pending'),
         createData('3', 'XXX-0000-0015', '01 - 05 - 2024', '1,000,452.26', 'Cancel'),
