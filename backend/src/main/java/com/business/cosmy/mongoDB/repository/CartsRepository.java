@@ -5,11 +5,14 @@ import java.util.Optional;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
 
+import com.business.cosmy.dto.OrderHistoryDTO;
 import com.business.cosmy.mongoDB.entity.Carts;
 
-public interface CartsRepository extends MongoRepository<Carts,String>{
+public interface CartsRepository extends MongoRepository<Carts, String> {
     
     List<Carts> findCartsByCustomerIdAndFlagDel(Integer customerId, String flagDel);
+
+    List<OrderHistoryDTO> findByCustomerId(Integer customerId);   //เพิ่มตรงนี้มา
 
     Optional<Carts> findByCustomerIdAndFlagDel(Integer customerId, String flagDel);
     

@@ -1,3 +1,4 @@
+// บอกว่ามีข้อมูลอะไรตอนรัน swagger
 package com.business.cosmy.dto;
 
 import java.math.BigDecimal;
@@ -11,4 +12,7 @@ public class OrderHistoryDTO {
     private String productName;
     private Integer reqQty;
     private BigDecimal price;
+    private BigDecimal amount;
+    private Integer stepId;
+
 }
