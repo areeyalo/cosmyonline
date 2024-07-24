@@ -235,8 +235,6 @@ public class CartsService {
             productDetail.setItems(new ArrayList<>());
         }
 
-        List<CartItem> items = new ArrayList<>();
-
         for (ItemRequest itemRequest : itemRequests) {
             ProductCupSize cupsize = productCupSizeRepository.findByProductIdAndCupAndSize(productId,
                     itemRequest.getCup(), itemRequest.getSize());
@@ -343,8 +341,13 @@ public class CartsService {
                         items.removeIf(item -> item.getCup().equals(cup) && item.getSize().equals(size));
                     }
                 });
-            });
-            cartsRepository.save(cart);
+            });      
+            
+            if (productsList.isEmpty()) {
+                cartsRepository.delete(cart);
+            } else {
+                cartsRepository.save(cart);
+            }
         } else {
             throw new RuntimeException("Cart not found");
         }
