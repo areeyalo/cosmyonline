@@ -11,6 +11,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.business.cosmy.dto.ProductCupsizeDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
@@ -28,6 +29,7 @@ import com.business.cosmy.repositories.ProductCupSizeRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.ProfileRepository;
+import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 
 @Service
 public class OrderService {
@@ -49,7 +51,10 @@ public class OrderService {
     
     @Autowired
     private ProductImageRepository productImageRepository;
-
+    
+    @Autowired
+    private ProductRepositoryJdbc productRepositoryJdbc;
+    
     public OrderResponse createOrder(Carts requests) {
         OrderResponse response = new OrderResponse();
         LocalDate currentDate = LocalDate.now();
@@ -73,7 +78,7 @@ public class OrderService {
             for (Product products : requests.getProducts()) {
                 for (ProductDetail details : products.getProductDetails()) {
                     for (CartItem items : details.getItems()) {
-                        ProductCupSize cupSize = productCupSizeRepository
+                        ProductCupsizeDTO cupSize = productRepositoryJdbc
                                 .findByProductIdAndCupAndSize(products.getProductId(), items.getCup(), items.getSize());
                         
                         OrderDetail newDetail = new OrderDetail();
@@ -84,7 +89,7 @@ public class OrderService {
                         newDetail.setSize(items.getSize());
                         newDetail.setColor(details.getColor());
                         newDetail.setReqQty(items.getReqQty());
-                        newDetail.setOrderQty(cupSize.getStockQty());
+                        newDetail.setOrderQty(cupSize.getStockQtyTotal());
                         newDetail.setProductId(products.getProductId());
                         orderDetailRepository.save(newDetail);
                     }
