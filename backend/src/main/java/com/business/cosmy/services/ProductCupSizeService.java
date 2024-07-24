@@ -6,20 +6,18 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.business.cosmy.dto.ProductCupsizeDTO;
 import com.business.cosmy.entity.ProductCupSize;
 import com.business.cosmy.repositories.ProductCupSizeRepository;
+import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 
 @Service
 public class ProductCupSizeService {
-
-    @Autowired
-    ProductCupSizeRepository productCupSizeRepository;
-
-    public List<ProductCupSize> findAllByProductId(BigInteger productId){
-        return productCupSizeRepository.findAllByProductId(productId);
-    }    
     
-    public List<ProductCupSize> findAllByProductIdAndFlagDel(BigInteger productId, String flagDel){
-        return productCupSizeRepository.findAllByProductIdAndFlagDel(productId, flagDel);
+    @Autowired
+    ProductRepositoryJdbc productRepositoryJdbc;
+    
+    public List<ProductCupsizeDTO> findTotalStockByProductId(BigInteger productId){
+    	return productRepositoryJdbc.findByProductId(productId);
     }
 }

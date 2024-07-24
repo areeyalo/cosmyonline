@@ -1,10 +1,10 @@
 package com.business.cosmy.services;
 
-import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -15,6 +15,9 @@ import com.business.cosmy.dto.payload.response.OrderResponse;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
 import com.business.cosmy.entity.ProductCupSize;
+import com.business.cosmy.entity.ProductImages;
+import com.business.cosmy.entity.Products;
+import com.business.cosmy.entity.Profile;
 import com.business.cosmy.mongoDB.entity.CartItem;
 import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.mongoDB.entity.Product;
@@ -22,6 +25,9 @@ import com.business.cosmy.mongoDB.entity.ProductDetail;
 import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
 import com.business.cosmy.repositories.ProductCupSizeRepository;
+import com.business.cosmy.repositories.ProductImageRepository;
+import com.business.cosmy.repositories.ProductRepository;
+import com.business.cosmy.repositories.ProfileRepository;
 
 @Service
 public class OrderService {
@@ -34,6 +40,15 @@ public class OrderService {
 
     @Autowired
     private OrderDetailRepository orderDetailRepository;
+    
+    @Autowired
+    private ProfileRepository profileRepository;
+    
+    @Autowired
+    private ProductRepository productRepository;
+    
+    @Autowired
+    private ProductImageRepository productImageRepository;
 
     public OrderResponse createOrder(Carts requests) {
         OrderResponse response = new OrderResponse();
@@ -51,6 +66,7 @@ public class OrderService {
             newOrder.setCustomerId(requests.getCustomerId());
             newOrder.setCreatedDate(createDate);
             newOrder.setStatusId("A");
+            newOrder.setStepId(10);
 
             orderHeadRepository.save(newOrder);
 
@@ -69,7 +85,7 @@ public class OrderService {
                         newDetail.setColor(details.getColor());
                         newDetail.setReqQty(items.getReqQty());
                         newDetail.setOrderQty(cupSize.getStockQty());
-
+                        newDetail.setProductId(products.getProductId());
                         orderDetailRepository.save(newDetail);
                     }
                 }
@@ -82,7 +98,7 @@ public class OrderService {
             response.setOrderNo(requests.getOrderNo());
             response.setCreateDate(createDate);
             response.setProducts(requests.getProducts());
-            response.setMessage("Order created successfully.");
+            response.setMessage("Order Completed.");
         } catch (Exception e) {
             response.setStatus("Failed");
             response.setMessage("Error occurred: " + e.getMessage());
@@ -96,5 +112,77 @@ public class OrderService {
     public List<OrderHead> findByOrderHead() {
     	return  orderHeadRepository.findAll();
     }
+    
+    public Carts findOrderInCarts(Integer customerId, String orderNo) {
+        OrderHead orderHead = orderHeadRepository.findByOrderNoAndCustomerId(orderNo, customerId);
+        Profile profile = profileRepository.findProfileByCustId(customerId);
 
+        Carts cart = new Carts();
+        cart.setCustomerId(orderHead.getCustomerId());
+        cart.setCustName(profile.getNameEn());
+        cart.setCustPhone(profile.getPhoneNo());
+        cart.setFlagDel("0");
+        cart.setOrderNo(orderHead.getOrderNo());
+        cart.setCreateDate(orderHead.getCreatedDate());
+
+        List<Product> products = new ArrayList<>();
+
+        // Fetch distinct styles in the order
+        List<String> styInOrder = orderDetailRepository.findDistinctStylesByOrderNo(orderNo);
+
+        for (String style : styInOrder) {
+            List<Products> prodList = productRepository.findByProductName(style);
+
+            for (Products oDtProd : prodList) {
+                Product product = new Product();
+                product.setProductId(oDtProd.getProductId());
+                product.setProductName(oDtProd.getProductName());
+
+                List<ProductDetail> details = new ArrayList<>();
+
+                // Fetch distinct colors in the order
+                List<String> colorInOrder = orderDetailRepository.findDistinctColorsByOrderNo(orderNo);
+
+                for (String color : colorInOrder) {
+                    List<ProductImages> productImg = productImageRepository.findListByProductIdAndImageHeadAndColorCode(
+                            oDtProd.getProductId(), 1, color);
+
+                    for(ProductImages img : productImg) {
+                        ProductDetail detail = new ProductDetail();
+                        detail.setColor(color);
+                        detail.setFilePath(img.getFilePath());
+
+                        List<CartItem> items = new ArrayList<>();
+
+                        // Fetch order details
+                        List<OrderDetail> orderDetailList = orderDetailRepository.findByOrderNoAndProductIdAndColor(
+                                orderNo, oDtProd.getProductId(), color);
+
+                        for (OrderDetail oDtDetail : orderDetailList) {
+                            ProductCupSize cupSize = productCupSizeRepository.findByProductIdAndCupAndSize(
+                                    oDtDetail.getProductId(), oDtDetail.getCup(), oDtDetail.getSize());
+                            if (cupSize != null) {
+                                CartItem item = new CartItem();
+                                item.setCup(cupSize.getCup());
+                                item.setSize(cupSize.getSize());
+                                item.setCupSap(cupSize.getCupSap());
+                                item.setSizeSap(cupSize.getSizeSap());
+                                item.setReqQty(oDtDetail.getReqQty());
+                                item.setPrice(cupSize.getPrice());
+                                items.add(item);
+                            }
+                        }
+                        detail.setItems(items);
+                        details.add(detail);
+                    }
+                }
+                product.setProductDetails(details);
+                products.add(product);
+            }
+        }
+        cart.setProducts(products);
+        return cart;
+    }
+
+ 
 }

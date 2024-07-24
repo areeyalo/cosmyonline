@@ -1,5 +1,7 @@
 package com.business.cosmy.entity;
 
+import java.math.BigInteger;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -53,4 +55,6 @@ public class OrderDetail {
 	    @Column(name="SHORT_QTY")
 		private Integer shortQty;
 	   
+	    @Column(name="PRODUCT_ID")
+	    private BigInteger productId;
 }

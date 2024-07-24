@@ -15,7 +15,7 @@ import {
 } from "@mui/material";
 import OrderDetail from "../../components/OrderDetail/OrderDetail";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
-import OrderComplete from "./OrderComplete";
+import OrderComplete from "../../components/StatusOrder/OrderComplete";
 import CartsService from "../../services/CartsService";
 import ProfileService from "../../services/ProfileService";
 import OrderSerivce from "../../services/OrderSerivce";

@@ -10,13 +10,12 @@ import ShoppingCart from "../pages/shopping/ShoppingCart";
 import HistoryPage from "../pages/shopping/HistoryPage";
 import SideBarLayout from "../layout/Sidebar/SideBarLayout";
 import CategoryLayout from "../layout/Sidebar/CategoryLayout";
-import OrderComplete from "../pages/shopping/OrderComplete";
 import ProductDetail from "../pages/shopping/ProductDetail";
 import HistoryDetail from "../pages/shopping/HistoryDetail";
 import AppContent from "../layout/AppContent";
 import { Outlet } from "react-router-dom";
-import OrderError from "../pages/shopping/OrderError";
 import Testy from "../pages/shopping/Testy";
+import ConfirmOrder from "../pages/shopping/ConfirmOrder";
 const MainPageDefault = Loadable(lazy(() => import("../pages/MainPage")));
 
 const MainRoutes = {
@@ -45,16 +44,12 @@ const MainRoutes = {
       element: <HistoryPage />,
     },
     {
-      path: "ordercomplete/:orderId",
+      path: "history/:orderId",
       element: <HistoryDetail/>,
     },
     {
-      path: "ordercomplete" ,
-      element: <OrderComplete />,
-    },
-    {
-      path: "ordererror",
-      element: <OrderError />,
+      path: "shoppingcart/confirm/status/:status" ,
+      element: <ConfirmOrder />,
     },
     {
       path: "testy",
