@@ -1,5 +1,6 @@
 package com.business.cosmy.mongoDB.service;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -31,6 +32,8 @@ import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.ProfileRepository;
 import com.business.cosmy.repositories.RunningOrderRepository;
+import com.business.cosmy.repositories.jdbc.OrderHistoryRepositoryJdbc;
+import com.business.cosmy.dto.OrderHistoryDTO;
 
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,13 +50,17 @@ public class CartsService {
     private ProductImageRepository productImageRepository;
 
     @Autowired
-    private ProductCupSizeRepository productCupSizeRepository; 
+    private ProductCupSizeRepository productCupSizeRepository;
 
     @Autowired
     private ProductRepository productRepository;
-    
+
     @Autowired
     private RunningOrderRepository runningOrderRepository;
+
+    @Autowired
+    private  OrderHistoryRepositoryJdbc  orderHistoryRepositoryJdbc;
+   
 
     @Transactional
     public Carts createCustomer(Integer customerId, List<ProductRequest> requests) {
@@ -89,7 +96,8 @@ public class CartsService {
                 ProductImages productImg = productImageRepository.findByProductIdAndImageHeadAndColorCode(
                         request.getProductId(), 1, detailRequest.getColor());
                 if (productImg == null) {
-                    throw new RuntimeException("Product image not found for productId: " + request.getProductId() + " and color: " + detailRequest.getColor());
+                    throw new RuntimeException("Product image not found for productId: " + request.getProductId()
+                            + " and color: " + detailRequest.getColor());
                 }
 
                 ProductDetail detail = new ProductDetail();
@@ -101,7 +109,8 @@ public class CartsService {
                     ProductCupSize cupsize = productCupSizeRepository.findByProductIdAndCupAndSize(
                             request.getProductId(), itemRequest.getCup(), itemRequest.getSize());
                     if (cupsize == null) {
-                        throw new RuntimeException("Cup size not found for productId: " + request.getProductId() + ", cup: " + itemRequest.getCup() + ", and size: " + itemRequest.getSize());
+                        throw new RuntimeException("Cup size not found for productId: " + request.getProductId()
+                                + ", cup: " + itemRequest.getCup() + ", and size: " + itemRequest.getSize());
                     }
 
                     CartItem item = new CartItem();
@@ -127,11 +136,46 @@ public class CartsService {
         return cartsRepository.save(cart);
     }
 
-
     public Carts getCartsByCustomerId(Integer customerId, String flagDel) {
         return cartsRepository.findCartsByCustomerIdAndFlagDel(customerId, "0");
     }
-    
+
+    // เพิ่มมา
+    public List<OrderHistoryDTO> findByCustomerId(Integer customerId) {
+        return orderHistoryRepositoryJdbc.findByCustomerId(customerId);
+        // List<Carts> carts = cartsRepository.findCartsByCustomerIdAndFlagDel(customerId, "0");
+        // List<OrderHistoryDTO> orderHistory = new ArrayList<>();
+
+        // for (Carts cart : carts) {
+        //     for (Product product : cart.getProducts()) {
+        //         for (ProductDetail detail : product.getProductDetails()) {
+        //             for (CartItem item : detail.getItems()) {
+        //                 OrderHistoryDTO dto = new OrderHistoryDTO();
+        //                 dto.setCustId(cart.getCustomerId().toString());
+        //                 dto.setOrderNo(cart.getOrderNo());
+        //                 dto.setCreatedDate(cart.getCreateDate());
+        //                 dto.setProductName(product.getProductName());
+        //                 dto.setReqQty(item.getReqQty());
+
+        //                 // Convert Double to BigDecimal for price
+        //                 BigDecimal priceBigDecimal = BigDecimal.valueOf(item.getPrice());
+        //                 dto.setPrice(priceBigDecimal);
+
+        //                 // Calculate amount
+        //                 BigDecimal amount = priceBigDecimal.multiply(BigDecimal.valueOf(item.getReqQty()));
+        //                 dto.setAmount(amount);
+
+        //                 dto.setStepId(cart.getStepId());
+
+        //                 orderHistory.add(dto);
+        //             }
+        //         }
+        //     }
+        // }
+
+        // return orderHistory;
+    }
+
     public Carts addItem(Integer customerId, BigInteger productId, String color, List<ItemRequest> itemRequests) {
         Optional<Carts> optionalCarts = cartsRepository.findByCustomerIdAndFlagDel(customerId, "0");
         if (optionalCarts.isPresent()) {
@@ -191,6 +235,8 @@ public class CartsService {
             productDetail.setItems(new ArrayList<>());
         }
 
+        List<CartItem> items = new ArrayList<>();
+
         for (ItemRequest itemRequest : itemRequests) {
             ProductCupSize cupsize = productCupSizeRepository.findByProductIdAndCupAndSize(productId,
                     itemRequest.getCup(), itemRequest.getSize());
@@ -236,19 +282,19 @@ public class CartsService {
         return newProduct;
     }
 
-    
     public Carts updateReqQty(Integer customerId, BigInteger productId, String color, List<ItemRequest> itemRequests) {
-        Optional<Carts> optionalCarts = cartsRepository.findByCustomerIdAndFlagDel(customerId,"0");
+        Optional<Carts> optionalCarts = cartsRepository.findByCustomerIdAndFlagDel(customerId, "0");
 
         if (optionalCarts.isPresent()) {
             Carts cart = optionalCarts.get();
-            
+
             cart.getProducts().forEach(products -> {
                 products.getProductDetails().forEach(productDetail -> {
                     if (products.getProductId().equals(productId) && productDetail.getColor().equals(color)) {
                         productDetail.getItems().forEach(item -> {
                             itemRequests.forEach(itemRequest -> {
-                                if (item.getCup().equals(itemRequest.getCup()) && item.getSize().equals(itemRequest.getSize())) {
+                                if (item.getCup().equals(itemRequest.getCup())
+                                        && item.getSize().equals(itemRequest.getSize())) {
                                     item.setReqQty(itemRequest.getReqQty());
                                 }
                             });
@@ -262,7 +308,7 @@ public class CartsService {
             throw new RuntimeException("Cart not found");
         }
     }
-    
+
     @Transactional
     public void removeItem(Integer customerId, BigInteger productId, String color, String cup, String size) {
         Optional<Carts> optionalCart = cartsRepository.findByCustomerIdAndFlagDel(customerId, "0");
@@ -287,55 +333,66 @@ public class CartsService {
 
             productsList.removeIf(products -> products.getProductId().equals(productId) && products.getProductDetails().isEmpty());
 
+            cart.getProducts().forEach(products -> {
+                List<ProductDetail> productDetailsList = products.getProductDetails();
+
+                productDetailsList.forEach(productDetail -> {
+                    if (products.getProductId().equals(productId) && productDetail.getColor().equals(color)) {
+                        List<CartItem> items = productDetail.getItems();
+
+                        items.removeIf(item -> item.getCup().equals(cup) && item.getSize().equals(size));
+                    }
+                });
+            });
             cartsRepository.save(cart);
         } else {
             throw new RuntimeException("Cart not found");
         }
     }
-    
+
     public String generateOrderNo() {
         LocalDate currentDate = LocalDate.now();
         DateTimeFormatter yearFormatter = DateTimeFormatter.ofPattern("yyyy");
         DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MM");
         DateTimeFormatter yearFormatterOrder = DateTimeFormatter.ofPattern("yy");
-        
+
         String yearPart = currentDate.format(yearFormatter);
         String monthPart = currentDate.format(monthFormatter);
         String yearOrder = currentDate.format(yearFormatterOrder);
-        
+
         RunningOrder running = runningOrderRepository.findByYearAndMonth(yearPart, monthPart);
         int newCounter = 0;
 
         if (running != null) {
-        	 newCounter = running.getRunningOrder()  + 1;
+            newCounter = running.getRunningOrder() + 1;
         }
         String counterPart = String.format("%05d", newCounter);
 
         if (running == null) {
-        	RunningOrder newRunning = new RunningOrder();
-        	newRunning.setYear(yearPart);
-        	newRunning.setMonth(monthPart);
-        	newRunning.setPrecodeRunning("C");
-        	newRunning.setRunningOrder(1);
+            RunningOrder newRunning = new RunningOrder();
+            newRunning.setYear(yearPart);
+            newRunning.setMonth(monthPart);
+            newRunning.setPrecodeRunning("C");
+            newRunning.setRunningOrder(1);
             runningOrderRepository.save(running);
         } else {
             running.setRunningOrder(running.getRunningOrder() + 1);
             runningOrderRepository.save(running);
         }
- 
+
         String precodeRunning = running.getPrecodeRunning();
 
         return precodeRunning + yearOrder + monthPart + counterPart;
     }
-    
+
     public Carts updateCart(Integer customerId, String orderNo) {
-    	   Carts update = cartsRepository.findCartsByCustomerIdAndOrderNo(customerId,orderNo);
-    	   if (update != null) {   
-    	   update.setFlagDel("1");
+        Carts update = cartsRepository.findCartsByCustomerIdAndOrderNo(customerId, orderNo);
+        if (update != null) {
+            update.setFlagDel("1");
             return cartsRepository.save(update);
         } else {
             throw new RuntimeException("Cart not found");
         }
     }
-    
+
 }

@@ -17,10 +17,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.business.cosmy.dto.OrderHistoryDTO;
 import com.business.cosmy.mongoDB.dto.payload.request.ItemRequest;
 import com.business.cosmy.mongoDB.dto.payload.request.ProductRequest;
 import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.mongoDB.service.CartsService;
+import com.business.cosmy.services.OrderHistoryService;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -29,6 +31,9 @@ public class CartsController {
 
     @Autowired
     private CartsService cartsService;
+
+    @Autowired
+    private OrderHistoryService orderHistoryService;
 
     @PostMapping("/create/carts/{customerId}")
     public ResponseEntity<Carts> createCarts(@PathVariable("customerId") Integer customerId, @RequestBody List<ProductRequest> requests) {
@@ -41,11 +46,6 @@ public class CartsController {
         Carts customers = cartsService.getCartsByCustomerId(customerId,"0");
         return ResponseEntity.ok(customers);
     }
-
-    // @PostMapping("/{customerId}/products")
-    // public void addProductDetail(@PathVariable Integer customerId, @RequestBody ProductDetail newProductDetail) {
-    //     cartsService.addProductDetail(customerId, newProductDetail);
-    // }
 
     @PostMapping("/{customerId}/products/{productId}/color/{color}/items")
     public ResponseEntity<Carts> addItem(@PathVariable Integer customerId,
@@ -71,14 +71,13 @@ public class CartsController {
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 
-
     @DeleteMapping("/removeItem/{customerId}/products/{productId}/color/{color}/items")
     public void removeItem(@PathVariable("customerId") Integer customerId,
-            @PathVariable("productId") BigInteger productId,
-            @PathVariable("color") String color,
-            @RequestParam String cup,
-            @RequestParam String size) {
-    	cartsService.removeItem(customerId, productId, color, cup, size);
+                           @PathVariable("productId") BigInteger productId,
+                           @PathVariable("color") String color,
+                           @RequestParam String cup,
+                           @RequestParam String size) {
+        cartsService.removeItem(customerId, productId, color, cup, size);
     }
     
     @PutMapping("/updateCarts/{customerId}/orderNo/{orderNo}")
@@ -89,6 +88,10 @@ public class CartsController {
         Carts carts = cartsService.updateCart(customerId, orderNo);
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
-    
 
+    @GetMapping("/orderHistory/{customerId}")
+    public ResponseEntity<List<OrderHistoryDTO>> findByCustomerId(@PathVariable("customerId") Integer customerId) {
+        List<OrderHistoryDTO> customers = orderHistoryService.findByCustomerId(customerId); //ใช้ service ให้ถูก
+        return ResponseEntity.ok(customers);
+    }
 }
