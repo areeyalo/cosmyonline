@@ -13,14 +13,26 @@ const ButtonQty = (props) => {
 
   const removeQty = () => {
     if (qty > 0) {
+      // if (qty - 1 === 0) {
+      //    const confirmDelete = window.confirm('Do you want to delete this item?');
+      //    if (!confirmDelete) {
+      //     return;
+      //    }
+      // }
       setQty(qty - 1);
-      props.onQtyChange(qty - 1); 
+      props.onQtyChange(qty - 1);
     }
   };
 
   const handleQtyChange = (event) => {
     const value = parseInt(event.target.value, 10);
     if (!isNaN(value)) {
+      // if (value === 0) {
+      //   const confirmDelete = window.confirm('Do you want to delete this item?');
+      //    if (!confirmDelete) {
+      //     return;
+      //   }
+      // }
       setQty(value);
       props.onQtyChange(value); 
     }
@@ -46,12 +58,12 @@ const ButtonQty = (props) => {
 
       <TextField
         sx={{
-          font: 'bold 16px NotoSansThai',
           width: '70px',
           '& .MuiOutlinedInput-root': {
             '& fieldset': {
               border: 'none',
               borderBottom: '1px solid black',
+              justifyContent: 'center'
             },
           },
         }}

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Grid,
   Typography,
@@ -10,8 +10,26 @@ import {
 import { styled } from "@mui/material/styles";
 import CancelIcon from '@mui/icons-material/Cancel';
 
-const OrderError = () => {
- 
+const OrderError = (props) => {
+  const [order, setOrder] = useState(props.order);
+
+  useEffect(() => {
+    setOrder(props.order);
+  }, [props.order]);
+
+  if (!order) {
+    return (
+      <Grid
+        container
+        direction="row"
+        alignItems="center"
+        justifyContent="center"
+        sx={{ height: "100vh" }}
+      >
+        <Alert severity="warning">Order Not Found.</Alert>
+      </Grid>
+    );
+  }
   return (
     <Grid
       container
@@ -36,7 +54,7 @@ const OrderError = () => {
           <CancelIcon
             sx={{ color: "error.main", fontSize: "70px", marginRight: "15px" }}
           />
-          Order Error
+           Order Error
         </Typography>
         
           <Grid
@@ -71,7 +89,7 @@ const OrderError = () => {
                       Error Message <br></br>
 
                       <Typography sx={{mt: 5}}>
-                         Error Detail:  Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
+                         Error Detail:  {order.message}
                       </Typography>
 
                       <Box

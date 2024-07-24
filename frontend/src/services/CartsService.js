@@ -40,7 +40,7 @@ const updateCart = (customerId, orderNo) => {
     return axios.put(`${baseURL}/api/carts/updateCarts/${customerId}/orderNo/${orderNo}`);
 }
 
-const CartsSerivce = {
+const CartsService = {
     getCartsByCustomerId,
     createCart,
     createItemsCart,
@@ -49,4 +49,4 @@ const CartsSerivce = {
     updateCart,
 }
 
-export default CartsSerivce;
+export default CartsService;

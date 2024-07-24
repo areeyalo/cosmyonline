@@ -20,7 +20,7 @@ const FooterLayout = () => {
 
     return (
         <Grid container lg={12}>
-            <Box sx={{ flexGrow: 3, mt: -1, ml: -1, width: "102%", boxShadow: 0 }}>
+            <Box sx={{ flexGrow: 3, mt: -1, ml: -1, boxShadow: 0 }}>
                 <Card size="lg"
                     sx={{
                         backgroundColor: '#003F51',

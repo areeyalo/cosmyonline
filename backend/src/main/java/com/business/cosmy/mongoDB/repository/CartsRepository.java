@@ -10,7 +10,7 @@ import com.business.cosmy.mongoDB.entity.Carts;
 
 public interface CartsRepository extends MongoRepository<Carts, String> {
     
-    List<Carts> findCartsByCustomerIdAndFlagDel(Integer customerId, String flagDel);
+    Carts findCartsByCustomerIdAndFlagDel(Integer customerId, String flagDel);
 
     List<OrderHistoryDTO> findByCustomerId(Integer customerId);   //เพิ่มตรงนี้มา
 
@@ -19,4 +19,5 @@ public interface CartsRepository extends MongoRepository<Carts, String> {
     String findLatestOrderNoByCreateDate(String createDate);
     
     Carts findCartsByCustomerIdAndOrderNo(Integer customerId, String orderNo);
+    
 }

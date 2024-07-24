@@ -1,5 +1,6 @@
 package com.business.cosmy.mongoDB.entity;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.data.annotation.Id;
@@ -30,8 +31,7 @@ public class Carts {
     @NotNull
     private String orderNo;
     
-    @NotNull
-    private String createDate;
+    private Date createDate;
     
     private List<Product> products;
 

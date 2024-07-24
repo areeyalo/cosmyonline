@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Grid,
   Typography,
@@ -16,7 +16,13 @@ import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
-const OrderComplete = () => {
+const OrderComplete = (props) => {
+  const [order, setOrder] = useState(props.order);
+  let orderTotalAmount = 0;
+  useEffect(() => {
+    setOrder(props.order);
+  }, [props.order]);
+
   const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
       backgroundColor: "#68939F",
@@ -39,19 +45,6 @@ const OrderComplete = () => {
     },
   }));
 
-  const order = [
-    { productId: "WB3X26", qty: 50, amount: "21,250" },
-    { productId: "WU3194", qty: 200, amount: "368,200" },
-    { productId: "WY1128", qty: 150, amount: "154,150" },
-  ];
-
-  const profile = {
-    name: "MR. John Aniston",
-    branch: "Thai Wacoal Public Company Limited (Head office)",
-    location: "132 Soi Charoenrat 7 Bangklo Bangkholaem Bangkok 10120 Thailand",
-    phone: "0812345678",
-  };
-
   const formatPhoneNumber = (phoneNumber) => {
     const cleaned = ("" + phoneNumber).replace(/\D/g, "");
     const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
@@ -61,6 +54,20 @@ const OrderComplete = () => {
     return phoneNumber;
   };
 
+  if (!order) {
+    return (
+      <Grid
+        container
+        direction="row"
+        alignItems="center"
+        justifyContent="center"
+        sx={{ height: "100vh" }}
+      >
+        <Alert severity="warning">Order Not Found.</Alert>
+      </Grid>
+    );
+  }
+
   return (
     <Grid
       container
@@ -69,7 +76,7 @@ const OrderComplete = () => {
       justifyContent="center"
       sx={{ height: "100hv" }}
     >
-      <Grid item xs={12} md={8} lg={8} xl={8} sx={{flexWrap: "nowrap"}}>
+      <Grid item xs={12} md={8} lg={8} xl={8} sx={{ flexWrap: "nowrap" }}>
         <Typography
           variant="h3"
           sx={{
@@ -85,7 +92,7 @@ const OrderComplete = () => {
           <CheckCircleIcon
             sx={{ color: "#32943F", fontSize: "70px", marginRight: "15px" }}
           />
-          Order Completed
+          {order.message}
         </Typography>
         <TableContainer item xs={8} md={8} lg={8} xl={8}>
           <Table cellSpacing="0" cellPadding="0" sx={{}}>
@@ -117,19 +124,37 @@ const OrderComplete = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {order.length > 0 ? (
-                order.map((row) => {
-                  return (
-                    <StyledTableRow key={row.productId}>
-                      <StyledTableCell align="left">
-                        {row.productId}
-                      </StyledTableCell>
-                      <StyledTableCell align="right">{row.qty}</StyledTableCell>
-                      <StyledTableCell align="right">
-                        {row.amount}
-                      </StyledTableCell>
+              {order.products && order.products.length > 0 ? (
+                order.products.map((product, productIdx) => {
+                  let productTotalQty = 0;
+                  let productTotalAmount = 0;
+
+                  product.productDetails.forEach((detail) => {
+                    detail.items.forEach((item) => {
+                      productTotalQty += item.reqQty;
+                      productTotalAmount += item.price * item.reqQty;
+                    });
+                  });
+
+                  orderTotalAmount += productTotalAmount;
+
+                  return product.productDetails.map((details, detailsIdx) => (
+                    <StyledTableRow key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none' }}>
+                      {detailsIdx === product.productDetails.length - 1 && (
+                        <>
+                          <StyledTableCell align="left">
+                            {product.productName}
+                          </StyledTableCell>
+                          <StyledTableCell align="right">
+                            {productTotalQty}
+                          </StyledTableCell>
+                          <StyledTableCell align="right">
+                            {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                          </StyledTableCell>
+                        </>
+                      )}
                     </StyledTableRow>
-                  );
+                  ));
                 })
               ) : (
                 <Alert key="warning" variant="warning" className="text-center">
@@ -165,19 +190,19 @@ const OrderComplete = () => {
             }}
           >
             <Grid p={5} container spacing={1} sx={{ mt: 1 }}>
-              <Grid item xs={12} md={12} lg={6} xl={6} sx={{padding: "50px"}}>
+              <Grid item xs={12} md={12} lg={6} xl={6} sx={{ padding: "50px" }}>
                 <Box sx={{ justifyContent: "flex-start" }}>
-                  <Box sx={{ display: "flex",  justifyContent: "space-between"}}>
+                  <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography
                       sx={{
                         color: "#003F51",
                         font: "bold 24px NotoSansThai",
                         mt: 1,
-                       
+
                       }}
                       align="left"
                     >
-                      Order Id
+                      Order No
                     </Typography>
                     <Typography
                       sx={{
@@ -187,7 +212,7 @@ const OrderComplete = () => {
                       }}
                       align="left"
                     >
-                      xxxx-0000-0000
+                   {order.orderNo}
                     </Typography>
                   </Box>
                   <Typography
@@ -217,7 +242,7 @@ const OrderComplete = () => {
                     }}
                     align="left"
                   >
-                    {profile.name}
+                   {order.custName}
                   </Typography>
                   <Typography
                     sx={{
@@ -228,7 +253,7 @@ const OrderComplete = () => {
                     }}
                     align="left"
                   >
-                    {profile.branch}
+                    {/* {profile.branch} */}
                   </Typography>
                   <Typography
                     sx={{
@@ -239,18 +264,18 @@ const OrderComplete = () => {
                     }}
                     align="left"
                   >
-                    {profile.location}
+                    {/* {profile.location} */}
                   </Typography>
                   <Typography
                     sx={{
                       color: "#003F51",
                       font: "normal bold 16px NotoSansThai",
                       mt: 2,
-                      
+
                     }}
                     align="left"
                   >
-                    {formatPhoneNumber(profile.phone)}
+                    {formatPhoneNumber(order.custPhone)} 
                   </Typography>
                 </Box>
               </Grid>
@@ -322,7 +347,7 @@ const OrderComplete = () => {
                         }}
                         align="right"
                       >
-                        ฿ 548,658
+                        ฿ {orderTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                       </Typography>
                       <Typography
                         sx={{
@@ -342,7 +367,7 @@ const OrderComplete = () => {
                         }}
                         align="right"
                       >
-                        ฿ 548,658
+                        -
                       </Typography>
                       <Typography
                         sx={{
@@ -353,7 +378,7 @@ const OrderComplete = () => {
                         }}
                         align="right"
                       >
-                        ฿ 56,241
+                       -
                       </Typography>
                     </Box>
                   </Grid>
@@ -390,13 +415,13 @@ const OrderComplete = () => {
                         }}
                         align="right"
                       >
-                        ฿ 548,658
+                        ฿ {orderTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                       </Typography>
                     </Box>
                   </Grid>
                 </Grid>
-              </Grid></Grid> 
-              <Grid item xs={12} md={12} lg={12} xl={12}>
+              </Grid></Grid>
+            <Grid item xs={12} md={12} lg={12} xl={12}>
               <Box
                 p={2}
                 align="center"
@@ -422,10 +447,10 @@ const OrderComplete = () => {
                 </Button>
               </Box>
             </Grid>
-            </Grid>   
-          
+          </Grid>
+
         </Grid>
-       
+
       </Grid>
     </Grid>
   );
