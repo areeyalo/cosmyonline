@@ -35,4 +35,7 @@ public class Carts {
     
     private List<Product> products;
 
+    @NotNull
+    private Integer stepId; //เพิ่มมา
+
 }
