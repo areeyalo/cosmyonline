@@ -2,8 +2,10 @@ package com.business.cosmy.mongoDB.service;
 
 import java.math.BigInteger;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -68,9 +70,8 @@ public class CartsService {
         String newOrderNo = generateOrderNo();
         cart.setOrderNo(newOrderNo);
         LocalDate currentDate = LocalDate.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
-        String dateString = currentDate.format(formatter);
-        cart.setCreateDate(dateString);
+        Date createDate = Date.from(currentDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        cart.setCreateDate(createDate);
 
         List<Product> products = new ArrayList<>();
         for (ProductRequest request : requests) {
@@ -127,31 +128,40 @@ public class CartsService {
     }
 
 
-    public List<Carts> getCartsByCustomerId(Integer customerId, String flagDel) {
+    public Carts getCartsByCustomerId(Integer customerId, String flagDel) {
         return cartsRepository.findCartsByCustomerIdAndFlagDel(customerId, "0");
     }
-
+    
     public Carts addItem(Integer customerId, BigInteger productId, String color, List<ItemRequest> itemRequests) {
         Optional<Carts> optionalCarts = cartsRepository.findByCustomerIdAndFlagDel(customerId, "0");
         if (optionalCarts.isPresent()) {
             Carts carts = optionalCarts.get();
-            boolean productDetailExists = false;
+            boolean productExists = false;
 
             for (Product product : carts.getProducts()) {
-                for (ProductDetail productDetail : product.getProductDetails()) {
-                    if (product.getProductId().equals(productId) && productDetail.getColor().equals(color)) {
-                        addItemsToProductDetail(productDetail, itemRequests, productId);
-                        cartsRepository.save(carts);
-                        productDetailExists = true;
-                        break;
+                if (product.getProductId().equals(productId)) {
+                    productExists = true;
+                    boolean productDetailExists = false;
+
+                    for (ProductDetail productDetail : product.getProductDetails()) {
+                        if (productDetail.getColor().equals(color)) {
+                            addItemsToProductDetail(productDetail, itemRequests, productId);
+                            cartsRepository.save(carts);
+                            productDetailExists = true;
+                            break;
+                        }
                     }
-                }
-                if (productDetailExists) {
+
+                    if (!productDetailExists) {
+                        ProductDetail newProductDetail = createNewProductDetail(productId, color, itemRequests);
+                        product.getProductDetails().add(newProductDetail);
+                        cartsRepository.save(carts);
+                    }
                     break;
                 }
             }
 
-            if (!productDetailExists) {
+            if (!productExists) {
                 Product newProduct = createNewProductWithDetails(productId, color, itemRequests);
                 carts.getProducts().add(newProduct);
                 cartsRepository.save(carts);
@@ -164,31 +174,50 @@ public class CartsService {
         }
     }
 
+    private ProductDetail createNewProductDetail(BigInteger productId, String color, List<ItemRequest> itemRequests) {
+        ProductImages productImg = productImageRepository.findByProductIdAndImageHeadAndColorCode(productId, 1, color);
+        ProductDetail newProductDetail = new ProductDetail();
+        newProductDetail.setColor(color);
+        newProductDetail.setFilePath(productImg.getFilePath());
+        newProductDetail.setItems(new ArrayList<>());
+
+        addItemsToProductDetail(newProductDetail, itemRequests, productId);
+
+        return newProductDetail;
+    }
+
     private void addItemsToProductDetail(ProductDetail productDetail, List<ItemRequest> itemRequests, BigInteger productId) {
         if (productDetail.getItems() == null) {
             productDetail.setItems(new ArrayList<>());
         }
-        
-        List<CartItem> items = new ArrayList<>();
 
         for (ItemRequest itemRequest : itemRequests) {
             ProductCupSize cupsize = productCupSizeRepository.findByProductIdAndCupAndSize(productId,
                     itemRequest.getCup(), itemRequest.getSize());
             if (cupsize != null) {
-                CartItem item = new CartItem();
-                item.setCup(cupsize.getCup());
-                item.setSize(cupsize.getSize());
-                item.setCupSap(cupsize.getCupSap());
-                item.setSizeSap(cupsize.getSizeSap());
-                item.setReqQty(itemRequest.getReqQty());
-                item.setPrice(cupsize.getPrice());
-                items.add(item);
+                boolean itemExists = false;
+                for (CartItem existingItem : productDetail.getItems()) {
+                    if (existingItem.getCup().equals(cupsize.getCup()) && existingItem.getSize().equals(cupsize.getSize())) {
+                        existingItem.setReqQty(existingItem.getReqQty() + itemRequest.getReqQty());
+                        itemExists = true;
+                        break;
+                    }
+                }
+                if (!itemExists) {
+                    CartItem newItem = new CartItem();
+                    newItem.setCup(cupsize.getCup());
+                    newItem.setSize(cupsize.getSize());
+                    newItem.setCupSap(cupsize.getCupSap());
+                    newItem.setSizeSap(cupsize.getSizeSap());
+                    newItem.setReqQty(itemRequest.getReqQty());
+                    newItem.setPrice(cupsize.getPrice());
+                    productDetail.getItems().add(newItem);
+                }
             } else {
                 System.out.println("ProductCupSize not found for productId: " + productId + ", cup: "
                         + itemRequest.getCup() + ", size: " + itemRequest.getSize());
             }
         }
-        productDetail.getItems().addAll(items);
     }
 
     private Product createNewProductWithDetails(BigInteger productId, String color, List<ItemRequest> itemRequests) {
@@ -198,13 +227,7 @@ public class CartsService {
         newProduct.setProductId(productData.getProductId());
         newProduct.setProductName(productData.getProductName());
 
-        ProductImages productImg = productImageRepository.findByProductIdAndImageHeadAndColorCode(productId, 1, color);
-        ProductDetail newProductDetail = new ProductDetail();
-        newProductDetail.setColor(color);
-        newProductDetail.setFilePath(productImg.getFilePath());
-        newProductDetail.setItems(new ArrayList<>());
-
-        addItemsToProductDetail(newProductDetail, itemRequests, productId);
+        ProductDetail newProductDetail = createNewProductDetail(productId, color, itemRequests);
 
         List<ProductDetail> productDetailList = new ArrayList<>();
         productDetailList.add(newProductDetail);
@@ -212,6 +235,7 @@ public class CartsService {
 
         return newProduct;
     }
+
     
     public Carts updateReqQty(Integer customerId, BigInteger productId, String color, List<ItemRequest> itemRequests) {
         Optional<Carts> optionalCarts = cartsRepository.findByCustomerIdAndFlagDel(customerId,"0");
@@ -241,21 +265,28 @@ public class CartsService {
     
     @Transactional
     public void removeItem(Integer customerId, BigInteger productId, String color, String cup, String size) {
-        Optional<Carts> optionalCart = cartsRepository.findByCustomerIdAndFlagDel(customerId,"0");
+        Optional<Carts> optionalCart = cartsRepository.findByCustomerIdAndFlagDel(customerId, "0");
 
         if (optionalCart.isPresent()) {
             Carts cart = optionalCart.get();
-            cart.getProducts().forEach( products -> {
-            List<ProductDetail> productDetailsList = products.getProductDetails();
+            List<Product> productsList = cart.getProducts();
 
-            productDetailsList.forEach(productDetail -> {
-                if (products.getProductId().equals(productId) && productDetail.getColor().equals(color)) {
-                    List<CartItem> items = productDetail.getItems();
-
-                    items.removeIf(item -> item.getCup().equals(cup) && item.getSize().equals(size));
+            productsList.forEach(products -> {
+                if (products.getProductId().equals(productId)) {
+                    List<ProductDetail> productDetailsList = products.getProductDetails();
+                    productDetailsList.removeIf(productDetail -> {
+                        if (productDetail.getColor().equals(color)) {
+                            List<CartItem> items = productDetail.getItems();
+                            items.removeIf(item -> item.getCup().equals(cup) && item.getSize().equals(size));
+                            return items.isEmpty();
+                        }
+                        return false;
+                    });
                 }
             });
-            });
+
+            productsList.removeIf(products -> products.getProductId().equals(productId) && products.getProductDetails().isEmpty());
+
             cartsRepository.save(cart);
         } else {
             throw new RuntimeException("Cart not found");

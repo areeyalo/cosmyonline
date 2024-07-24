@@ -9,11 +9,12 @@ import com.business.cosmy.mongoDB.entity.Carts;
 
 public interface CartsRepository extends MongoRepository<Carts,String>{
     
-    List<Carts> findCartsByCustomerIdAndFlagDel(Integer customerId, String flagDel);
+    Carts findCartsByCustomerIdAndFlagDel(Integer customerId, String flagDel);
 
     Optional<Carts> findByCustomerIdAndFlagDel(Integer customerId, String flagDel);
     
     String findLatestOrderNoByCreateDate(String createDate);
     
     Carts findCartsByCustomerIdAndOrderNo(Integer customerId, String orderNo);
+    
 }

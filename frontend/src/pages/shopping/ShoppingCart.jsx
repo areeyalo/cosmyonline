@@ -16,7 +16,7 @@ import {
 import OrderDetail from "../../components/OrderDetail/OrderDetail";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
 import OrderComplete from "./OrderComplete";
-import CartsSerivce from "../../services/CartsService";
+import CartsService from "../../services/CartsService";
 import ProfileService from "../../services/ProfileService";
 import OrderSerivce from "../../services/OrderSerivce";
 import { useDispatch } from "react-redux";
@@ -25,11 +25,10 @@ import Swal from "sweetalert2";
 const ShoppingCart = () => {
 
     const customerId = "95847";
-    const [carts, setCarts] = useState([]);
+    const [carts, setCarts] = useState('');
     const [open, setOpen] = useState(false);
     const [openNewAddress, setOpenNewAddress] = useState(false);
     const [profile, setProfile] = useState("");
-    const [selectedCartData, setSelectedCartData] = useState(null);
     const [location, setLocation] = useState([]);
     const handleOpenShippingAddress = () => setOpen(true);
     const handleCloseShippingAddress = () => setOpen(false);
@@ -51,10 +50,6 @@ const ShoppingCart = () => {
         setOpenNewAddress(true);
     };
 
-    const handleCartSelect = (cartData) => {
-        setSelectedCartData(cartData);
-    };
-
     const handleRadioChange = (event) => {
         setSelectedOption(event.target.value);
         setSelectedAddress(null);
@@ -68,14 +63,14 @@ const ShoppingCart = () => {
 
     const getProductList = async (customerId) => {
         dispatch(showLoading());
-        await CartsSerivce.getCartsByCustomerId(
+        await CartsService.getCartsByCustomerId(
             customerId
         ).then((res) => {
             setCarts(res.data);
             console.log(res.data)
             dispatch(unLoading());
         }).catch((err) => {
-            setCarts([]);
+            setCarts('');
             dispatch(unLoading());
             console.log(err);
         });
@@ -89,18 +84,6 @@ const ShoppingCart = () => {
         }
         return phoneNumber;
     }
-
-    const styleModal = {
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-        width: 400,
-        bgcolor: 'background.paper',
-        border: '2px solid #000',
-        boxShadow: 24,
-        p: 4,
-    };
 
     const getProfileByCustId = async (customerId) => {
         dispatch(showLoading());
@@ -129,43 +112,39 @@ const ShoppingCart = () => {
             console.log(err);
         });
     };
-
+ 
     const comfirmOrder = async () => {
-        if (!selectedCartData) {
-            Swal.fire({
-                title: "Warning!",
-                text: "Please Select Order!",
-                icon: "warning"
-            });
-        } else {
-            Swal.fire({
-                title: "Do you want to confirm?",
-                showDenyButton: true,
-                showCancelButton: true,
-                confirmButtonText: "Save",
-                denyButtonText: `Don't save`
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    dispatch(showLoading());
-                    try {
-                        await OrderSerivce.createOrder(selectedCartData).then(async (res) => {
-                            console.log(res.data)
+        Swal.fire({
+            title: "Do you want to confirm?",
+            showDenyButton: true,
+            showCancelButton: true,
+            confirmButtonText: "Save",
+            denyButtonText: `Don't save`
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                dispatch(showLoading());
+                try { 
+                     await OrderSerivce.createOrder(carts).then(async (res) => {
+                         const order = res.data;
+                         console.log(res.data)
+                      
+                         await CartsService.updateCart(carts.customerId, carts.orderNo)
 
-                            await CartsSerivce.updateCart(selectedCartData.customerId, selectedCartData.orderNo)
-                            window.location.href = "/ordercomplete";
-                        })
-                    } catch (err) {
-                        console.log(err);
-                    } finally {
-                        dispatch(unLoading());
-                    }
-                    Swal.fire("Confirm order!", "", "success");
-                } else if (result.isDenied) {
-                    Swal.fire("Confirm are not saved", "", "info");
+                         localStorage.setItem('orderDetails', JSON.stringify(order));
+                         console.log('Order stored in localStorage:', order);
+         
+                         window.location.href = `/shoppingcart/confirm/status/${order.status}`;
+                 })
+                } catch (err) {
+                    console.log(err);
+                } finally {
+                    dispatch(unLoading());
                 }
-            });
-        }
-
+                Swal.fire("Confirm order!", "", "success");
+            } else if (result.isDenied) {
+                Swal.fire("Confirm are not saved", "", "info");
+            }
+        });
     };
 
     const textFieldStyles = {
@@ -174,10 +153,8 @@ const ShoppingCart = () => {
             '& .MuiInputLabel-root': {
                 fontSize: '1.2rem',
                 fontWeight: 'bold',
-                fontFamily: 'NotoSansThai',
             },
             '& .MuiInputBase-root': {
-                fontFamily: 'NotoSansThai',
                 '&.Mui-focused fieldset': {
                     borderWidth: '2px',
                 },
@@ -196,7 +173,7 @@ const ShoppingCart = () => {
             boxShadow: '0px 3px 6px #00000029',
             opacity: 1,
             p: 4,
-            borderRadius: '10px'
+            borderRadius: '10px',
         }
     };
 
@@ -230,23 +207,27 @@ const ShoppingCart = () => {
 
 
     return (
-        <Grid container lg={12} sx={{ minHeight: "100vh" }}>
+        <Grid container lg={12} sx={{ minHeight: "80vh" }}>
             <Grid item lg={8}>
                 <Box p={3}>
-                    <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Cart</Typography>
+
+                    <Typography fontSize={24}
+                        color="primary.main"
+                        fontWeight={600}
+                         >Cart</Typography>
                     <Grid item xs={12} md={12} lg={12} xl={12} mt={2}>
-                        <OrderDetail carts={carts} onCartSelect={handleCartSelect} />
+                        <OrderDetail carts={carts} />
                     </Grid>
                 </Box>
             </Grid>
             <Grid item lg={4} sx={{ borderLeft: '3px solid #68939F' }}>
                 <Box p={3} sx={{
-                    '& .MuiTextField-root': { mt: 4, width: '70ch' },
+                    '& .MuiTextField-root': { mt: 4 },
                 }}>
-                    <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Company</Typography>
-                    <Typography sx={{ color: '#254151', font: 'bold 20px NotoSansThai', mt: 3 }}>{profile.nameEn}</Typography>
-                    <Typography sx={{ color: '#254151', font: 'bold 16px NotoSansThai', mt: 3 }}>{profile.location}</Typography>
-                    <Typography sx={{ color: '#254151', font: 'normal bold 16px NotoSansThai', mt: 2 }}>{formatPhoneNumber(profile.phoneNo)}</Typography>
+                    <Typography fontSize={24} color="primary.main" fontWeight={600}>Company</Typography>
+                    <Typography fontSize={18} color="primary.main" fontWeight={600} mt={3}>{profile.nameEn}</Typography>
+                    <Typography fontSize={16} color="primary.main"  mt={3}>{profile.location}</Typography>
+                    <Typography fontSize={16} color="primary.main" fontWeight={600} mt={2}>{formatPhoneNumber(profile.phoneNo)}</Typography>
                     <RadioGroup
                         sx={{ mt: 2 }}
                         value={selectedOption}
@@ -275,31 +256,33 @@ const ShoppingCart = () => {
                     {selectedOption === 'other' && (
                         <Box>
                             {selectedAddress && (
-                                <Typography sx={{ color: '#254151', font: 'normal bold 16px NotoSansThai', mt: 2 }}>
-                                    <Typography sx={{ color: '#254151', font: 'bold 20px NotoSansThai', mt: 2 }}>{selectedAddress.locationName}</Typography>
-                                    <Typography sx={{ color: '#254151', font: 'normal 16px NotoSansThai', mt: 1 }}>{selectedAddress.locationDesc}</Typography>
-                                    <Typography sx={{ color: '#254151', font: 'bold 16px NotoSansThai', mt: 1 }}>{formatPhoneNumber(selectedAddress.phone)}</Typography>
+                                <Typography sx={{ mt: 2, borderTop: '3px solid #68939F' }}>
+                                    <Typography fontSize={18} color="primary.main" fontWeight={600} mt={2}>{selectedAddress.locationName}</Typography>
+                                    <Typography fontSize={16} color="primary.main" mt={1}>{selectedAddress.locationDesc}</Typography>
+                                    <Typography fontSize={16} color="primary.main" fontWeight={600} mt={1}>{formatPhoneNumber(selectedAddress.phone)}</Typography>
                                 </Typography>
                             )}
-                            <Button variant="contained" color="primary" sx={{ mt: 4, width: '700px', font: 'bold 16px NotoSansThai' }} onClick={handleOpenShippingAddress} >
-                                Select Address
-                            </Button>
+                            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                                <Button variant="contained" color="primary" fontWeight={600}  sx={{ mt: 4, width: '500px'}} onClick={handleOpenShippingAddress} >
+                                    Select Address
+                                </Button>
+                            </Box>
                             <Modal open={open} onClose={handleCloseShippingAddress}>
-                            <Box sx={modalBoxStyles.container}>
-                                    <Typography variant="h6" component="h2" sx={{ color: '#254151', font: 'bold 32px NotoSansThai' }}>
+                                <Box sx={modalBoxStyles.container} >
+                                    <Typography fontSize={24} fontWeight={600} color="primary.main" component="h2">
                                         Shipping Address
                                     </Typography>
                                     <Box sx={{ maxHeight: '500px', overflowY: 'auto', mt: 2 }}>
                                         {location.map((address, index) => (
                                             <Card key={address.id} sx={{ mb: 2 }}>
                                                 <CardContent>
-                                                    <Typography sx={{ color: '#254151', font: 'bold 20px NotoSansThai' }}>{address.locationName}</Typography>
-                                                    <Typography sx={{ color: '#254151', font: 'normal 16px NotoSansThai', mt: 1 }}>{address.locationDesc}</Typography>
-                                                    <Typography sx={{ color: '#254151', font: 'bold 16px NotoSansThai', mt: 1 }}>{formatPhoneNumber(address.phone)}</Typography>
+                                                    <Typography fontSize={18} color="primary.main" fontWeight={600}>{address.locationName}</Typography>
+                                                    <Typography fontSize={16} color="primary.main"  mt={1}>{address.locationDesc}</Typography>
+                                                    <Typography fontSize={16} color="primary.main" fontWeight={600} mt={1}>{formatPhoneNumber(address.phone)}</Typography>
                                                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
-                                                        <Button variant="outlined" color="primary" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai' }}
+                                                        <Button variant="outlined" color="primary" sx={{ width: '200px', ml: 2}}
                                                             onClick={() => handleEditAddress(address)}>Edit</Button>
-                                                        <Button variant="contained" color="primary" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai' }}
+                                                        <Button variant="contained" color="primary" sx={{ width: '200px', ml: 2}}
                                                             onClick={() => handleSelectAddress(address)} >Select</Button>
                                                     </Box>
                                                 </CardContent>
@@ -307,7 +290,7 @@ const ShoppingCart = () => {
                                         ))}
                                     </Box>
                                     <Box sx={{ mt: 5, textAlign: 'center' }}>
-                                        <Button onClick={handleOpenNewAddress} variant="contained" color="primary" sx={{ width: '600px', font: 'bold 16px NotoSansThai' }}>
+                                        <Button onClick={handleOpenNewAddress} variant="contained" color="primary" sx={{ width: '600px'}}>
                                             Add New Address
                                         </Button>
                                     </Box>
@@ -319,7 +302,7 @@ const ShoppingCart = () => {
                                         p={4}
                                         component="form"
                                     >
-                                        <Typography variant="h6" component="h2" sx={{ color: '#254151', font: 'bold 32px NotoSansThai' }}>
+                                        <Typography fontSize={24} fontWeight={600} color="primary.main" component="h2">
                                             {selectedAddress ? 'Edit Address' : 'Add New Address'}
                                         </Typography>
 
@@ -369,15 +352,12 @@ const ShoppingCart = () => {
                     )}
                 </Box>
                 <Grid p={2} item xs={12} md={12} lg={12} xl={12}>
-                    <OrderSummary carts={carts} selectedCartData={selectedCartData} />
-                    <Box align="center" sx={{ mt: 4 }}>
+                    <OrderSummary carts={carts} />
+                    <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2, mt: 3 }}>
                         <Button variant="contained"
                             color="primary"
-                            sx={{
-                                font: 'bold 18px NotoSansThai',
-                                width: '600px',
-                                height: '40px',
-                            }}
+                            fontSize={18} fontWeight={600}
+                            sx={{width: '500px'}}
                             onClick={comfirmOrder}
                         >
                             Comfirm Order</Button>

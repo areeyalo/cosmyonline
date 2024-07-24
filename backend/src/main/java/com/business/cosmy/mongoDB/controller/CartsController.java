@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.mongoDB.dto.payload.request.ItemRequest;
-import com.business.cosmy.mongoDB.dto.payload.request.ProductDetailRequest;
 import com.business.cosmy.mongoDB.dto.payload.request.ProductRequest;
 import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.mongoDB.service.CartsService;
@@ -38,8 +37,8 @@ public class CartsController {
     }
 
     @GetMapping("/customer/{customerId}")
-    public ResponseEntity<List<Carts>> getCartsByCustomerId(@PathVariable("customerId") Integer customerId) {
-        List<Carts> customers = cartsService.getCartsByCustomerId(customerId,"0");
+    public ResponseEntity<Carts> getCartsByCustomerId(@PathVariable("customerId") Integer customerId) {
+        Carts customers = cartsService.getCartsByCustomerId(customerId,"0");
         return ResponseEntity.ok(customers);
     }
 
@@ -90,4 +89,6 @@ public class CartsController {
         Carts carts = cartsService.updateCart(customerId, orderNo);
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
+    
+
 }
