@@ -220,7 +220,7 @@ const ShoppingCart = () => {
                     </Grid>
                 </Box>
             </Grid>
-            <Grid item lg={4} sx={{ borderLeft: '3px solid #68939F' }}>
+            <Grid item lg={4} sm={12} sx={{ borderLeft: '2px solid #68939F' }}>
                 <Box p={3} sx={{
                     '& .MuiTextField-root': { mt: 4 },
                 }}>
@@ -302,7 +302,7 @@ const ShoppingCart = () => {
                                         p={4}
                                         component="form"
                                     >
-                                        <Typography fontSize={24} fontWeight={600} color="primary.main" component="h2">
+                                        <Typography variant="h6" component="h2" sx={{ color: '#254151', font: '500 32px NotoSansThai' }}>
                                             {selectedAddress ? 'Edit Address' : 'Add New Address'}
                                         </Typography>
 

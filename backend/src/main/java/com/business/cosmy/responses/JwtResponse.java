@@ -7,14 +7,14 @@ public class JwtResponse {
  private String accessToken;
  private String username;
  private String email;
- private Integer custId;
+ private String companyCode;
 
 
- public JwtResponse(String accessToken, String username, String email, Integer custId){
+ public JwtResponse(String accessToken, String username, String email, String companyCode){
     this.accessToken = accessToken;
     this.username = username;
     this.email = email;
-    this.custId = custId;
+    this.companyCode = companyCode;
  }
 
 }

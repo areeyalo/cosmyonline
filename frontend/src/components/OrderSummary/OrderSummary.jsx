@@ -62,14 +62,14 @@ const OrderSummary = (props) => {
                                 border: 0,
                             }}
                         >
-                            <StyledTableCell sx={{ fontWeight: "600" }} align="left">
+                            <StyledTableCell sx={{ fontWeight: "500" }} align="left">
                                 Product ID
                             </StyledTableCell>
-                            <StyledTableCell sx={{ fontWeight: "600" }} align="right">
+                            <StyledTableCell sx={{ fontWeight: "500" }} align="right">
                                 Qty
                             </StyledTableCell>
                             <StyledTableCell sx={{ fontWeight: "600" }} align="right">
-                                Amount (฿)
+                                Amount
                             </StyledTableCell>
                         </TableRow>
                     </TableHead>
@@ -112,35 +112,35 @@ const OrderSummary = (props) => {
                     </TableBody>
                 </Table>
             </TableContainer>
-            <Grid p={2} container spacing={2} sx={{ borderTop: '3px solid #68939F', borderBottom: '3px solid #68939F', mt: 3 }}>
+            <Grid p={2} container spacing={2} sx={{ borderTop: '2px solid #68939F', borderBottom: '2px solid #68939F', mt: 3 }}>
                 <Grid item lg={6}>
                     <Box sx={{ justifyContent: 'flex-start' }}>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='left'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
                             Amount
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='left'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
                             Discount
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='left'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
                             Net Amount
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1, mb: 1 }} align='left'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1, mb: 1 }} align='left'>
                             VAT
                         </Typography>
                     </Box>
                 </Grid>
                 <Grid item lg={6}>
                     <Box sx={{ justifyContent: 'flex-end' }}>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
                             {/* Add amount here if needed */}
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
                             -
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
                             -
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1, mb: 1 }} align='right'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1, mb: 1 }} align='right'>
                             -
                         </Typography>
                     </Box>
@@ -149,7 +149,7 @@ const OrderSummary = (props) => {
             <Grid p={2} container spacing={2} sx={{ mt: 1 }}>
                 <Grid item lg={6}>
                     <Box sx={{ justifyContent: 'flex-start' }}>
-                        <Typography sx={{ color: '#003F51', font: 'bold 24px NotoSansThai' }} align='left'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 18px NotoSansThai' }} align='left'>
                             Total
                         </Typography>
                     </Box>

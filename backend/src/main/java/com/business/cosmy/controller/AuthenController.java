@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.LoginDTO;
+import com.business.cosmy.entity.Customers;
 import com.business.cosmy.entity.Users;
 import com.business.cosmy.responses.JwtResponse;
 import com.business.cosmy.services.AuthenService;
@@ -38,16 +39,16 @@ public class AuthenController {
         String passwordHash = hashingService.HashStringToSHA256(password);
         System.out.println("Password Hash:" + passwordHash);
 
-        Users users = authenService.findUserAuthen(username).get(0);
+        Customers users = authenService.findUserAuthen(username).get(0);
         System.out.println("authen: " + users);
         String passwordDb = users.getPassword().trim();
         if (passwordHash.equals(passwordDb)) //validate
         {
             String jwt2 = jwtUtil.generateJwtTokenMember(users);
-            JwtResponse response = new JwtResponse(jwt2, username, users.getEmail(), users.getCustId());
+            JwtResponse response = new JwtResponse(jwt2, username, users.getEmail(), users.getCompanyCode());
             return ResponseEntity.ok(response);
         }else{
-            JwtResponse response = new JwtResponse("", username, "", 0);
+            JwtResponse response = new JwtResponse("", username, "", "");
             return ResponseEntity.ok(response);
         }
        

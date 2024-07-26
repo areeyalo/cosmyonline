@@ -33,22 +33,23 @@ const OrderDetail = (props) => {
     console.log(carts.products)
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
-            fontWeight: "bold",
+            fontWeight: "500",
             backgroundColor: '#68939F',
             color: theme.palette.common.white,
             fontSize: "16px",
             borderBottom: 'none',
         },
         [`&.${tableCellClasses.body}`]: {
-            font: "bold 16px NotoSansThai",
+            font: "600 14px NotoSansThai",
             color: '#003F51',
             borderBottom: 'none',
+            padding:"6px"
         },
     }));
 
     const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
-            fontWeight: "bold",
+            fontWeight: "500",
             backgroundColor: '#68939F',
             color: theme.palette.common.white,
             fontSize: "16px",

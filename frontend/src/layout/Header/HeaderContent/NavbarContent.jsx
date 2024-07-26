@@ -325,8 +325,8 @@ const NavbarContent = (props) => {
             >
               <MenuItem>
                 <FormGroup>
-                  <Button>Profile</Button>
-                  <Divider />
+                  {/* <Button>Profile</Button>
+                  <Divider /> */}
                   <Button onClick={handleLogout}>Log Out</Button>
                 </FormGroup>
               </MenuItem>

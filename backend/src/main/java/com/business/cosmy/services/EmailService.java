@@ -20,8 +20,8 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import com.business.cosmy.entity.Customers;
 import com.business.cosmy.entity.ResetPassword;
-import com.business.cosmy.entity.Users;
 import com.business.cosmy.exception.ResourceNotFoundException;
 import com.business.cosmy.repositories.AuthenRepository;
 import com.business.cosmy.repositories.ResetPasswordRepository;
@@ -54,7 +54,7 @@ public class EmailService {
     public String checkForgotPassword(String email) throws ResourceNotFoundException {
         try {
             // find valid email
-            Users users = authenRepository.findByEmailAndFlagDel(email, "0").get(0);
+            Customers users = authenRepository.findByEmailAndFlagDel(email, "0").get(0);
             String email_ = users.getEmail();
             if (email_ != null) {
                 // get & set random number
