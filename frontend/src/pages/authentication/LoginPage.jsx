@@ -64,10 +64,12 @@ const override = {
 export default function LoginPage(props) {
   const accessToken = TokenService.getAccessToken();
   const dispatch = useDispatch();
+  const error_message = sessionStorage.getItem("error_message");
 
   useEffect(() => {
     console.log("accessToken: ", accessToken);
     if (accessToken.length > 0) {
+      sessionStorage.removeItem("error_message");
       window.location.href = "/main";
     }
   }, []);
@@ -102,6 +104,7 @@ export default function LoginPage(props) {
         });
       } else {
         dispatch(unLoading());
+        sessionStorage.removeItem("error_message");
         window.location.href = "/main";
       }
     }
@@ -218,6 +221,19 @@ export default function LoginPage(props) {
             >
               Forget Password
             </Link>
+            <br />
+            <br />   <br />
+            <Typography
+              variant="body1"
+              sx={{
+                color: "red",
+                textAlign: "center",
+                justifyContent: "center",
+                alignContent: "center",
+              }}
+            >
+              {error_message}
+            </Typography>
           </Box>
         </Box>
       </Grid>

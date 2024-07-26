@@ -1,14 +1,14 @@
 package com.business.cosmy.repositories;
-import org.springframework.data.jpa.repository.JpaRepository;
-import com.business.cosmy.entity.Users;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.business.cosmy.entity.Customers;
 import java.util.List;
 
+public interface AuthenRepository extends JpaRepository<Customers, Integer> {
 
-public interface AuthenRepository extends JpaRepository<Users, Integer> {
+    List<Customers> findByUsername(String username);
 
-    List<Users> findByUsername(String username);
-    List<Users> findByEmailAndFlagDel(String email, String flagDel);
-   // String updatePassword(String email, String passwordHash);
+    List<Customers> findByEmailAndFlagDel(String email, String flagDel);
 
 }

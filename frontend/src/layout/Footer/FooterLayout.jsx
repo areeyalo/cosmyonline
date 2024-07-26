@@ -1,26 +1,26 @@
 import React from "react";
 import {
-    Box,
-    Divider,
-    Grid,
-    List,
-    ListItemButton,
-    ListItemText,
-    Typography,
-    Card,
-    TextField,
-    CardMedia
+  Box,
+  Divider,
+  Grid,
+  List,
+  ListItemButton,
+  ListItemText,
+  Typography,
+  Card,
+  TextField,
+  CardMedia,
 } from "@mui/material";
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CallIcon from '@mui/icons-material/Call';
-import EmailIcon from '@mui/icons-material/Email';
+import LocationOnIcon from "@mui/icons-material/LocationOn";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import CallIcon from "@mui/icons-material/Call";
+import EmailIcon from "@mui/icons-material/Email";
 import logo from "../../assets/images/logos/logo_no_R_white.png";
 const FooterLayout = () => {
 
     return (
         <Grid container lg={12}>
-            <Box sx={{ flexGrow: 3, mt: -1, ml: -1, boxShadow: 0 }}>
+            <Box sx={{ flexGrow: 3, mt: -1, ml: -1, width: "102%", boxShadow: 0 }}>
                 <Card size="lg"
                     sx={{
                         backgroundColor: '#003F51',
