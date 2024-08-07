@@ -22,7 +22,6 @@ const OrderSummary = (props) => {
         setCarts(props.carts);
     }, [props.carts]);
 
-    console.log(carts)
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
             backgroundColor: '#68939F',

@@ -39,6 +39,10 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
                 "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
                 "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " +
                 "WHERE H.CUSTOMER_ID = ? AND H.STATUS_ID = 'A' " +
+                
+                
+                
+                
                 "GROUP BY H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, prod.PRODUCT_NAME, D.REQ_QTY, cz.PRICE " +
                 "ORDER BY H.ORDER_NO";
 

@@ -22,23 +22,29 @@ const HistoryDetail = () => {
     const { orderId } = useParams();
     const [carts, setCarts] = useState('');
     const [orderSummary, setOrderSummary] = useState([]);
-    const rows = [
-        { orderId: 'C240700004', date: '01-05-2024', total: '10,152,500.56', status: 'Approved' },
-        { orderId: 'XXX-0000-0015', date: '01-05-2024', total: '30,152,896.00', status: 'Pending' },
-        { orderId: 'XXX-0000-0015', date: '01-05-2024', total: '1,000,452.26', status: 'Cancel' }
-    ];
-    const customerId = "95847";
+    const [stepId, setStepId] = useState('');
+    const [username, setUsername] = useState("");
+    const [companyCode, setCompanyCode] = useState("");
 
     useEffect(() => {
-        getOrderByOrderNoAndCustId(customerId, orderId);
-    }, []);
+        setUsername(localStorage.getItem("username"));
+        setCompanyCode(localStorage.getItem("companyCode"));
+      });
 
-    const getOrderByOrderNoAndCustId = async (customerId, orderId) => {
-        await OrderSerivce.getOrderByOrderNoAndCustId(
-            customerId,
+    useEffect(() => {
+        if (username && companyCode) {
+        getOrderByOrderNo(username,companyCode, orderId);
+        }
+    }, [username,companyCode, orderId]);
+
+    const getOrderByOrderNo = async (username,companyCode, orderId) => {
+        await OrderSerivce.getOrderByOrderNo(
+            username,
+            companyCode,
             orderId
         ).then((res) => {
             setCarts(res.data);
+            setStepId(res.data.stepId)
             console.log(res.data)
         }).catch((err) => {
             setCarts([]);
@@ -89,12 +95,47 @@ const HistoryDetail = () => {
         },
     }));
 
-    const findRowByOrderId = (orderId) => {
-        return rows.find(row => row.orderId === orderId);
+    const getStatusProps = (stepId) => {
+        switch (stepId) {
+            case 10:
+                return {
+                    statusText: "Pending",
+                    statusColorClass: "text-warning",
+                    buttonColor: "warning",
+                    color: "#A4A4A4",
+                };
+            case 20:
+                return {
+                    statusText: "Received",
+                    statusColorClass: "text-info",
+                    buttonColor: "info",
+                    color: "#E6B100",
+                };
+            case 50:
+                return {
+                    statusText: "Approved",
+                    statusColorClass: "text-success",
+                    buttonColor: "success",
+                    color: "success.main",
+                };
+            case 99:
+                return {
+                    statusText: "Canceled",
+                    statusColorClass: "text-danger",
+                    buttonColor: "error",
+                    color: "error.main",
+                };
+            default:
+                return {
+                    statusText: "Unknown",
+                    statusColorClass: "",
+                    buttonColor: "default",
+                    color: "default.main",
+                };
+        }
     };
-
-    const row = findRowByOrderId(orderId);
-
+    const { statusText, color } = getStatusProps(stepId);
+    
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
             <Grid item lg={8}>
@@ -177,9 +218,9 @@ const HistoryDetail = () => {
                                                     </React.Fragment>
                                                 ))}
                                             </React.Fragment>
-                                         );
-                                        })
-                                    } 
+                                        );
+                                    })
+                                    }
                                 </TableBody>
                             </Table>
                         </TableContainer>
@@ -192,11 +233,11 @@ const HistoryDetail = () => {
                         <Box>
                             <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Order ID : {orderId}</Typography>
                         </Box>
-                        {row && (
+                        {carts.stepId && (
                             <Box
                                 sx={{
                                     borderRadius: 50,
-                                    bgcolor: row.status === 'Approved' ? 'success.main' : row.status === 'Pending' ? 'warning.main' : row.status === 'Cancel' ? 'error.main' : 'error.main',
+                                    bgcolor: color,
                                     color: 'secondary.contrastText',
                                     textAlign: 'center',
                                     width: 'auto',
@@ -207,7 +248,7 @@ const HistoryDetail = () => {
                                     font: 'normal normal bold 18px NotoSansThai',
                                 }}
                             >
-                                {row.status}
+                                {statusText}
                             </Box>
                         )}
                     </Grid>
@@ -216,7 +257,7 @@ const HistoryDetail = () => {
                     <Grid item xs={12} md={12} lg={12} xl={12}>
                         <OrderSummary carts={carts} />
                     </Grid>
-                    {row.status === 'Pending' && (
+                    {stepId == '10' && (
                         <Box align="center" sx={{ mt: 4 }}>
                             <Button variant="contained"
                                 color="error"

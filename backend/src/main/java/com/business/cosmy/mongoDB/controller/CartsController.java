@@ -35,24 +35,28 @@ public class CartsController {
     @Autowired
     private OrderHistoryService orderHistoryService;
 
-    @PostMapping("/create/carts/{customerId}")
-    public ResponseEntity<Carts> createCarts(@PathVariable("customerId") Integer customerId, @RequestBody List<ProductRequest> requests) {
-        Carts carts = cartsService.createCustomer(customerId, requests);
+    @PostMapping("/create")
+    public ResponseEntity<Carts> createCarts(@RequestParam String username,
+    		@RequestParam String companyCode,
+    		@RequestBody List<ProductRequest> requests) {
+        Carts carts = cartsService.createCustomer(username, companyCode, requests);
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 
-    @GetMapping("/customer/{customerId}")
-    public ResponseEntity<Carts> getCartsByCustomerId(@PathVariable("customerId") Integer customerId) {
-        Carts customers = cartsService.getCartsByCustomerId(customerId,"0");
+    @GetMapping("/get")
+    public ResponseEntity<Carts> getCarts(@RequestParam String username,
+    		@RequestParam String companyCode) {
+        Carts customers = cartsService.getCarts(username,companyCode);
         return ResponseEntity.ok(customers);
     }
 
-    @PostMapping("/{customerId}/products/{productId}/color/{color}/items")
-    public ResponseEntity<Carts> addItem(@PathVariable Integer customerId,
-                                         @PathVariable BigInteger productId,
-                                         @PathVariable String color,
-                                         @RequestBody List<ItemRequest> itemRequests) {
-        Carts updatedCart = cartsService.addItem(customerId, productId, color, itemRequests);
+    @PostMapping("/additem")
+    public ResponseEntity<Carts> addItem(@RequestParam String username,
+    		@RequestParam String companyCode,
+    		@RequestParam BigInteger productId,
+    		@RequestParam String color,
+            @RequestBody List<ItemRequest> itemRequests) {
+        Carts updatedCart = cartsService.addItem(username,companyCode, productId, color, itemRequests);
         if (updatedCart != null) {
             return ResponseEntity.ok(updatedCart);
         } else {
@@ -60,32 +64,35 @@ public class CartsController {
         }
     }
     
-    @PutMapping("/updateqty/{customerId}/products/{productId}/color/{color}/items")
+    @PutMapping("/updateqty")
     public ResponseEntity<Carts> updateReqQty(
-            @PathVariable("customerId") Integer customerId,
-            @PathVariable("productId") BigInteger productId,
-            @PathVariable("color") String color,
+    		@RequestParam String username,
+    		@RequestParam String companyCode,
+    		@RequestParam BigInteger productId,
+    		@RequestParam String color,
             @RequestBody List<ItemRequest> itemRequests) {
 
-        Carts carts = cartsService.updateReqQty(customerId, productId, color, itemRequests);
+        Carts carts = cartsService.updateReqQty(username,companyCode, productId, color, itemRequests);
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 
-    @DeleteMapping("/removeItem/{customerId}/products/{productId}/color/{color}/items")
-    public void removeItem(@PathVariable("customerId") Integer customerId,
-                           @PathVariable("productId") BigInteger productId,
-                           @PathVariable("color") String color,
-                           @RequestParam String cup,
-                           @RequestParam String size) {
-        cartsService.removeItem(customerId, productId, color, cup, size);
+    @DeleteMapping("/removeItem")
+    public void removeItem(@RequestParam String username,
+    		@RequestParam String companyCode,
+    		@RequestParam BigInteger productId,
+    		@RequestParam String color,
+            @RequestParam String cup,
+            @RequestParam String size) {
+        cartsService.removeItem(username,companyCode, productId, color, cup, size);
     }
     
-    @PutMapping("/updateCarts/{customerId}/orderNo/{orderNo}")
+    @PutMapping("/updateCarts")
     public ResponseEntity<Carts> updateCart(
-            @PathVariable("customerId") Integer customerId,
+    		@RequestParam String username,
+    		@RequestParam String companyCode,
             @PathVariable("orderNo") String orderNo) {
 
-        Carts carts = cartsService.updateCart(customerId, orderNo);
+        Carts carts = cartsService.updateCart(username,companyCode, orderNo);
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 

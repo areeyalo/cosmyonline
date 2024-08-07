@@ -235,10 +235,11 @@ const ProductDetail = () => {
         <Typography sx={{ color: "#003F51", font: "bold 20px NotoSansThai", p: 3 }}>
           Order
         </Typography>
+        {selectedColor &&(
         <Box p={3}>
           <OrderSelect productId={productId} selectedColor={selectedColor} />
         </Box>
-
+        )}
       </Grid>
       <Grid item lg={1} mt={4}></Grid>
       <Grid item lg={1} mt={4}></Grid>

@@ -7,13 +7,13 @@ const createOrder = (body)=>{
     );
 }
 
-const getOrderByOrderNoAndCustId = (custId, orderNo)=>{
-        return axios.get(`${baseURL}/api/order/${orderNo}?custId=${custId}`);
+const getOrderByOrderNo = (username,companyCode, orderNo)=>{
+        return axios.get(`${baseURL}/api/order/${orderNo}?username=${username}&companyCode=${companyCode}`);
     }
 
 const OrderSerivce = {
     createOrder,
-    getOrderByOrderNoAndCustId
+    getOrderByOrderNo
  
 }
 

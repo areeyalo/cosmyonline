@@ -1026,7 +1026,7 @@ const HistoryPage = () => {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
     const customerId = "95847";
-
+    const username = 'ton';
     const handleFilterChange = (status) => {
         setFilter(status);
     };
@@ -1245,45 +1245,39 @@ const HistoryPage = () => {
                                         {filteredRows.length > 0 ? (
                                             filteredRows.map((row, index) => {
                                                 let statusText = "";
-                                                let statusColorClass = "";
-                                                let buttonColor = "primary";
+                                                let buttonColor = "#68939F";
                                                 let color = "";
 
                                                 switch (row.stepId) { // ใช้ stepId ในการ map สถานะ
                                                     case 10:
                                                         statusText = "Pending";
-                                                        statusColorClass = "text-warning";
-                                                        buttonColor = "warning";
-                                                        color = "warning.main";
+                                                        buttonColor = "#68939F";
+                                                        color = "#A4A4A4";
                                                         break;
                                                     case 20:
                                                         statusText = "Received";
-                                                        statusColorClass = "text-info";
-                                                        buttonColor = "info";
-                                                        color = "info.main";
+                                                        buttonColor = "#68939F";
+                                                        color = "#E6B100";
                                                         break;
                                                     case 50:
                                                         statusText = "Approved";
-                                                        statusColorClass = "text-success";
                                                         buttonColor = "success";
                                                         color = "success.main";
                                                         break;
                                                     case 99:
-                                                        statusText = "Canceled";
-                                                        statusColorClass = "text-danger";
+                                                        statusText = "Cancelled";
                                                         buttonColor = "error";
                                                         color = "error.main";
                                                         break;
                                                     default:
                                                         statusText = "Unknown";
-                                                        statusColorClass = "";
-                                                        buttonColor = "default";
-                                                        color = "default.main";
+                                                        buttonColor = "#68939F";
+                                                        color = "#68939F";
                                                 }
 
                                                 return (
                                                     <StyledTableRow key={index}>
-                                                        <StyledTableCell align="center" className={statusColorClass}>
+                                                        <StyledTableCell align="center">
                                                             {index + 1}
                                                         </StyledTableCell>
                                                         <StyledTableCell align="left">{row.orderNo}</StyledTableCell>
@@ -1315,7 +1309,7 @@ const HistoryPage = () => {
                                                                     width: '10',
                                                                     height: '40px',
                                                                 }}
-                                                                href={`/orderComplete/${row.orderNo}`}
+                                                                href={`/history/${row.orderNo}`}
                                                             >
                                                                 <FilePresentIcon />
                                                             </Button>

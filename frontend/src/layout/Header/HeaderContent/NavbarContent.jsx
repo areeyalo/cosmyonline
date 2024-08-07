@@ -51,18 +51,23 @@ import { updateCartQuantity } from "../../../redux/action/updateCartQuantity";
 const NavbarContent = (props) => {
   const dispatch = useDispatch();
   const [username, setUsername] = useState("");
+  const [companyCode, setCompanyCode] = useState("");
   const [open, setOpen] = React.useState(false);
-  const customerId = "95847";
   const drawerWidth = 240;
   const quantity = useSelector((state) => state.cart.quantity);
 
   useEffect(() => {
-    getProductList(customerId);
+    setUsername(localStorage.getItem("username"));
+    setCompanyCode(localStorage.getItem("companyCode"));
   });
 
-  const getProductList = async (customerId) => {
+  useEffect(() => {
+    getProductList(username,companyCode);
+  });
+
+  const getProductList = async (username,companyCode) => {
     dispatch(showLoading());
-    await CartsService.getCartsByCustomerId(customerId).then((res) => {
+    await CartsService.getCarts(username,companyCode).then((res) => {
       const carts = res.data;
       let totalQty = 0;
       carts.products.forEach(product => {
@@ -81,10 +86,6 @@ const NavbarContent = (props) => {
       console.log(err);
     });
   };
-
-  useEffect(() => {
-    setUsername(localStorage.getItem("username"));
-  });
 
   const handleDrawerOpen = () => {
     setOpen(true);

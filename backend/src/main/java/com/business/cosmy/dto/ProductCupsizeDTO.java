@@ -8,13 +8,15 @@ import lombok.Data;
 
 @Data
 public class ProductCupsizeDTO {
+	
     private BigInteger cupSizeId;
     private BigInteger productId;
     private String cup;
     private String cupSap;
     private String size;
     private String sizeSap;
-    private Double price;
+    private String colorCode;
     private Integer stockQtyTotal;
+    private Double price;
     
 }

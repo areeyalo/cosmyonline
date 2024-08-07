@@ -40,10 +40,11 @@ public class ProductCupSizeController {
 //
 //    }
     
-    @GetMapping("/{productId}")
-    public ResponseEntity<ProductCupSizeResult> getTotalProductStock(@PathVariable("productId") BigInteger productId)
+    @GetMapping("/{productId}/{colorCode}")
+    public ResponseEntity<ProductCupSizeResult> getTotalProductStock(@PathVariable("productId") BigInteger productId,
+    		@PathVariable("colorCode") String colorCode)
             throws ResourceNotFoundException {
-        List<ProductCupsizeDTO> cupsize = productCupSizeService.findTotalStockByProductId(productId);
+        List<ProductCupsizeDTO> cupsize = productCupSizeService.findTotalStockByProductId(productId,colorCode);
         ProductCupSizeResult result = new ProductCupSizeResult();
         result.productId = productId;
         result.cupSize = cupsize;
