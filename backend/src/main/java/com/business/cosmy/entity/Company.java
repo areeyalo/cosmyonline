@@ -1,0 +1,34 @@
+package com.business.cosmy.entity;
+
+import java.util.Date;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Data;
+
+@Entity
+@Data
+@Table(name = "CM_MAS_COMPANY")
+public class Company {
+
+		@Id
+	    @GeneratedValue(strategy = GenerationType.IDENTITY)
+	    @Column(name = "COMPANY_ID")
+	    private Integer companyId;
+
+	    @Column(name = "COMPANY_NAME")
+	    private String companyName;
+
+	    @Column(name = "COMPANY_DESC")
+	    private String companyDesc;
+
+	    @Column(name = "COMPANY_CODE")
+	    private String companyCode;
+	    
+	    @Column(name = "FLAG_DEL")
+	    private String flagDel;
+}

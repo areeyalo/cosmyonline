@@ -7,7 +7,7 @@ import com.business.cosmy.dto.ProductCupsizeDTO;
 
 public interface ProductRepositoryJdbc {
 	
-	List<ProductCupsizeDTO> findByProductId(BigInteger productId);
+	List<ProductCupsizeDTO> findByProductIdAndColorCode(BigInteger productId,String colorCode);
 	
-	ProductCupsizeDTO findByProductIdAndCupAndSize(BigInteger productId, String cup, String size);
+	ProductCupsizeDTO findByProductIdAndColorCodeAndCupAndSize(BigInteger productId, String colorCode, String cup, String size);
 }

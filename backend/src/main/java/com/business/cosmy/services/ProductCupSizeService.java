@@ -17,7 +17,7 @@ public class ProductCupSizeService {
     @Autowired
     ProductRepositoryJdbc productRepositoryJdbc;
     
-    public List<ProductCupsizeDTO> findTotalStockByProductId(BigInteger productId){
-    	return productRepositoryJdbc.findByProductId(productId);
+    public List<ProductCupsizeDTO> findTotalStockByProductId(BigInteger productId,String colorCode){
+    	return productRepositoryJdbc.findByProductIdAndColorCode(productId,colorCode);
     }
 }

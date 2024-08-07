@@ -1,5 +1,6 @@
 package com.business.cosmy.mongoDB.entity;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -18,12 +19,15 @@ public class Carts {
  
     @NotNull
     private Integer customerId;
+    
+    @NotNull
+    private String companyCode;
 
     @NotNull
     private String custName;
-
+    
     @NotNull
-    private String custPhone;
+    private String custSurname;
     
     @NotNull
     private String flagDel;
@@ -31,7 +35,7 @@ public class Carts {
     @NotNull
     private String orderNo;
     
-    private Date createDate;
+    private LocalDateTime  createDate;
     
     private List<Product> products;
 

@@ -1,5 +1,6 @@
 package com.business.cosmy.dto.payload.response;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -15,11 +16,11 @@ public class OrderResponse {
 	private String custName;
 	private String custPhone;
 	private String orderNo;
-	private Date createDate;
+	private LocalDateTime  createDate;
 	List<Product> products;
 	
 	 private String message;
-	 private String errorTime;
-	 private String startTime;
-	 private String endTime;
+	 private LocalDateTime errorTime;
+	 private LocalDateTime startTime;
+	 private LocalDateTime endTime;
 }

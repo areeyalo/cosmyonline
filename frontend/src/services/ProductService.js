@@ -14,8 +14,8 @@ const getProductDetail = async(productId)=>{
     })
 }
 
-const getProductCupsize = async(productId)=>{
-    return await axios.get(`${baseURL}/api/products/cupsize/${productId}`).then((response)=>{
+const getProductCupsize = async(productId, colorCode)=>{
+    return await axios.get(`${baseURL}/api/products/cupsize/${productId}/${colorCode}`).then((response)=>{
         return response.data;
     })
 }

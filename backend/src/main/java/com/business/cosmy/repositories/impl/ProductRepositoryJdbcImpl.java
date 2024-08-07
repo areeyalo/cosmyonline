@@ -27,23 +27,28 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
     }
 
 	@Override
-	public List<ProductCupsizeDTO> findByProductId(BigInteger productId) {
-		String sSql = " SELECT CS.CUP_SIZE_ID ,CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, CS.PRICE, "
-				+ " CASE WHEN CS.STOCK_QTY - SUM(D.REQ_QTY) < 0 THEN 0  "
-				+ " ELSE CS.STOCK_QTY - SUM(D.REQ_QTY) "
-				+ " END AS STOCK_QTY_TOTAL "
-				+ " FROM CMY_DEMAND_ORDER_D D "
+	public List<ProductCupsizeDTO> findByProductIdAndColorCode(BigInteger productId, String colorCode) {
+		String sSql = " SELECT CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP , CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, CL.COLOR_CODE,  "
+				+ " CASE WHEN IT.STOCK_QTY_BGK5 - SUM(D.REQ_QTY) < 0 THEN 0 "
+				+ " ELSE IT.STOCK_QTY_BGK5 - SUM(D.REQ_QTY) "
+				+ " END AS STOCK_QTY_TOTAL, "
+				+ " CS.PRICE "
+				+ " FROM CMY_DEMAND_ORDER_D D  "
 				+ " INNER JOIN CMY_DEMAND_ORDER_H H ON D.ORDER_NO = H.ORDER_NO "
-				+ " INNER JOIN CM_MAS_CUP_SIZES CS ON CS.PRODUCT_ID = D.PRODUCT_ID "
-				+ " AND CS.CUP = D.CUP AND CS.SIZE = D.SIZE "
-				+ " WHERE  D.PRODUCT_ID = ? AND H.STEP_ID IN (10,20) "
-				+ " GROUP BY CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, CS.PRICE, CS.STOCK_QTY ";
+				+ " INNER JOIN CM_MAS_PRODUCTS PD ON D.PRODUCT_ID = PD.PRODUCT_ID "
+				+ " INNER JOIN CM_MAS_CUP_SIZES CS ON PD.PRODUCT_ID = CS.PRODUCT_ID AND D.CUP = CS.CUP "
+				+ " AND D.SIZE = CS.SIZE"
+				+ " INNER JOIN CM_ITEM_SKU IT ON PD.PRODUCT_NAME = IT.ITEM_STYLE AND CS.CUP_SAP = IT.ITEM_CUP AND CS.SIZE_SAP = IT.ITEM_SIZE"
+				+ " AND D.COLOR = IT.ITEM_COLOR "
+				+ " INNER JOIN CM_MAS_COLORS CL ON PD.PRODUCT_ID = CL.PRODUCT_ID AND IT.ITEM_COLOR = CL.COLOR_CODE"
+				+ " WHERE  D.PRODUCT_ID = ? AND CL.COLOR_CODE = ? AND H.STEP_ID IN (10,20) "
+				+ " GROUP BY CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP , CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, CL.COLOR_CODE, IT.STOCK_QTY_BGK5,CS.PRICE ";
 
 		List<ProductCupsizeDTO> response = new ArrayList<>();
 		try {
 			response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductCupsizeDTO>(ProductCupsizeDTO.class),
 					new Object[] {
-							productId
+							productId, colorCode
 					});
 		} catch (DataAccessException e) {
 			System.out.println(e);
@@ -52,23 +57,28 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 	}
 
 	@Override
-	public ProductCupsizeDTO findByProductIdAndCupAndSize(BigInteger productId, String cup, String size) {
-		String sSql = " SELECT CS.CUP_SIZE_ID ,CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, CS.PRICE, "
-				+ " CASE WHEN CS.STOCK_QTY - SUM(D.REQ_QTY) < 0 THEN 0  "
-				+ " ELSE CS.STOCK_QTY - SUM(D.REQ_QTY) "
-				+ " END AS STOCK_QTY_TOTAL "
-				+ " FROM CMY_DEMAND_ORDER_D D "
+	public ProductCupsizeDTO findByProductIdAndColorCodeAndCupAndSize(BigInteger productId, String colorCode, String cup, String size) {
+		String sSql = " SELECT CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP , CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, CL.COLOR_CODE,  "
+				+ " CASE WHEN IT.STOCK_QTY_BGK5 - SUM(D.REQ_QTY) < 0 THEN 0 "
+				+ " ELSE IT.STOCK_QTY_BGK5 - SUM(D.REQ_QTY) "
+				+ " END AS STOCK_QTY_TOTAL, "
+				+ " CS.PRICE "
+				+ " FROM CMY_DEMAND_ORDER_D D  "
 				+ " INNER JOIN CMY_DEMAND_ORDER_H H ON D.ORDER_NO = H.ORDER_NO "
-				+ " INNER JOIN CM_MAS_CUP_SIZES CS ON CS.PRODUCT_ID = D.PRODUCT_ID "
-				+ " AND CS.CUP = D.CUP AND CS.SIZE = D.SIZE "
-				+ " WHERE  D.PRODUCT_ID = ? AND D.CUP = ? AND D.SIZE = ? AND H.STEP_ID IN (10,20) "
-				+ " GROUP BY CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, CS.PRICE, CS.STOCK_QTY ";
+				+ " INNER JOIN CM_MAS_PRODUCTS PD ON D.PRODUCT_ID = PD.PRODUCT_ID "
+				+ " INNER JOIN CM_MAS_CUP_SIZES CS ON PD.PRODUCT_ID = CS.PRODUCT_ID AND D.CUP = CS.CUP "
+				+ " AND D.SIZE = CS.SIZE"
+				+ " INNER JOIN CM_ITEM_SKU IT ON PD.PRODUCT_NAME = IT.ITEM_STYLE AND CS.CUP_SAP = IT.ITEM_CUP AND CS.SIZE_SAP = IT.ITEM_SIZE"
+				+ " AND D.COLOR = IT.ITEM_COLOR "
+				+ " INNER JOIN CM_MAS_COLORS CL ON PD.PRODUCT_ID = CL.PRODUCT_ID AND IT.ITEM_COLOR = CL.COLOR_CODE"
+				+ " WHERE  D.PRODUCT_ID = ? AND CL.COLOR_CODE = ? AND D.CUP = ? AND D.SIZE = ? AND H.STEP_ID IN (10,20) "
+				+ " GROUP BY CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP , CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, CL.COLOR_CODE, IT.STOCK_QTY_BGK5,CS.PRICE ";
 
 		ProductCupsizeDTO response = new ProductCupsizeDTO();
 		try {
 			response = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(ProductCupsizeDTO.class),
                     new Object[] {
-							productId,cup,size
+							productId,colorCode,cup,size
 					});
 		} catch (DataAccessException e) {
 			System.out.println(e);

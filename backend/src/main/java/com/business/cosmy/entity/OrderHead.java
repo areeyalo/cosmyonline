@@ -1,6 +1,6 @@
 package com.business.cosmy.entity;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,7 +23,7 @@ public class OrderHead {
 	private String orderNo;
     
     @Column(name="ORDER_DATE")
-	private Date orderDate;
+	private LocalDateTime  orderDate;
     
     @Column(name="CUSTOMER_ID")
 	private Integer customerId;
@@ -32,13 +32,13 @@ public class OrderHead {
 	private String fileName;
     
     @Column(name="CREATED_DATE")
-	private Date createdDate;
+	private LocalDateTime  createdDate;
     
     @Column(name="SEND_DATE")
-	private Date sendDate;
+	private LocalDateTime  sendDate;
     
     @Column(name="UPDATED_DATE")
-	private Date updated;
+	private LocalDateTime  updated;
     
     @Column(name="UPDATED_BY")
 	private String updatedBy;
@@ -50,8 +50,11 @@ public class OrderHead {
 	private String appvUserId;
     
     @Column(name="APPV_DATE")
-	private Date appvDate;
+	private LocalDateTime  appvDate;
     
     @Column(name="STATUS_ID")
 	private String statusId;
+    
+    @Column(name="COMPANY_CODE")
+    private String companyCode;
 }

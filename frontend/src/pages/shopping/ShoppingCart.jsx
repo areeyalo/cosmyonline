@@ -24,7 +24,9 @@ import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import Swal from "sweetalert2";
 const ShoppingCart = () => {
 
-    const customerId = "95847";
+    const [username, setUsername] = useState("");
+    const [companyCode, setCompanyCode] = useState("");
+    const [company, setCompany] = useState("");
     const [carts, setCarts] = useState('');
     const [open, setOpen] = useState(false);
     const [openNewAddress, setOpenNewAddress] = useState(false);
@@ -42,6 +44,19 @@ const ShoppingCart = () => {
     const [locationDesc, setLocationDesc] = useState("");
     const [phone, setPhone] = useState("");
 
+    useEffect(() => {
+        setUsername(localStorage.getItem("username"));
+        setCompanyCode(localStorage.getItem("companyCode"));
+      });
+
+    useEffect(() => {
+        if (username && companyCode) {
+        getCartList(username,companyCode);
+        getProfile(username,companyCode);
+        getLocation(username,companyCode);
+    }
+    }, [username, companyCode]);
+
     const handleEditAddress = (address) => {
         setSelectedAddress(address);
         setLocationName(address.locationName);
@@ -55,19 +70,12 @@ const ShoppingCart = () => {
         setSelectedAddress(null);
     };
 
-    useEffect(() => {
-        getProductList(customerId);
-        getProfileByCustId(customerId);
-        getLocationByCustId(customerId);
-    }, []);
-
-    const getProductList = async (customerId) => {
+    const getCartList = async (username,companyCode) => {
         dispatch(showLoading());
-        await CartsService.getCartsByCustomerId(
-            customerId
+        await CartsService.getCarts(
+            username,companyCode
         ).then((res) => {
             setCarts(res.data);
-            console.log(res.data)
             dispatch(unLoading());
         }).catch((err) => {
             setCarts('');
@@ -85,12 +93,14 @@ const ShoppingCart = () => {
         return phoneNumber;
     }
 
-    const getProfileByCustId = async (customerId) => {
+    const getProfile = async (username,companyCode) => {
         dispatch(showLoading());
-        await ProfileService.getProfileByCustId(
-            customerId
+        await ProfileService.getProfile(
+            username,companyCode
         ).then((res) => {
             setProfile(res.data);
+            setCompany(res.data.company)
+            console.log(profile)
             dispatch(unLoading());
         }).catch((err) => {
             setProfile([]);
@@ -99,10 +109,10 @@ const ShoppingCart = () => {
         });
     };
 
-    const getLocationByCustId = async (customerId) => {
+    const getLocation = async (username,companyCode) => {
         dispatch(showLoading());
-        await ProfileService.getLocationByCustId(
-            customerId
+        await ProfileService.getLocation(
+            username,companyCode
         ).then((res) => {
             setLocation(res.data);
             dispatch(unLoading());
@@ -128,7 +138,7 @@ const ShoppingCart = () => {
                          const order = res.data;
                          console.log(res.data)
                       
-                         await CartsService.updateCart(carts.customerId, carts.orderNo)
+                         await CartsService.updateCart(username, companyCode, carts.orderNo)
 
                          localStorage.setItem('orderDetails', JSON.stringify(order));
                          console.log('Order stored in localStorage:', order);
@@ -187,13 +197,12 @@ const ShoppingCart = () => {
         dispatch(showLoading());
         try {
             const body = {
-                custId: customerId,
                 locationName,
                 locationDesc,
                 phone
             };
             console.log(body);
-            await ProfileService.saveOrUpdateLocation(body).then((res) => {
+            await ProfileService.saveOrUpdateLocation(username,companyCode,body).then((res) => {
             })
             setOpenNewAddress(false)
             setOpen(false)
@@ -224,8 +233,8 @@ const ShoppingCart = () => {
                 <Box p={3} sx={{
                     '& .MuiTextField-root': { mt: 4 },
                 }}>
-                    <Typography fontSize={24} color="primary.main" fontWeight={600}>Company</Typography>
-                    <Typography fontSize={18} color="primary.main" fontWeight={600} mt={3}>{profile.nameEn}</Typography>
+                    <Typography fontSize={24} color="primary.main" fontWeight={600}>{company.companyName} ({company.companyDesc})</Typography>
+                    <Typography fontSize={18} color="primary.main" fontWeight={600} mt={3}>{profile.custName} {profile.custSurname}</Typography>
                     <Typography fontSize={16} color="primary.main"  mt={3}>{profile.location}</Typography>
                     <Typography fontSize={16} color="primary.main" fontWeight={600} mt={2}>{formatPhoneNumber(profile.phoneNo)}</Typography>
                     <RadioGroup

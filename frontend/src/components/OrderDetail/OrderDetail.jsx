@@ -22,13 +22,21 @@ import ButtonQty from "../ButtonQty/ButtonQty";
 import DeleteIcon from '@mui/icons-material/Delete';
 import CartsService from "../../services/CartsService";
 import Swal from "sweetalert2";
+
 const OrderDetail = (props) => {
-    const customerId = "95847";
     const [carts, setCarts] = useState(props.carts);
     const [cartEdit, setCartEdit] = useState([]);
+    const [username, setUsername] = useState("");
+    const [companyCode, setCompanyCode] = useState("");
+
     useEffect(() => {
         setCarts(props.carts);
     }, [props.carts]);
+
+    useEffect(() => {
+        setUsername(localStorage.getItem("username"));
+        setCompanyCode(localStorage.getItem("companyCode"));
+      });
 
     console.log(carts.products)
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -94,7 +102,7 @@ const OrderDetail = (props) => {
     
                         if (items[itemIndex]) {
                             CartsService.delItem(
-                                customerId,
+                                username,companyCode,
                                 product[productIndex].productId,
                                 productDetails[detailIndex].color,
                                 items[itemIndex].cup,
@@ -172,7 +180,8 @@ const OrderDetail = (props) => {
             if (result.isConfirmed) {
                 const updatePromises = cartEdit.map(detail =>
                     CartsService.updateReqQty(
-                        customerId,
+                        username,
+                        companyCode,
                         detail.productId,
                         detail.color,
                         detail.items

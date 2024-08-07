@@ -28,9 +28,16 @@ const OrderSelect = (props) => {
     const [productId, setProductId] = useState(props.productId);
     const [productCupsize, setProductCupsize] = useState([]);
     const [selectedColor, setSelectedColor] = useState(props.selectedColor);
-    const customerId = "95847";
+    const [username, setUsername] = useState("");
+    const [companyCode, setCompanyCode] = useState("");
+
     const dispatch = useDispatch();
     const cartQuantity = useSelector((state) => state.cart.quantity);
+
+    useEffect(() => {
+        setUsername(localStorage.getItem("username"));
+        setCompanyCode(localStorage.getItem("companyCode"))
+      });
 
     useEffect(() => {
         setSelectedColor(props.selectedColor);
@@ -38,15 +45,14 @@ const OrderSelect = (props) => {
 
     console.log(selectedColor)
 
-    const getProductCupsize = async (productId) => {
+    const getProductCupsize = async (productId, selectedColor) => {
         dispatch(showLoading());
-        await ProductService.getProductCupsize(productId)
+        await ProductService.getProductCupsize(productId,selectedColor)
             .then((result) => {
-
                 setProductCupsize(result.cupSize);
                 setProductId(result.productId);
-                setSelectedColor(result.color);
                 dispatch(unLoading());
+                console.log(result)
             })
             .catch((err) => {
                 dispatch(unLoading());
@@ -56,7 +62,7 @@ const OrderSelect = (props) => {
 
 
     useEffect(() => {
-        getProductCupsize(productId);
+        getProductCupsize(productId, selectedColor);
     }, []);
 
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -121,8 +127,6 @@ const OrderSelect = (props) => {
             }))
             .filter((item) => item.reqQty > 0);
 
-        console.log(customerId, productId, items, selectedColor);
-
         if (items.length > 0) {
             const result = [
                 {
@@ -167,13 +171,13 @@ const OrderSelect = (props) => {
 
             try {
                 if (cartQuantity !== 0) {
-                    await CartsService.createItemsCart(customerId, productId, selectedColor, items);
+                    await CartsService.createItemsCart(username,companyCode, productId, selectedColor, items);
                 } else {
-                    await CartsService.createCart(customerId, result);
+                    await CartsService.createCart(username,companyCode, result);
                 }
 
                 // Update cart quantity
-                const cartsResponse = await CartsService.getCartsByCustomerId(customerId);
+                const cartsResponse = await CartsService.getCarts(username,companyCode);
                 const carts = cartsResponse.data;
 
                 let totalQty = 0;
@@ -273,7 +277,7 @@ const OrderSelect = (props) => {
                             })
                         ) : (
                             <Alert key="warning" variant="warning" className="text-center">
-                                Order Not Found.
+                                Cup/Size Not Found.
                             </Alert>
                         )}
                     </TableBody>
