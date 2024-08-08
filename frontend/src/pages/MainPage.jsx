@@ -22,30 +22,20 @@ import "../assets/css/main.css";
 import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../redux/action/loadingAction";
 import TokenService from "../services/TokenService";
+import authendService from "../services/AuthenService";
 
 const MainPage = () => {
   const dispatch = useDispatch();
   const accessToken = TokenService.getAccessToken();
 
-  //check session
-  dispatch(showLoading());
-  if(accessToken.length <= 0){
-    window.location.href = "/";
-  }else{
-    dispatch(unLoading());
-  }
-  //end check session
-
-
   const [products, setProducts] = useState([]);
   const [productGroup, setProductGroup] = useState(1);
   const [category, setCategory] = useState([]);
   const [pages, setPages] = useState(1);
-  
+
   const [pageSize, setPageSize] = useState(20);
-  const[currentPage, setCurrentPage] = useState(1);
-  const[currentPage2, setCurrentPage2] = useState(1);
-  
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage2, setCurrentPage2] = useState(1);
 
   //list category
   const getCategoryList = async () => {
@@ -80,6 +70,8 @@ const MainPage = () => {
       });
   };
   useEffect(() => {
+    //check session
+    authendService.checkSession(accessToken);
     getCategoryList();
     getProductList(0, pageSize, "productName", productGroup);
   }, []);
@@ -88,7 +80,7 @@ const MainPage = () => {
     setProductGroup(catId);
     getProductList(0, pageSize, "productName", catId);
   };
-  
+
   const handlePageChange = (event, page) => {
     getProductList(page - 1, pageSize, "productName", productGroup);
     setCurrentPage(page);
@@ -156,7 +148,7 @@ const MainPage = () => {
           </Typography>
 
           {/* Pagination */}
-           <Grid item lg={12} display="flex" sx={{ float: "right" }} >
+          <Grid item lg={12} display="flex" sx={{ float: "right" }}>
             <Pagination
               count={pages}
               page={currentPage}
@@ -307,7 +299,14 @@ const MainPage = () => {
           </Grid>
           {/*End: Product Part */}
           {/* Pagination2 */}
-          <Grid item lg={12} display="flex" sx={{ float: "right" }} mt={5} mb={5}>
+          <Grid
+            item
+            lg={12}
+            display="flex"
+            sx={{ float: "right" }}
+            mt={5}
+            mb={5}
+          >
             <Pagination
               count={pages}
               page={currentPage}

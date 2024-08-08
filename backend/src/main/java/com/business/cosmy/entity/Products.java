@@ -65,7 +65,6 @@ public class Products {
 
     @Column(name = "FLAG_DEL")
     private String flagDel;
-
     
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "PRODUCT_ID")

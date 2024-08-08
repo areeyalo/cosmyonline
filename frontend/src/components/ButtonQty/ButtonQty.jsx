@@ -8,36 +8,51 @@ const ButtonQty = (props) => {
 
   const addQty = () => {
     setQty(qty + 1);
-    props.onQtyChange(qty + 1); 
+    props.onQtyChange(qty + 1);
   };
 
   const removeQty = () => {
     if (qty > 0) {
+      // if (qty - 1 === 0) {
+      //    const confirmDelete = window.confirm('Do you want to delete this item?');
+      //    if (!confirmDelete) {
+      //     return;
+      //    }
+      // }
       setQty(qty - 1);
-      props.onQtyChange(qty - 1); 
+      props.onQtyChange(qty - 1);
     }
   };
 
   const handleQtyChange = (event) => {
     const value = parseInt(event.target.value, 10);
     if (!isNaN(value)) {
+      // if (value === 0) {
+      //   const confirmDelete = window.confirm('Do you want to delete this item?');
+      //    if (!confirmDelete) {
+      //     return;
+      //   }
+      // }
       setQty(value);
-      props.onQtyChange(value); 
+      props.onQtyChange(value);
     }
   };
 
   return (
     <>
-    <Button
+      <Button
         variant="contained"
         aria-label="remove"
         size="small"
         sx={{
-          borderRadius: '50%',
-          width: '36px',
-          height: '36px',
+          borderRadius: "50%",
+          width: "18px",
+          height: "18px",
+          marginTop: "0px",
           minWidth: 0,
           padding: 0,
+          fontSize:"20px",
+          boxShadow:"none",
         }}
         onClick={removeQty}
       >
@@ -45,19 +60,21 @@ const ButtonQty = (props) => {
       </Button>
 
       <TextField
+        variant="standard"
         sx={{
-          font: 'bold 16px NotoSansThai',
-          width: '70px',
-          '& .MuiOutlinedInput-root': {
-            '& fieldset': {
-              border: 'none',
-              borderBottom: '1px solid black',
+          font: "bold 16px NotoSansThai",
+          width: "35px",
+          "& .MuiOutlinedInput-root": {
+            "& fieldset": {
+              border: "none",
+              borderBottom: "1px solid black",
             },
           },
         }}
         size="small"
         value={qty}
         onChange={handleQtyChange}
+        inputProps={{ style: { textAlign: "center" } }}
       />
 
       <Button
@@ -65,11 +82,14 @@ const ButtonQty = (props) => {
         aria-label="add"
         size="small"
         sx={{
-          borderRadius: '50%',
-          width: '36px',
-          height: '36px',
+          borderRadius: "50%",
+          width: "18px",
+          height: "18px",
+          marginTop: "0px",
           minWidth: 0,
-          padding: 0,
+          padding: 0,                                                                
+          fontSize:"18px",
+          boxShadow:"none",
         }}
         onClick={addQty}
       >

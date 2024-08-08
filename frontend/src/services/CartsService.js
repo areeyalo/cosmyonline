@@ -1,47 +1,42 @@
 import axios from "axios";
 const baseURL = process.env.REACT_APP_BASE_URL;
 
-const getCartsByCustomerId = (customerId)=>{
-    return axios.get(`${baseURL}/api/carts/customer/${customerId}`);
+const getCarts = (username,companyCode)=>{
+    return axios.get(`${baseURL}/api/carts/get?username=${username}&companyCode=${companyCode}`);
 }
 
 //New Create Cart
-const createCart = (customerId,body)=>{
-    return axios.post(`${baseURL}/api/carts/create/carts/${customerId}`,
+const createCart = (username,companyCode,body)=>{
+    return axios.post(`${baseURL}/api/carts/create?username=${username}&companyCode=${companyCode}`,
         body
     );
 }
 
 //New Items Cart
-const createItemsCart = (customerId,productId,color,body)=>{
-    return axios.post(`${baseURL}/api/carts/${customerId}/products/${productId}/color/${color}/items`,
+const createItemsCart = (username,companyCode,productId,color,body)=>{
+    return axios.post(`${baseURL}/api/carts/additem?username=${username}&companyCode=${companyCode}&productId=${productId}&color=${color}`,
         body
     );
 }
 
 //Update reqQty in cart
-const updateReqQty = (customerId,productId,color,itemRequests)=>{
-    return axios.put(`${baseURL}/api/carts/updateqty/${customerId}/products/${productId}/color/${color}/items`,
+const updateReqQty = (username,companyCode,productId,color,itemRequests)=>{
+    return axios.put(`${baseURL}/api/carts/updateqty?username=${username}&companyCode=${companyCode}&productId=${productId}&color=${color}`,
         itemRequests
     );
 }
 
 //Delete item in cart
-const delItem = (customerId, productId, color, cup, size) => {
-    return axios.delete(`${baseURL}/api/carts/removeItem/${customerId}/products/${productId}/color/${color}/items`, {
-        params: {
-            cup: cup,
-            size: size
-        }
-    });
+const delItem = (username, companyCode, productId, color, cup, size) => {
+    return axios.delete(`${baseURL}/api/carts/removeItem?username=${username}&companyCode=${companyCode}&productId=${productId}&color=${color}&cup=${cup}&size=${size}`);
 };
 
-const updateCart = (customerId, orderNo) => {
-    return axios.put(`${baseURL}/api/carts/updateCarts/${customerId}/orderNo/${orderNo}`);
+const updateCart = (username, companyCode, orderNo) => {
+    return axios.put(`${baseURL}/api/carts/updateCarts?username=${username}&companyCode=${companyCode}&orderNo=${orderNo}`);
 }
 
-const CartsSerivce = {
-    getCartsByCustomerId,
+const CartsService = {
+    getCarts,
     createCart,
     createItemsCart,
     updateReqQty,
@@ -49,4 +44,4 @@ const CartsSerivce = {
     updateCart,
 }
 
-export default CartsSerivce;
+export default CartsService;

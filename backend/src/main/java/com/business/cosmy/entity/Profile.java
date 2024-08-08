@@ -1,15 +1,20 @@
 package com.business.cosmy.entity;
 
+import java.time.LocalDateTime;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
 
 @Entity
-@Table(name = "CM_PROFILE")
+@Table(name = "CM_MAS_CUSTOMER_PROFILES")
 @Data
 public class Profile {
     
@@ -21,15 +26,41 @@ public class Profile {
     @Column(name="CUST_ID")
     private Integer custId;
 
-    @Column(name="NAME_EN")
-    private String nameEn;
+    @Column(name = "COMPANY_CODE", insertable = false, updatable = false)
+    private String companyCode;
 
-    @Column(name="SURNAME_EN")
-    private String surNameEn;
+    @Column(name="CUST_NAME")
+    private String custName;
 
-    @Column(name="PHONE_NO")
-    private String phoneNo;
+    @Column(name="CUST_SURNAME")
+    private String custSurname;
+
+    @Column(name="CUST_NAME_EN")
+    private String custNameEn;
+
+    @Column(name="CUST_SURNAME_EN")
+    private String custSurnameEn;
+
+    @Column(name="ROLE")
+    private String role;
+
+    @Column(name="FLAG_DEL")
+    private String flagDel;
+
+    @Column(name="CREATED_ON")
+    private LocalDateTime createdOn;
+
+    @Column(name="CREATED_BY")
+    private String createdBy;
+
+    @Column(name="UPDATED_ON")
+    private LocalDateTime updatedOn;
+
+    @Column(name="UPDATED_BY")
+    private String updatedBy;
     
-    @Column(name="LOCATION")
-    private String location;
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "COMPANY_CODE", referencedColumnName = "COMPANY_CODE")
+    private Company company;
+
 }

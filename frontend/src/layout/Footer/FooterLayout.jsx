@@ -1,20 +1,20 @@
 import React from "react";
 import {
-    Box,
-    Divider,
-    Grid,
-    List,
-    ListItemButton,
-    ListItemText,
-    Typography,
-    Card,
-    TextField,
-    CardMedia
+  Box,
+  Divider,
+  Grid,
+  List,
+  ListItemButton,
+  ListItemText,
+  Typography,
+  Card,
+  TextField,
+  CardMedia,
 } from "@mui/material";
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CallIcon from '@mui/icons-material/Call';
-import EmailIcon from '@mui/icons-material/Email';
+import LocationOnIcon from "@mui/icons-material/LocationOn";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import CallIcon from "@mui/icons-material/Call";
+import EmailIcon from "@mui/icons-material/Email";
 import logo from "../../assets/images/logos/logo_no_R_white.png";
 const FooterLayout = () => {
 

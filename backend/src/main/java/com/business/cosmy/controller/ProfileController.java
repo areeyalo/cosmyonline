@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.entity.Location;
@@ -26,10 +27,10 @@ public class ProfileController {
 	@Autowired 
 	ProfileSerivce profileSerivce;
 	
-    @GetMapping("/{custId}")
-    public ResponseEntity<Profile> getProfileByCustId(@PathVariable("custId") Integer custId)
-            throws ResourceNotFoundException {
-    	Profile product = profileSerivce.findProfileByCustId(custId);
+    @GetMapping("/get")
+    public ResponseEntity<Profile> getProfile(@RequestParam String username, 
+    		@RequestParam String companyCode)throws ResourceNotFoundException {
+    	Profile product = profileSerivce.findProfileByUsernameAndCompanyCode(username,companyCode);
         if (product != null)
             return ResponseEntity.ok(product);
         else
@@ -37,10 +38,11 @@ public class ProfileController {
 
     }
     
-    @GetMapping("/location/{custId}")
-    public ResponseEntity<List<Location>> getLocationByCustId(@PathVariable("custId") Integer custId)
+    @GetMapping("/location")
+    public ResponseEntity<List<Location>> getLocationByCustId(@RequestParam String username, 
+    		@RequestParam String companyCode)
             throws ResourceNotFoundException {
-    	List<Location> location = profileSerivce.findLocationByCustId(custId);
+    	List<Location> location = profileSerivce.findLocation(username,companyCode);
         if (location != null)
             return ResponseEntity.ok(location);
         else
@@ -49,8 +51,9 @@ public class ProfileController {
     }
     
     @PostMapping("/location/saveOrUpdate")
-    public ResponseEntity<Location> saveOrUpdateLocation(@RequestBody Location location) {
-    	Location response = profileSerivce.saveOrUpdateLocation(location);
+    public ResponseEntity<Location> saveOrUpdateLocation(@RequestParam String username, 
+    		@RequestParam String companyCode , @RequestBody Location location) {
+    	Location response = profileSerivce.saveOrUpdateLocation(username,companyCode,location);
         return ResponseEntity.ok(response);
     }
     

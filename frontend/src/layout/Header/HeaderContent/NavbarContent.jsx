@@ -22,6 +22,7 @@ import {
   Typography,
   styled,
 } from "@mui/material";
+import CartsService from "../../../services/CartsService";
 import MenuIcon from "@mui/icons-material/Menu";
 import PersonIcon from "@mui/icons-material/Person";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
@@ -42,18 +43,49 @@ import NotificationsIcon from "@mui/icons-material/Notifications";
 import MoreIcon from "@mui/icons-material/MoreVert";
 import DescriptionIcon from "@mui/icons-material/Description";
 import LogoutIcon from "@mui/icons-material/Logout";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import TokenService from "../../../services/TokenService";
+import { updateCartQuantity } from "../../../redux/action/updateCartQuantity";
+
 const NavbarContent = (props) => {
   const dispatch = useDispatch();
   const [username, setUsername] = useState("");
+  const [companyCode, setCompanyCode] = useState("");
   const [open, setOpen] = React.useState(false);
-
   const drawerWidth = 240;
+  const quantity = useSelector((state) => state.cart.quantity);
+
   useEffect(() => {
     setUsername(localStorage.getItem("username"));
+    setCompanyCode(localStorage.getItem("companyCode"));
   });
+
+  useEffect(() => {
+    getProductList(username,companyCode);
+  });
+
+  const getProductList = async (username,companyCode) => {
+    dispatch(showLoading());
+    await CartsService.getCarts(username,companyCode).then((res) => {
+      const carts = res.data;
+      let totalQty = 0;
+      carts.products.forEach(product => {
+          product.productDetails.forEach(detail => {
+            detail.items.forEach(item => {
+              totalQty += item.reqQty;
+            });
+          });
+        });
+      dispatch(updateCartQuantity(totalQty));
+      console.log(`Total Quantity: ${totalQty}`);
+      dispatch(unLoading());
+    }).catch((err) => {
+      dispatch(updateCartQuantity(0));
+      dispatch(unLoading());
+      console.log(err);
+    });
+  };
 
   const handleDrawerOpen = () => {
     setOpen(true);
@@ -223,13 +255,14 @@ const NavbarContent = (props) => {
           <Box sx={{ display: { xs: "none", md: "flex" } }}>
             {/* Add to Card */}
             <IconButton
+              id="cartIcon"
               size="large"
               aria-label="Shopping Cart"
               color="inherit"
               href="/shoppingcart"
             >
               <Badge
-                badgeContent={1}
+                badgeContent={quantity > 99 ? '99+' : quantity}
                 color="error"
                 anchorOrigin={{
                   vertical: "bottom",
@@ -293,8 +326,8 @@ const NavbarContent = (props) => {
             >
               <MenuItem>
                 <FormGroup>
-                  <Button>Profile</Button>
-                  <Divider />
+                  {/* <Button>Profile</Button>
+                  <Divider /> */}
                   <Button onClick={handleLogout}>Log Out</Button>
                 </FormGroup>
               </MenuItem>

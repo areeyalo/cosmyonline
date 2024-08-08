@@ -11,6 +11,7 @@ import ScrollTop from "./components/third-party/ScollTop";
 import { Container } from "@mui/material";
 import FooterLayout from "./layout/Footer/FooterLayout";
 import AppContent from "./layout/AppContent";
+import CookieConsent from "./pages/consent/CookieConsent";
 function App() {
   return (
     <ThemeProvider theme={tokens}>
@@ -19,6 +20,7 @@ function App() {
           <Loading />
           <RouterProvider router={router}></RouterProvider>
           <FooterLayout />
+          {/* <CookieConsent/> */}
         </Provider>
       </ScrollTop>
     </ThemeProvider>

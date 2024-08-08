@@ -15,18 +15,12 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-import authendService from "../../services/AuthenService";
 const OrderSummary = (props) => {
-    const [order, setOrder] = useState(props.order);
-    const [selectedCartData, setSelectedCartData] = useState(props.selectedCartData);
     const [carts, setCarts] = useState(props.carts);
-    useEffect(() => {
-        setSelectedCartData(props.selectedCartData);
-    }, [props.selectedCartData]);
+
     useEffect(() => {
         setCarts(props.carts);
     }, [props.carts]);
-    console.log(selectedCartData)
 
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
@@ -67,10 +61,10 @@ const OrderSummary = (props) => {
                                 border: 0,
                             }}
                         >
-                            <StyledTableCell sx={{ fontWeight: "600" }} align="left">
+                            <StyledTableCell sx={{ fontWeight: "500" }} align="left">
                                 Product ID
                             </StyledTableCell>
-                            <StyledTableCell sx={{ fontWeight: "600" }} align="right">
+                            <StyledTableCell sx={{ fontWeight: "500" }} align="right">
                                 Qty
                             </StyledTableCell>
                             <StyledTableCell sx={{ fontWeight: "600" }} align="right">
@@ -79,75 +73,73 @@ const OrderSummary = (props) => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {selectedCartData && selectedCartData.products && selectedCartData.products.length > 0 ? (
-                            selectedCartData.products.map((cart, cartIdx) => {
-                                const calculateTotalAmount = (productDetails) => {
-                                    let totalAmount = 0;
-                                    let totalQty = 0;
+                        {carts.products && carts.products.length > 0 ? (
+                                carts.products.map((product, productIdx) => {
+                                    let productTotalQty = 0;
+                                    let productTotalAmount = 0;
 
-                                    productDetails.forEach((detail) => {
+                                    product.productDetails.forEach((detail) => {
                                         detail.items.forEach((item) => {
-                                            totalQty += item.reqQty;
-                                            totalAmount += item.reqQty * item.price;
+                                            productTotalQty += item.reqQty;
+                                            productTotalAmount += item.price * item.reqQty;
                                         });
                                     });
 
-                                    return { totalQty, totalAmount };
-                                };
-
-                                const { totalQty, totalAmount } = calculateTotalAmount(cart.productDetails);
-
-                                return (
-                                    <StyledTableRow key={cartIdx} sx={{ borderBottom: 'none' }}>
-                                        <StyledTableCell align="left">
-                                            {selectedCartData.orderNo}
-                                        </StyledTableCell>
-                                        <StyledTableCell align="right">
-                                            {totalQty}
-                                        </StyledTableCell>
-                                        <StyledTableCell align="right">
-                                            ฿ {totalAmount.toLocaleString()}
-                                        </StyledTableCell>
-                                    </StyledTableRow>
-                                );
-                            })
-                        ) : (
-                            <Alert key="warning" variant="warning" className="text-center">
-                                Order Not Found.
-                            </Alert>
-                        )}
+                                    return product.productDetails.map((details, detailsIdx) => (
+                                        <StyledTableRow key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none' }}>
+                                            {detailsIdx === product.productDetails.length - 1 && (
+                                                <>
+                                                    <StyledTableCell align="left">
+                                                        {product.productName}
+                                                    </StyledTableCell>
+                                                    <StyledTableCell align="right">
+                                                        {productTotalQty}
+                                                    </StyledTableCell>
+                                                    <StyledTableCell align="right">
+                                                        {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                                    </StyledTableCell>
+                                                </>
+                                            )}
+                                        </StyledTableRow>
+                                    ));
+                                })
+                            ) : (
+                                <Alert key="warning" variant="warning" className="text-center">
+                                    Order Not Found.
+                                </Alert>
+                            )}
                     </TableBody>
                 </Table>
             </TableContainer>
-            <Grid p={2} container spacing={2} sx={{ borderTop: '3px solid #68939F', borderBottom: '3px solid #68939F', mt: 3 }}>
+            <Grid p={2} container spacing={2} sx={{ borderTop: '2px solid #68939F', borderBottom: '2px solid #68939F', mt: 3 }}>
                 <Grid item lg={6}>
                     <Box sx={{ justifyContent: 'flex-start' }}>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='left'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
                             Amount
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='left'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
                             Discount
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='left'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
                             Net Amount
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1, mb: 1 }} align='left'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1, mb: 1 }} align='left'>
                             VAT
                         </Typography>
                     </Box>
                 </Grid>
                 <Grid item lg={6}>
                     <Box sx={{ justifyContent: 'flex-end' }}>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
                             {/* Add amount here if needed */}
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
                             -
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1 }} align='right'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
                             -
                         </Typography>
-                        <Typography sx={{ color: '#003F51', font: 'bold 20px NotoSansThai', mt: 1, mb: 1 }} align='right'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1, mb: 1 }} align='right'>
                             -
                         </Typography>
                     </Box>
@@ -156,7 +148,7 @@ const OrderSummary = (props) => {
             <Grid p={2} container spacing={2} sx={{ mt: 1 }}>
                 <Grid item lg={6}>
                     <Box sx={{ justifyContent: 'flex-start' }}>
-                        <Typography sx={{ color: '#003F51', font: 'bold 24px NotoSansThai' }} align='left'>
+                        <Typography sx={{ color: '#003F51', font: 'bold 18px NotoSansThai' }} align='left'>
                             Total
                         </Typography>
                     </Box>

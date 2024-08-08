@@ -16,7 +16,7 @@ import ProductService from "../../services/ProductService";
 import { showLoading, unLoading } from "../../redux/action/loadingAction.js";
 import { useDispatch } from "react-redux";
 import OrderSelect from "../../components/OrderSelect/OrderSelect.jsx";
-
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 const ProductDetail = () => {
   const { productId } = useParams();
   const [product, setProduct] = useState({});
@@ -25,7 +25,6 @@ const ProductDetail = () => {
   const [selectedColor, setSelectedColor] = useState("");
   const [filePath, setFilePath] = useState("");
   const [imgDetail, setImgDetail] = useState([]);
-
   const dispatch = useDispatch();
 
   const [productGroup, setProductGroup] = useState(); //เก็บค่า productGroup
@@ -101,8 +100,6 @@ const ProductDetail = () => {
         console.log(err);
       });
   };
-  console.log("products ",product)
-  console.log("productType ",product.productTypeId)
 
   useEffect(() => {
     getProductColors(productId);
@@ -126,7 +123,9 @@ const ProductDetail = () => {
 
     const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
     setImgDetail(sortedImages);
+
   };
+
 
   const handleImageClick = (filePath) => {
     setFilePath(filePath);
@@ -188,7 +187,7 @@ const ProductDetail = () => {
         </Box>
         <Box p={2} display="flex" flexDirection="row" alignItems="center">
           {colors.map((color) => (
-            <Box key={color.colorCode} textAlign="center" mx={1}>
+            <Box key={color.colorCode} textAlign="center" mx={1} position="relative">
               <Button
                 variant="contained"
                 onClick={() => handleColorSelect(color.colorCode)}
@@ -203,9 +202,25 @@ const ProductDetail = () => {
                   flexGrow: 3,
                   boxShadow: "none",
                   borderRadius: "10px",
-                  border: "1px solid #A1A1A1;",
+                  border: selectedColor === color.colorCode ? "2px solid #003F51" : "1px solid #A1A1A1",
+                  position: "relative",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center"
                 }}
-              />
+              >
+                {selectedColor === color.colorCode && (
+                  <CheckCircleIcon
+                    sx={{
+                      color: selectedColor === 'BL' ? "#fff" : "#003F51",
+                      fontSize: 20,
+                      position: "absolute",
+                      bottom: 2,
+                      right: 2,
+                    }}
+                  />
+                )}
+              </Button>
               <Typography sx={{ mt: 1, color: "#003F51", font: "bold 14px NotoSansThai" }}>
                 {color.colorCode}
               </Typography>
@@ -220,16 +235,11 @@ const ProductDetail = () => {
         <Typography sx={{ color: "#003F51", font: "bold 20px NotoSansThai", p: 3 }}>
           Order
         </Typography>
-        {!selectedColor && (
-          <Box mt={7} align="center">
-            <Typography sx={{ color: "#003F51", font: "bold 38px NotoSansThai" }}>
-              Select Color
-            </Typography>
-          </Box>
-        )}
+        {selectedColor &&(
         <Box p={3}>
           <OrderSelect productId={productId} selectedColor={selectedColor} />
         </Box>
+        )}
       </Grid>
       <Grid item lg={1} mt={4}></Grid>
       <Grid item lg={1} mt={4}></Grid>

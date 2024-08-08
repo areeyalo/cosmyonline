@@ -7,9 +7,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.payload.response.OrderResponse;
@@ -38,6 +40,17 @@ public class OrderController {
 	@GetMapping("/All")
     public ResponseEntity<List<OrderHead>> findByOrder() {
 		List<OrderHead> response = orderService.findByOrderHead();
+        if (response != null) {
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+	
+	@GetMapping("/{orderNo}")
+	public ResponseEntity<Carts> getOrderInCarts(@RequestParam String username,
+			@RequestParam String companyCode, @PathVariable("orderNo") String orderNo) {
+		Carts response = orderService.findOrderInCarts(username,companyCode,orderNo);
         if (response != null) {
             return new ResponseEntity<>(response, HttpStatus.OK);
         } else {
