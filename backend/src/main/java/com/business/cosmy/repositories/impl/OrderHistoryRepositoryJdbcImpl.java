@@ -41,7 +41,20 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         }
 
         String queryStr;
-        if ("Moderator".equals(role)) {
+        if ("Administrator".equals(role)) {
+            // If the role is Administrator, retrieve all records
+            queryStr = "SELECT H.ORDER_NO AS orderNo, H.CREATED_DATE AS createdDate, " +
+                    "STRING_AGG(prod.PRODUCT_NAME, ', ') AS productName, " +
+                    "SUM(D.REQ_QTY * cz.PRICE) AS amount, " +  // Sum of amount
+                    "SUM(D.REQ_QTY) AS totalQTY, " +
+                    "H.STEP_ID AS stepId " +
+                    "FROM CMY_DEMAND_ORDER_H H " +
+                    "INNER JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
+                    "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
+                    "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE_SAP = D.SIZE " +
+                    "GROUP BY H.ORDER_NO, H.CREATED_DATE, H.STEP_ID " +
+                    "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC";
+        } else if ("Moderator".equals(role)) {
             // If the role is Moderator, retrieve all records
             queryStr = "SELECT H.ORDER_NO AS orderNo, H.CREATED_DATE AS createdDate, " +
                     "STRING_AGG(prod.PRODUCT_NAME, ', ') AS productName, " +

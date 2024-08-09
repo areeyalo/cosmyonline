@@ -2001,7 +2001,7 @@ const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
-    const customerId = "2";
+    const customerId = "1";
 
     const [pageNo, setPageNo] = useState(1);
     // const pageSize = 10;
@@ -2141,23 +2141,28 @@ const HistoryPage = () => {
             <Grid item lg={2} mt={5} p={1}>
                 <Box sx={{ display: "flex", margin: "auto", flexDirection: "column" }}>
                     {profile.map((pro) => (
-                        <>
+                        <Box sx={{ position: 'relative'}}>
                             <CardMedia
                                 sx={{
-                                    width: 200,
-                                    height: 200,
-                                    position: 'absolute',
-                                    top: 120,
-                                    left: 45,
+                                    width: '100%',
+                                    maxWidth: 200,
+                                    maxHeight: 200,
+                                    height: 'auto',
+                                    
+                                    
                                     border: '11px solid #003F51',
                                     opacity: 1,
                                     borderRadius: 50,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    margin: '0 auto', // Center the image horizontally
                                 }}
                                 component="img"
                                 image="https://pbs.twimg.com/media/FxmtpfSacAI8UBs?format=jpg&name=large"
                             />
-                            <CardContent sx={{ my: 25 }}>
-                                <Box sx={{ my: 5 }}>
+                            <CardContent sx={{ my: 1 }}>
+                                <Box sx={{ my: 1 }}>
                                     <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} ><CardGiftcardIcon /> {value} / {totPoint}</Typography>
                                     <Typography sx={{ color: 'red', font: 'normal normal bold 18px NotoSansThai' }} ><DiscountIcon /> Discount {totDisCount} %</Typography>
                                     <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
@@ -2194,12 +2199,12 @@ const HistoryPage = () => {
                                     <Typography sx={{ color: '#254151', font: 'normal normal bold 16px NotoSansThai' }}>{pro.phone}</Typography>
                                 </Box>
                             </CardContent>
-                        </>
+                        </Box>
                     ))}
                 </Box>
             </Grid>
             <Divider orientation="vertical" variant="middle" flexItem sx={{ borderColor: '#68939F' }} />
-            <Grid item lg={8}>
+            <Grid item lg={9.7}>
                 {/* ปกติ p=5 แต่ปรับ */}
                 <Box p={1} sx={{ml:5, mt:5}}>
                     <Typography sx={{ color: '#254151', font: 'normal normal bold 32px NotoSansThai' }}>Order History</Typography>
@@ -2209,35 +2214,35 @@ const HistoryPage = () => {
                 <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                         <Button
                             variant={filter === 'All' ? 'contained' : 'text'}
-                            sx={{ font: 'normal normal bold 18px NotoSansThai' }}
+                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2 }}
                             onClick={() => handleFilterChange('All')}
                         >
                             All
                         </Button>
                         <Button
                             variant={filter === 'Pending' ? 'contained' : 'text'}
-                            sx={{ font: 'normal normal bold 18px NotoSansThai' }}
+                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2   }}
                             onClick={() => handleFilterChange('Pending')}
                         >
                             Pending
                         </Button>
                         <Button
                             variant={filter === 'Received' ? 'contained' : 'text'}
-                            sx={{ font: 'normal normal bold 18px NotoSansThai' }}
+                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2   }}
                             onClick={() => handleFilterChange('Received')}
                         >
                             Received
                         </Button>
                         <Button
                             variant={filter === 'Approved' ? 'contained' : 'text'}
-                            sx={{ font: 'normal normal bold 18px NotoSansThai' }}
+                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2   }}
                             onClick={() => handleFilterChange('Approved')}
                         >
                             Approved
                         </Button>
                         <Button
                             variant={filter === 'Canceled' ? 'contained' : 'text'}
-                            sx={{ font: 'normal normal bold 18px NotoSansThai' }}
+                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2   }}
                             onClick={() => handleFilterChange('Canceled')}
                         >
                             Cancelled
@@ -2252,7 +2257,9 @@ const HistoryPage = () => {
                                 display: "flex",
                                 justifyContent: "center", //จัดแกน x
                                 alignItems: "center", //จัดแกน y
-                                mr:5}}
+                                mr:5,
+                                ml:5,
+                            }}
                         >
                             <Typography
                             sx={{
@@ -2323,7 +2330,7 @@ const HistoryPage = () => {
                         variant="outlined"            
                     /> */}
 
-<Box sx={{ display: 'flex', justifyContent: 'flex-start', ml:5 }}>
+{/* <Box sx={{ display: 'flex', justifyContent: 'flex-start', ml:5 }}>
                     <FormControl variant="outlined" size="small" sx={{ width: '120px', mr:1 }}>
                     <InputLabel>Items per page</InputLabel>
                         <Select
@@ -2344,9 +2351,10 @@ const HistoryPage = () => {
                         sx={{ mr: 3 }}
                     />
 
+                </Box> */}
                 </Box>
-                </Box>
-                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', ml:6}}>
+                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml:5}}>
+                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center'}}>
                     <TextField
                         label="Search by Order ID"
                         value={searchOrderNo}
@@ -2354,6 +2362,29 @@ const HistoryPage = () => {
                      
                         variant="outlined"            
                     />
+
+                </Box>
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3, ml:5 }}>
+                    <FormControl variant="outlined" size="small" sx={{ width: '120px', mr:1 }}>
+                    <InputLabel>Items per page</InputLabel>
+                        <Select
+                            label="Items per page"
+                            value={pageSize}
+                            onChange={handlePageSizeChange}
+                        >
+                            <MenuItem value={5}>5</MenuItem>
+                            <MenuItem value={10}>10</MenuItem>
+                            <MenuItem value={20}>20</MenuItem>
+                        </Select>
+                    </FormControl>
+                    <Pagination
+                        count={Math.ceil(filteredRows.length / pageSize)}
+                        page={pageNo}
+                        onChange={handlePageChange}
+                        color="primary"
+                        sx={{ mr: 3 }}
+                    />
+                    </Box>
 
                 </Box>
                 
@@ -2510,7 +2541,7 @@ const HistoryPage = () => {
                     )}
                 </Box>
                 
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3, ml:5 }}>
+                {/* <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3, ml:5 }}>
                     <FormControl variant="outlined" size="small" sx={{ width: '120px', mr:1 }}>
                     <InputLabel>Items per page</InputLabel>
                         <Select
@@ -2531,7 +2562,7 @@ const HistoryPage = () => {
                         sx={{ mr: 3 }}
                     />
 
-                </Box>
+                </Box> */}
                 <Box p={5} align="center">
                     <Button variant="contained"
                         color="primary"
