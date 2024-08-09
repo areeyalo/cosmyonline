@@ -6,10 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.business.cosmy.entity.Customers;
 import com.business.cosmy.entity.Location;
 import com.business.cosmy.entity.Profile;
-import com.business.cosmy.repositories.CustomerRepository;
 import com.business.cosmy.repositories.LocationRepository;
 import com.business.cosmy.repositories.ProfileRepository;
 @Service
@@ -21,25 +19,18 @@ public class ProfileSerivce {
 	 @Autowired
 	 LocationRepository locationRepository;
 	 
-	 @Autowired
-	 CustomerRepository customerRepository;
 	 
-	 public Profile findProfileByUsernameAndCompanyCode(String username, String companyCode){
-		 	Customers cust = customerRepository.findByUsernameAndCompanyCode(username,companyCode);
-		 	Profile profile =  profileRepository.findProfileByCustId(cust.getId());
-	        return profile;
+	 public Profile findProfileByCustomerId(Integer customerId){
+		 return  profileRepository.findProfileByCustId(customerId);
 	 }     
 	 
-	 public List<Location> findLocation(String username, String companyCode){
-		 Customers cust = customerRepository.findByUsernameAndCompanyCode(username,companyCode);
-		 List<Location> location =  locationRepository.findLocationByCustId(cust.getId());
-		 return location;
+	 public List<Location> findLocationByCustomerId(Integer customerId){
+		 return locationRepository.findLocationByCustId(customerId);
 	 }      
 	 
 	 @Transactional
-	 public Location saveOrUpdateLocation(String username, String companyCode ,Location location) {
-		 Customers cust = customerRepository.findByUsernameAndCompanyCode(username,companyCode);
-		 Location result = locationRepository.findLocationByCustIdAndLocationName(cust.getId(), location.getLocationName());
+	 public Location saveOrUpdateLocation(Integer customerId ,Location location) {
+		 Location result = locationRepository.findLocationByCustIdAndLocationName(customerId, location.getLocationName());
 		 if(result != null) {
 			 Location updateLocation = new Location();
 			 updateLocation.setId(result.getId());
@@ -49,7 +40,7 @@ public class ProfileSerivce {
 			 updateLocation.setPhone(location.getPhone());
 			 return locationRepository.save(updateLocation);
 		 }else {
-			 location.setCustId(cust.getId());
+			 location.setCustId(customerId);
 			 return locationRepository.save(location);
 		 }
 	 }

@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ProductCupsizeDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
-import com.business.cosmy.entity.Customers;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
 import com.business.cosmy.entity.ProductCupSize;
@@ -21,7 +20,6 @@ import com.business.cosmy.mongoDB.entity.CartItem;
 import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.mongoDB.entity.Product;
 import com.business.cosmy.mongoDB.entity.ProductDetail;
-import com.business.cosmy.repositories.CustomerRepository;
 import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
 import com.business.cosmy.repositories.ProductCupSizeRepository;
@@ -54,8 +52,6 @@ public class OrderService {
     @Autowired
     private ProductRepositoryJdbc productRepositoryJdbc;
     
-    @Autowired
-    private CustomerRepository customerRepository;
     
     public OrderResponse createOrder(Carts requests) {
     	 OrderResponse response = new OrderResponse();
@@ -115,14 +111,13 @@ public class OrderService {
     	return  orderHeadRepository.findAll();
     }
     
-    public Carts findOrderInCarts(String username,String companyCode, String orderNo) {
-    	Customers cust = customerRepository.findByUsernameAndCompanyCode(username, companyCode);
-        Profile profile = profileRepository.findProfileByCustId(cust.getId());
-        OrderHead orderHead = orderHeadRepository.findByOrderNoAndCustomerId(orderNo, cust.getId());
+    public Carts findOrderInCarts(Integer customerId, String orderNo) {
+        Profile profile = profileRepository.findProfileByCustId(customerId);
+        OrderHead orderHead = orderHeadRepository.findByOrderNoAndCustomerId(orderNo, customerId);
         
         Carts cart = new Carts();
         cart.setCustomerId(orderHead.getCustomerId());
-        cart.setCompanyCode(companyCode);
+        cart.setCompanyCode(profile.getCompanyCode());
         cart.setCustName(profile.getCustName());
         cart.setCustSurname(profile.getCustSurname());
         if ("A".equals(orderHead.getStatusId())) {

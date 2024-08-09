@@ -23,9 +23,7 @@ import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import Swal from "sweetalert2";
 const ShoppingCart = () => {
-
-    const [username, setUsername] = useState("");
-    const [companyCode, setCompanyCode] = useState("");
+    const [customerId, setCustomerId] = useState("");
     const [company, setCompany] = useState("");
     const [carts, setCarts] = useState('');
     const [open, setOpen] = useState(false);
@@ -45,17 +43,16 @@ const ShoppingCart = () => {
     const [phone, setPhone] = useState("");
 
     useEffect(() => {
-        setUsername(localStorage.getItem("username"));
-        setCompanyCode(localStorage.getItem("companyCode"));
+        setCustomerId(localStorage.getItem("id"));
       });
 
     useEffect(() => {
-        if (username && companyCode) {
-        getCartList(username,companyCode);
-        getProfile(username,companyCode);
-        getLocation(username,companyCode);
+        if (customerId) {
+        getCartList(customerId);
+        getProfileByCustomerId(customerId);
+        getLocationByCustomerId(customerId);
     }
-    }, [username, companyCode]);
+    }, [customerId]);
 
     const handleEditAddress = (address) => {
         setSelectedAddress(address);
@@ -70,10 +67,10 @@ const ShoppingCart = () => {
         setSelectedAddress(null);
     };
 
-    const getCartList = async (username,companyCode) => {
+    const getCartList = async (customerId) => {
         dispatch(showLoading());
         await CartsService.getCarts(
-            username,companyCode
+            customerId
         ).then((res) => {
             setCarts(res.data);
             dispatch(unLoading());
@@ -93,10 +90,10 @@ const ShoppingCart = () => {
         return phoneNumber;
     }
 
-    const getProfile = async (username,companyCode) => {
+    const getProfileByCustomerId = async (customerId) => {
         dispatch(showLoading());
-        await ProfileService.getProfile(
-            username,companyCode
+        await ProfileService.getProfileByCustomerId(
+            customerId
         ).then((res) => {
             setProfile(res.data);
             setCompany(res.data.company)
@@ -109,10 +106,10 @@ const ShoppingCart = () => {
         });
     };
 
-    const getLocation = async (username,companyCode) => {
+    const getLocationByCustomerId = async (customerId) => {
         dispatch(showLoading());
-        await ProfileService.getLocation(
-            username,companyCode
+        await ProfileService.getLocationByCustomerId(
+            customerId
         ).then((res) => {
             setLocation(res.data);
             dispatch(unLoading());
@@ -138,7 +135,7 @@ const ShoppingCart = () => {
                          const order = res.data;
                          console.log(res.data)
                       
-                         await CartsService.updateCart(username, companyCode, carts.orderNo)
+                         await CartsService.updateCart(customerId, carts.orderNo)
 
                          localStorage.setItem('orderDetails', JSON.stringify(order));
                          console.log('Order stored in localStorage:', order);
@@ -202,7 +199,7 @@ const ShoppingCart = () => {
                 phone
             };
             console.log(body);
-            await ProfileService.saveOrUpdateLocation(username,companyCode,body).then((res) => {
+            await ProfileService.saveOrUpdateLocation(customerId,body).then((res) => {
             })
             setOpenNewAddress(false)
             setOpen(false)

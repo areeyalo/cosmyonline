@@ -36,27 +36,24 @@ public class CartsController {
     private OrderHistoryService orderHistoryService;
 
     @PostMapping("/create")
-    public ResponseEntity<Carts> createCarts(@RequestParam String username,
-    		@RequestParam String companyCode,
+    public ResponseEntity<Carts> createCarts(@RequestParam Integer customerId,
     		@RequestBody List<ProductRequest> requests) {
-        Carts carts = cartsService.createCustomer(username, companyCode, requests);
+        Carts carts = cartsService.createCustomer(customerId, requests);
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 
     @GetMapping("/get")
-    public ResponseEntity<Carts> getCarts(@RequestParam String username,
-    		@RequestParam String companyCode) {
-        Carts customers = cartsService.getCarts(username,companyCode);
+    public ResponseEntity<Carts> getCarts(@RequestParam Integer customerId) {
+        Carts customers = cartsService.getCartByCustomerId(customerId);
         return ResponseEntity.ok(customers);
     }
 
     @PostMapping("/additem")
-    public ResponseEntity<Carts> addItem(@RequestParam String username,
-    		@RequestParam String companyCode,
+    public ResponseEntity<Carts> addItem(@RequestParam Integer customerId,
     		@RequestParam BigInteger productId,
     		@RequestParam String color,
             @RequestBody List<ItemRequest> itemRequests) {
-        Carts updatedCart = cartsService.addItem(username,companyCode, productId, color, itemRequests);
+        Carts updatedCart = cartsService.addItem(customerId, productId, color, itemRequests);
         if (updatedCart != null) {
             return ResponseEntity.ok(updatedCart);
         } else {
@@ -66,33 +63,30 @@ public class CartsController {
     
     @PutMapping("/updateqty")
     public ResponseEntity<Carts> updateReqQty(
-    		@RequestParam String username,
-    		@RequestParam String companyCode,
+    		@RequestParam Integer customerId,
     		@RequestParam BigInteger productId,
     		@RequestParam String color,
             @RequestBody List<ItemRequest> itemRequests) {
 
-        Carts carts = cartsService.updateReqQty(username,companyCode, productId, color, itemRequests);
+        Carts carts = cartsService.updateReqQty(customerId, productId, color, itemRequests);
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 
     @DeleteMapping("/removeItem")
-    public void removeItem(@RequestParam String username,
-    		@RequestParam String companyCode,
+    public void removeItem(@RequestParam Integer customerId,
     		@RequestParam BigInteger productId,
     		@RequestParam String color,
             @RequestParam String cup,
             @RequestParam String size) {
-        cartsService.removeItem(username,companyCode, productId, color, cup, size);
+        cartsService.removeItem(customerId, productId, color, cup, size);
     }
     
     @PutMapping("/updateCarts")
     public ResponseEntity<Carts> updateCart(
-    		@RequestParam String username,
-    		@RequestParam String companyCode,
-            @PathVariable("orderNo") String orderNo) {
+    		@RequestParam Integer customerId,
+    		@RequestParam String orderNo) {
 
-        Carts carts = cartsService.updateCart(username,companyCode, orderNo);
+        Carts carts = cartsService.updateCart(customerId, orderNo);
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 

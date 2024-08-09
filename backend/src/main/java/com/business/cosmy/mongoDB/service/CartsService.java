@@ -27,7 +27,6 @@ import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.mongoDB.entity.Product;
 import com.business.cosmy.mongoDB.entity.ProductDetail;
 import com.business.cosmy.mongoDB.repository.CartsRepository;
-import com.business.cosmy.repositories.CustomerRepository;
 import com.business.cosmy.repositories.ProductCupSizeRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
@@ -61,26 +60,19 @@ public class CartsService {
 
     @Autowired
     private  OrderHistoryRepositoryJdbc  orderHistoryRepositoryJdbc;
-    
-    @Autowired
-    private CustomerRepository customerRepository;
    
 
     @Transactional
-    public Carts createCustomer(String username, String companyCode, List<ProductRequest> requests) {
-    	Customers cust = customerRepository.findByUsernameAndCompanyCode(username, companyCode);
-        if (cust == null) {
-            throw new RuntimeException("Customers not found for username: " + username + " and companyCode: " + companyCode);
-        }
+    public Carts createCustomer(Integer customerId, List<ProductRequest> requests) {
 
-        Profile profile = profileRepository.findProfileByCustId(cust.getId());
+        Profile profile = profileRepository.findProfileByCustId(customerId);
         if (profile == null) {
-            throw new RuntimeException("Profile not found for username: " + username);
+            throw new RuntimeException("Profile not found for customerId: " + customerId);
         }
 
         Carts cart = new Carts();
-        cart.setCustomerId(cust.getId());
-        cart.setCompanyCode(companyCode);
+        cart.setCustomerId(customerId);
+        cart.setCompanyCode(profile.getCompanyCode());
         cart.setCustName(profile.getCustName());
         cart.setCustSurname(profile.getCustSurname());
         cart.setFlagDel("0");
@@ -146,10 +138,8 @@ public class CartsService {
     }
 
 
-    public Carts getCarts(String username, String companyCode) {
-    	Customers customer = customerRepository.findByUsernameAndCompanyCode(username, companyCode);
-    	Carts reponse = cartsRepository.findCartsByCustomerIdAndFlagDel(customer.getId(), "0");
-        return reponse;
+    public Carts getCartByCustomerId(Integer customerId) {
+    	return cartsRepository.findCartsByCustomerIdAndFlagDel(customerId, "0");
     }
 
     // เพิ่มมา
@@ -188,9 +178,8 @@ public class CartsService {
         // return orderHistory;
     }
 
-    public Carts addItem(String username, String companyCode, BigInteger productId, String color, List<ItemRequest> itemRequests) {
-    	Customers customer = customerRepository.findByUsernameAndCompanyCode(username, companyCode);
-        Optional<Carts> optionalCarts = cartsRepository.findByCustomerIdAndFlagDel(customer.getId(), "0");
+    public Carts addItem(Integer customerId, BigInteger productId, String color, List<ItemRequest> itemRequests) {
+        Optional<Carts> optionalCarts = cartsRepository.findByCustomerIdAndFlagDel(customerId, "0");
         if (optionalCarts.isPresent()) {
             Carts carts = optionalCarts.get();
             boolean productExists = false;
@@ -226,7 +215,7 @@ public class CartsService {
 
             return carts;
         } else {
-            System.out.println("Cart not found for customerId: " + customer.getId());
+            System.out.println("Cart not found for customerId: " + customerId);
             return null;
         }
     }
@@ -293,9 +282,8 @@ public class CartsService {
         return newProduct;
     }
 
-    public Carts updateReqQty(String username, String companyCode, BigInteger productId, String color, List<ItemRequest> itemRequests) {
-    	Customers customer = customerRepository.findByUsernameAndCompanyCode(username, companyCode);
-        Optional<Carts> optionalCarts = cartsRepository.findByCustomerIdAndFlagDel(customer.getId(), "0");
+    public Carts updateReqQty(Integer customerId, BigInteger productId, String color, List<ItemRequest> itemRequests) {
+        Optional<Carts> optionalCarts = cartsRepository.findByCustomerIdAndFlagDel(customerId, "0");
 
         if (optionalCarts.isPresent()) {
             Carts cart = optionalCarts.get();
@@ -322,9 +310,8 @@ public class CartsService {
     }
 
     @Transactional
-    public void removeItem(String username, String companyCode, BigInteger productId, String color, String cup, String size) {
-    	Customers customer = customerRepository.findByUsernameAndCompanyCode(username, companyCode);
-        Optional<Carts> optionalCart = cartsRepository.findByCustomerIdAndFlagDel(customer.getId(), "0");
+    public void removeItem(Integer customerId, BigInteger productId, String color, String cup, String size) {
+        Optional<Carts> optionalCart = cartsRepository.findByCustomerIdAndFlagDel(customerId, "0");
 
         if (optionalCart.isPresent()) {
             Carts cart = optionalCart.get();
@@ -405,9 +392,8 @@ public class CartsService {
         }
     }
 
-    public Carts updateCart(String username, String companyCode, String orderNo) {
-    	Customers customer = customerRepository.findByUsernameAndCompanyCode(username, companyCode);
-        Carts update = cartsRepository.findCartsByCustomerIdAndOrderNo(customer.getId(), orderNo);
+    public Carts updateCart(Integer customerId, String orderNo) {
+        Carts update = cartsRepository.findCartsByCustomerIdAndOrderNo(customerId, orderNo);
         if (update != null) {
             update.setFlagDel("1");
             return cartsRepository.save(update);

@@ -89,7 +89,7 @@ export default function LoginPage(props) {
     if (result) {
       console.log(result);
       localStorage.setItem("username", result.username); //set session username
-      localStorage.setItem("companyCode", result.companyCode); //set session companyCode
+      localStorage.setItem("id", result.id); //set session customerId
       TokenService.setAccessToken(result.accessToken);
       let access_token = result.accessToken;
       if (access_token == null || access_token.length == 0) {

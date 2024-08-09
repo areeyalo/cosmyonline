@@ -7,8 +7,8 @@ const createOrder = (body)=>{
     );
 }
 
-const getOrderByOrderNo = (username,companyCode, orderNo)=>{
-        return axios.get(`${baseURL}/api/order/${orderNo}?username=${username}&companyCode=${companyCode}`);
+const getOrderByOrderNo = (customerId, orderNo)=>{
+        return axios.get(`${baseURL}/api/order/${orderNo}?customerId=${customerId}`);
     }
 
 const OrderSerivce = {
