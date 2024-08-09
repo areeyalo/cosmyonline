@@ -1,21 +1,21 @@
 import axios from "axios";
 const baseURL = process.env.REACT_APP_BASE_URL;
 
-const getProfile = (username,companyCode) => {
-    return axios.get(`${baseURL}/api/profile/get?username=${username}&companyCode=${companyCode}`);
+const getProfileByCustomerId = (customerId) => {
+    return axios.get(`${baseURL}/api/profile/get/${customerId}`);
 }
 
-const getLocation = (username,companyCode) => {
-    return axios.get(`${baseURL}/api/profile/location?username=${username}&companyCode=${companyCode}`);
+const getLocationByCustomerId = (customerId) => {
+    return axios.get(`${baseURL}/api/profile/location/customer/${customerId}`);
 }
 
-const saveOrUpdateLocation = (username,companyCode,body) => {
-    return axios.post(`${baseURL}/api/profile/location/saveOrUpdate?username=${username}&companyCode=${companyCode}`, body);
+const saveOrUpdateLocation = (customerId,body) => {
+    return axios.post(`${baseURL}/api/profile/location/saveOrUpdate?customerId=${customerId}`, body);
 }
 
 const ProfileService = {
-    getProfile,
-    getLocation,
+    getProfileByCustomerId,
+    getLocationByCustomerId,
     saveOrUpdateLocation,
 }
 

@@ -45,10 +45,10 @@ public class AuthenController {
         if (passwordHash.equals(passwordDb)) //validate
         {
             String jwt2 = jwtUtil.generateJwtTokenMember(users);
-            JwtResponse response = new JwtResponse(jwt2, username, users.getEmail(), users.getCompanyCode());
+            JwtResponse response = new JwtResponse(jwt2, username, users.getEmail(), users.getCompanyCode(), users.getId());
             return ResponseEntity.ok(response);
         }else{
-            JwtResponse response = new JwtResponse("", username, "", "");
+            JwtResponse response = new JwtResponse("", username, "", "", 0);
             return ResponseEntity.ok(response);
         }
        

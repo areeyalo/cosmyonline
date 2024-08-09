@@ -23,24 +23,21 @@ const HistoryDetail = () => {
     const [carts, setCarts] = useState('');
     const [orderSummary, setOrderSummary] = useState([]);
     const [stepId, setStepId] = useState('');
-    const [username, setUsername] = useState("");
-    const [companyCode, setCompanyCode] = useState("");
+    const [customerId, setCustomerId] = useState("");
 
     useEffect(() => {
-        setUsername(localStorage.getItem("username"));
-        setCompanyCode(localStorage.getItem("companyCode"));
+        setCustomerId(localStorage.getItem("id"));
       });
 
     useEffect(() => {
-        if (username && companyCode) {
-        getOrderByOrderNo(username,companyCode, orderId);
+        if (customerId) {
+        getOrderByOrderNo(customerId);
         }
-    }, [username,companyCode, orderId]);
+    }, [customerId, orderId]);
 
-    const getOrderByOrderNo = async (username,companyCode, orderId) => {
+    const getOrderByOrderNo = async (customerId, orderId) => {
         await OrderSerivce.getOrderByOrderNo(
-            username,
-            companyCode,
+            customerId,
             orderId
         ).then((res) => {
             setCarts(res.data);

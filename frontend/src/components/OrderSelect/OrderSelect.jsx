@@ -28,15 +28,13 @@ const OrderSelect = (props) => {
     const [productId, setProductId] = useState(props.productId);
     const [productCupsize, setProductCupsize] = useState([]);
     const [selectedColor, setSelectedColor] = useState(props.selectedColor);
-    const [username, setUsername] = useState("");
-    const [companyCode, setCompanyCode] = useState("");
+    const [customerId, setCustomerId] = useState("");
 
     const dispatch = useDispatch();
     const cartQuantity = useSelector((state) => state.cart.quantity);
 
     useEffect(() => {
-        setUsername(localStorage.getItem("username"));
-        setCompanyCode(localStorage.getItem("companyCode"))
+        setCustomerId(localStorage.getItem("id"));
       });
 
     useEffect(() => {
@@ -171,13 +169,13 @@ const OrderSelect = (props) => {
 
             try {
                 if (cartQuantity !== 0) {
-                    await CartsService.createItemsCart(username,companyCode, productId, selectedColor, items);
+                    await CartsService.createItemsCart(customerId, productId, selectedColor, items);
                 } else {
-                    await CartsService.createCart(username,companyCode, result);
+                    await CartsService.createCart(customerId, result);
                 }
 
                 // Update cart quantity
-                const cartsResponse = await CartsService.getCarts(username,companyCode);
+                const cartsResponse = await CartsService.getCarts(customerId);
                 const carts = cartsResponse.data;
 
                 let totalQty = 0;
