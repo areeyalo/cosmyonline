@@ -27,10 +27,9 @@ public class ProfileController {
 	@Autowired 
 	ProfileSerivce profileSerivce;
 	
-    @GetMapping("/get")
-    public ResponseEntity<Profile> getProfile(@RequestParam String username, 
-    		@RequestParam String companyCode)throws ResourceNotFoundException {
-    	Profile product = profileSerivce.findProfileByUsernameAndCompanyCode(username,companyCode);
+    @GetMapping("/get/{customerId}")
+    public ResponseEntity<Profile> getProfileByCustomerId(@PathVariable Integer customerId)throws ResourceNotFoundException {
+    	Profile product = profileSerivce.findProfileByCustomerId(customerId);
         if (product != null)
             return ResponseEntity.ok(product);
         else
@@ -38,11 +37,9 @@ public class ProfileController {
 
     }
     
-    @GetMapping("/location")
-    public ResponseEntity<List<Location>> getLocationByCustId(@RequestParam String username, 
-    		@RequestParam String companyCode)
-            throws ResourceNotFoundException {
-    	List<Location> location = profileSerivce.findLocation(username,companyCode);
+    @GetMapping("/location/customer/{customerId}")
+    public ResponseEntity<List<Location>> getLocationByCustomerId(@PathVariable Integer customerId)throws ResourceNotFoundException {
+    	List<Location> location = profileSerivce.findLocationByCustomerId(customerId);
         if (location != null)
             return ResponseEntity.ok(location);
         else
@@ -51,9 +48,8 @@ public class ProfileController {
     }
     
     @PostMapping("/location/saveOrUpdate")
-    public ResponseEntity<Location> saveOrUpdateLocation(@RequestParam String username, 
-    		@RequestParam String companyCode , @RequestBody Location location) {
-    	Location response = profileSerivce.saveOrUpdateLocation(username,companyCode,location);
+    public ResponseEntity<Location> saveOrUpdateLocation(@RequestParam Integer customerId, @RequestBody Location location) {
+    	Location response = profileSerivce.saveOrUpdateLocation(customerId,location);
         return ResponseEntity.ok(response);
     }
     

@@ -26,16 +26,14 @@ import Swal from "sweetalert2";
 const OrderDetail = (props) => {
     const [carts, setCarts] = useState(props.carts);
     const [cartEdit, setCartEdit] = useState([]);
-    const [username, setUsername] = useState("");
-    const [companyCode, setCompanyCode] = useState("");
+    const [customerId, setCustomerId] = useState("");
 
     useEffect(() => {
         setCarts(props.carts);
     }, [props.carts]);
 
     useEffect(() => {
-        setUsername(localStorage.getItem("username"));
-        setCompanyCode(localStorage.getItem("companyCode"));
+        setCustomerId(localStorage.getItem("id"));
       });
 
     console.log(carts.products)
@@ -102,7 +100,7 @@ const OrderDetail = (props) => {
     
                         if (items[itemIndex]) {
                             CartsService.delItem(
-                                username,companyCode,
+                                customerId,
                                 product[productIndex].productId,
                                 productDetails[detailIndex].color,
                                 items[itemIndex].cup,
@@ -180,8 +178,7 @@ const OrderDetail = (props) => {
             if (result.isConfirmed) {
                 const updatePromises = cartEdit.map(detail =>
                     CartsService.updateReqQty(
-                        username,
-                        companyCode,
+                        customerId,
                         detail.productId,
                         detail.color,
                         detail.items
