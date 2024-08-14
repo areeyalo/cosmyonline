@@ -96,14 +96,10 @@ public class CartsService {
             for (ProductDetailRequest detailRequest : request.getProductDetails()) {
                 ProductImages productImg = productImageRepository.findByProductIdAndImageHeadAndColorCode(
                         request.getProductId(), 1, detailRequest.getColor());
-                if (productImg == null) {
-                    throw new RuntimeException("Product image not found for productId: " + request.getProductId()
-                            + " and color: " + detailRequest.getColor());
-                }
 
                 ProductDetail detail = new ProductDetail();
-                detail.setColor(productImg.getColorCode());
-                detail.setFilePath(productImg.getFilePath());
+                detail.setColor(detailRequest.getColor());
+                detail.setFilePath(productImg != null ? productImg.getFilePath() : "");
 
                 List<CartItem> items = new ArrayList<>();
                 for (ItemRequest itemRequest : detailRequest.getItems()) {
@@ -136,6 +132,7 @@ public class CartsService {
 
         return cartsRepository.save(cart);
     }
+
 
 
     public Carts getCartByCustomerId(Integer customerId) {
@@ -222,9 +219,10 @@ public class CartsService {
 
     private ProductDetail createNewProductDetail(BigInteger productId, String color, List<ItemRequest> itemRequests) {
         ProductImages productImg = productImageRepository.findByProductIdAndImageHeadAndColorCode(productId, 1, color);
+        
         ProductDetail newProductDetail = new ProductDetail();
         newProductDetail.setColor(color);
-        newProductDetail.setFilePath(productImg.getFilePath());
+        newProductDetail.setFilePath(productImg != null ? productImg.getFilePath() : "");
         newProductDetail.setItems(new ArrayList<>());
 
         addItemsToProductDetail(newProductDetail, itemRequests, productId);
