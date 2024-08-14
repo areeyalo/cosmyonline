@@ -26,7 +26,7 @@ import Swal from "sweetalert2";
 
 const OrderSelect = (props) => {
     const [productId, setProductId] = useState(props.productId);
-    const [productCupsize, setProductCupsize] = useState([]);
+    const [productCupsize, setProductCupsize] = useState(props.productCupsize);
     const [selectedColor, setSelectedColor] = useState(props.selectedColor);
     const [customerId, setCustomerId] = useState("");
 
@@ -38,30 +38,10 @@ const OrderSelect = (props) => {
       });
 
     useEffect(() => {
-        setSelectedColor(props.selectedColor);
-    }, [props.selectedColor]);
+        setProductCupsize(props.productCupsize);
+    }, [props.productCupsize]);
 
     console.log(selectedColor)
-
-    const getProductCupsize = async (productId, selectedColor) => {
-        dispatch(showLoading());
-        await ProductService.getProductCupsize(productId,selectedColor)
-            .then((result) => {
-                setProductCupsize(result.cupSize);
-                setProductId(result.productId);
-                dispatch(unLoading());
-                console.log(result)
-            })
-            .catch((err) => {
-                dispatch(unLoading());
-                console.log(err);
-            });
-    };
-
-
-    useEffect(() => {
-        getProductCupsize(productId, selectedColor);
-    }, []);
 
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
