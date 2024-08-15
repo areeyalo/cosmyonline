@@ -147,7 +147,6 @@ const ShoppingCart = () => {
                 } finally {
                     dispatch(unLoading());
                 }
-                Swal.fire("Confirm order!", "", "success");
             } else if (result.isDenied) {
                 Swal.fire("Confirm are not saved", "", "info");
             }

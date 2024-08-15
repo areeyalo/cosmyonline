@@ -46,7 +46,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import { useDispatch, useSelector } from "react-redux";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import TokenService from "../../../services/TokenService";
-import { updateCartQuantity } from "../../../redux/action/updateCartQuantity";
+import { updateCartQuantity, updateCartSeqNo } from "../../../redux/action/updateCart";
 
 const NavbarContent = (props) => {
   const dispatch = useDispatch();
@@ -70,18 +70,26 @@ const NavbarContent = (props) => {
     await CartsService.getCarts(customerId).then((res) => {
       const carts = res.data;
       let totalQty = 0;
+      let maxSeqNo = 0;
       carts.products.forEach(product => {
           product.productDetails.forEach(detail => {
             detail.items.forEach(item => {
               totalQty += item.reqQty;
+
+              if (item.seqNo > maxSeqNo) {
+                maxSeqNo = item.seqNo;
+              }
             });
           });
         });
       dispatch(updateCartQuantity(totalQty));
+      dispatch(updateCartSeqNo(maxSeqNo));
       console.log(`Total Quantity: ${totalQty}`);
+      console.log(`Total SeqNo:${maxSeqNo}`);
       dispatch(unLoading());
     }).catch((err) => {
       dispatch(updateCartQuantity(0));
+      dispatch(updateCartSeqNo(0));
       dispatch(unLoading());
       console.log(err);
     });

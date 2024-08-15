@@ -111,6 +111,7 @@ public class CartsService {
                     }
 
                     CartItem item = new CartItem();
+                    item.setSeqNo(itemRequest.getSeqNo());
                     item.setCup(cupsize.getCup());
                     item.setSize(cupsize.getSize());
                     item.setCupSap(cupsize.getCupSap());
@@ -249,6 +250,7 @@ public class CartsService {
                 }
                 if (!itemExists) {
                     CartItem newItem = new CartItem();
+                    newItem.setSeqNo(itemRequest.getSeqNo());
                     newItem.setCup(cupsize.getCup());
                     newItem.setSize(cupsize.getSize());
                     newItem.setCupSap(cupsize.getCupSap());
