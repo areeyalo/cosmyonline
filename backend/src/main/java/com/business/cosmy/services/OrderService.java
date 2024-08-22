@@ -77,13 +77,14 @@ public class OrderService {
                                 		details.getColor(), items.getCup(), items.getSize());
                         OrderDetail newDetail = new OrderDetail();
                         newDetail.setOrderNo(requests.getOrderNo());
-                        newDetail.setSeqNo(10);
+                        newDetail.setSeqNo(items.getSeqNo());
                         newDetail.setStyle(products.getProductName());
                         newDetail.setCup(items.getCup() );
                         newDetail.setSize(items.getSize());
                         newDetail.setColor(details.getColor());
                         newDetail.setReqQty(items.getReqQty());
-                        newDetail.setOrderQty(cupSize.getStockQtyTotal());
+                        newDetail.setOrderQty(cupSize != null && cupSize.getStockQtyTotal() != null ? 
+                                cupSize.getStockQtyTotal() : 0);
                         newDetail.setProductId(products.getProductId());
                         orderDetailRepository.save(newDetail);
                     }

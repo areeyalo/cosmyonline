@@ -21,7 +21,7 @@ import { unLoading, showLoading } from "../../redux/action/loadingAction";
 import { useDispatch, useSelector } from "react-redux";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import { createRoot } from 'react-dom/client';
-import { updateCartQuantity } from "../../redux/action/updateCartQuantity";
+import { updateCartQuantity, updateCartSeqNo } from "../../redux/action/updateCart";
 import Swal from "sweetalert2";
 
 const OrderSelect = (props) => {
@@ -32,7 +32,9 @@ const OrderSelect = (props) => {
 
     const dispatch = useDispatch();
     const cartQuantity = useSelector((state) => state.cart.quantity);
+    const cartMaxSeqNo = useSelector((state) => state.cart.seqNo);
 
+    console.log(cartMaxSeqNo)
     useEffect(() => {
         setCustomerId(localStorage.getItem("id"));
       });
@@ -82,7 +84,7 @@ const OrderSelect = (props) => {
         }));
     };
 
-    const handleSubmit = async () => {
+    const handleSubmit = async () => {  
         if (selectedColor == null || selectedColor == undefined) {
             Swal.fire({
                 icon: "warning",
@@ -99,6 +101,7 @@ const OrderSelect = (props) => {
 
         const items = productCupsize
             .map((row) => ({
+                seqNo: cartMaxSeqNo + 10,
                 cup: row.cup,
                 size: row.size,
                 reqQty: parseInt(formData[row.cupSizeId]) || 0,
@@ -117,6 +120,8 @@ const OrderSelect = (props) => {
                     ],
                 },
             ];
+
+            console.log(result)
 
             // Animation part
             const button = document.querySelector('#addToCartButton');
@@ -154,21 +159,28 @@ const OrderSelect = (props) => {
                     await CartsService.createCart(customerId, result);
                 }
 
-                // Update cart quantity
+                //Update cart
                 const cartsResponse = await CartsService.getCarts(customerId);
                 const carts = cartsResponse.data;
 
                 let totalQty = 0;
+                let maxSeqNo = 0;
                 carts.products.forEach(product => {
                         product.productDetails.forEach(detail => {
                             detail.items.forEach(item => {
                                 totalQty += item.reqQty;
+
+                                if (item.seqNo > maxSeqNo) {
+                                    maxSeqNo = item.seqNo;
+                                  }
                             });
                         });
                     });
 
                 dispatch(updateCartQuantity(totalQty));
+                dispatch(updateCartSeqNo(maxSeqNo));
                 console.log(`Total Quantity: ${totalQty}`);
+                console.log(`Total SeqNo:${maxSeqNo}`);
             } catch (error) {
                 console.error('Error handling cart operation:', error);
                 await Swal.fire({
