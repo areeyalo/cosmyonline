@@ -37,7 +37,7 @@ const OrderSelect = (props) => {
     console.log(cartMaxSeqNo)
     useEffect(() => {
         setCustomerId(localStorage.getItem("id"));
-      });
+    });
 
     useEffect(() => {
         setProductCupsize(props.productCupsize);
@@ -77,14 +77,14 @@ const OrderSelect = (props) => {
         }, {})
     );
 
-    const handleInputChange = (cupSizeId, value) => {
-        setFormData((prev) => ({
-            ...prev,
+    const handleBlur = (cupSizeId, value) => {
+        setFormData((prevFormData) => ({
+            ...prevFormData,
             [cupSizeId]: value,
         }));
     };
 
-    const handleSubmit = async () => {  
+    const handleSubmit = async () => {
         if (selectedColor == null || selectedColor == undefined) {
             Swal.fire({
                 icon: "warning",
@@ -166,16 +166,16 @@ const OrderSelect = (props) => {
                 let totalQty = 0;
                 let maxSeqNo = 0;
                 carts.products.forEach(product => {
-                        product.productDetails.forEach(detail => {
-                            detail.items.forEach(item => {
-                                totalQty += item.reqQty;
+                    product.productDetails.forEach(detail => {
+                        detail.items.forEach(item => {
+                            totalQty += item.reqQty;
 
-                                if (item.seqNo > maxSeqNo) {
-                                    maxSeqNo = item.seqNo;
-                                  }
-                            });
+                            if (item.seqNo > maxSeqNo) {
+                                maxSeqNo = item.seqNo;
+                            }
                         });
                     });
+                });
 
                 dispatch(updateCartQuantity(totalQty));
                 dispatch(updateCartSeqNo(maxSeqNo));
@@ -233,7 +233,7 @@ const OrderSelect = (props) => {
                             <StyledTableCell sx={{ width: '15%' }} align="center">
                             </StyledTableCell>
                             <StyledTableCell sx={{ width: '10%' }} align="center">
-                               Quantity
+                                Quantity
                             </StyledTableCell>
                         </TableRow>
                     </TableHead>
@@ -246,10 +246,10 @@ const OrderSelect = (props) => {
                                             {row.cup}{row.size}({row.cupSap}{row.sizeSap})
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
-                                             {row.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                            {row.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
-                                            {row.stockQtyTotal}
+                                            {row.stockQtyTotal || 0}
                                         </StyledTableCell>
                                         <StyledTableCell align="right"></StyledTableCell>
                                         <StyledTableCell align="center">
@@ -257,9 +257,9 @@ const OrderSelect = (props) => {
                                                 size="small"
                                                 id={`outlined-required-${row.cupSizeId}`}
                                                 value={formData[row.cupSizeId]}
-                                                onChange={(e) => handleInputChange(row.cupSizeId, e.target.value)}
+                                                onBlur={(e) => handleBlur(row.cupSizeId, e.target.value)}
                                                 color="primary"
-                                                focused
+                                                type="number"
                                             />
                                         </StyledTableCell>
                                     </StyledTableRow>
