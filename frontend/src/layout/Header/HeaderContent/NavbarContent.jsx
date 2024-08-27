@@ -125,6 +125,7 @@ const NavbarContent = (props) => {
   };
 
   const handleClick = (event) => {
+    dispatch(unLoading());
     setAnchorEl(event.currentTarget);
   };
   const handleClose = () => {

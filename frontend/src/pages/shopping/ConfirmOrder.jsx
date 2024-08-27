@@ -38,7 +38,7 @@ const ConfirmOrder = () => {
             direction="row"
             alignItems="center"
             justifyContent="center"
-            sx={{ height: "100vh" }} 
+            sx={{ height: "100vh",marginBottom:"20rem" }} 
         >
             <Grid item xs={12} md={8} lg={8} xl={8} sx={{ flexWrap: "nowrap" }}>
                 {status === 'Success' && (
