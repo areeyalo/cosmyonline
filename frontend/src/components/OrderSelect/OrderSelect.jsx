@@ -76,13 +76,18 @@ const OrderSelect = (props) => {
             return acc;
         }, {})
     );
-
-    const handleInputChange = (cupSizeId, value) => {
-        setFormData((prev) => ({
-            ...prev,
-            [cupSizeId]: value,
+    
+    const handleInputChange = (id, value) => {
+        let numericValue = Number(value);
+    
+        if (!isNaN(numericValue) && numericValue < 0) {
+          numericValue = Math.abs(numericValue); 
+        }
+        setFormData(prevData => ({
+          ...prevData,
+          [id]: numericValue
         }));
-    };
+      };
 
     const handleSubmit = async () => {
         if (selectedColor == null || selectedColor == undefined) {
