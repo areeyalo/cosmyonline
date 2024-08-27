@@ -77,9 +77,9 @@ const OrderSelect = (props) => {
         }, {})
     );
 
-    const handleBlur = (cupSizeId, value) => {
-        setFormData((prevFormData) => ({
-            ...prevFormData,
+    const handleInputChange = (cupSizeId, value) => {
+        setFormData((prev) => ({
+            ...prev,
             [cupSizeId]: value,
         }));
     };
@@ -257,11 +257,11 @@ const OrderSelect = (props) => {
                                                 size="small"
                                                 id={`outlined-required-${row.cupSizeId}`}
                                                 value={formData[row.cupSizeId]}
-                                                onBlur={(e) => handleBlur(row.cupSizeId, e.target.value)}
+                                                onChange={(e) => handleInputChange(row.cupSizeId, e.target.value)}
                                                 color="primary"
                                                 type="number"
                                             />
-                                        </StyledTableCell>
+                                        </StyledTableCell>                                 
                                     </StyledTableRow>
                                 );
                             })
