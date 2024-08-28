@@ -1,6 +1,7 @@
 package com.business.cosmy.controller;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -39,18 +40,20 @@ public class AuthenController {
         String passwordHash = hashingService.HashStringToSHA256(password);
         System.out.println("Password Hash:" + passwordHash);
 
-        Customers users = authenService.findUserAuthen(username).get(0);
+        Optional<Customers> users = authenService.findUserAuthen(username);
         System.out.println("authen: " + users);
-        String passwordDb = users.getPassword().trim();
-        if (passwordHash.equals(passwordDb)) //validate
+        Customers user = users.get();
+        String passwordDb = user.getPassword().trim();
+        if (passwordHash.equals(passwordDb)) // validate
         {
-            String jwt2 = jwtUtil.generateJwtTokenMember(users);
-            JwtResponse response = new JwtResponse(jwt2, username, users.getEmail(), users.getCompanyCode(), users.getId());
+            String jwt2 = jwtUtil.generateJwtTokenMember(user);
+            JwtResponse response = new JwtResponse(jwt2, username, user.getEmail(), user.getCompanyCode(),
+                    user.getId());
             return ResponseEntity.ok(response);
-        }else{
+        } else {
             JwtResponse response = new JwtResponse("", username, "", "", 0);
             return ResponseEntity.ok(response);
         }
-       
+
     }
 }

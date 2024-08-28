@@ -5,6 +5,7 @@ import lombok.Data;
 @Data
 public class CartItem {
 
+	private Integer seqNo;
     private String cup;
     private String size;
     private String cupSap;

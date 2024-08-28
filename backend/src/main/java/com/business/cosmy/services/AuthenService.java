@@ -10,13 +10,14 @@ import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.exception.ResourceNotFoundException;
 import com.business.cosmy.repositories.AuthenRepository;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AuthenService {
     @Autowired
     private AuthenRepository authenRepository;
 
-    public List<Customers> findUserAuthen(String username) {
+    public Optional<Customers> findUserAuthen(String username) {
         return authenRepository.findByUsername(username);
     }
 
@@ -33,7 +34,8 @@ public class AuthenService {
         } catch (Exception e) {
             throw new CustomException("Error Reset Password");
         }
-
     }
+
+    
 
 }

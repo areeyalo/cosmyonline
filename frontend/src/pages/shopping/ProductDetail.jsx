@@ -31,6 +31,7 @@ const ProductDetail = () => {
   const [pages, setPages] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [currentPage, setCurrentPage] = useState(1);
+  const [productCupsize, setProductCupsize] = useState([]);
 
   useEffect(() => {
     //get product detail
@@ -105,7 +106,7 @@ const ProductDetail = () => {
     getProductColors(productId);
   }, []);
 
-  const handleColorSelect = (colorCode) => {
+  const handleColorSelect = async (colorCode) => {
     setSelectedColor(colorCode);
 
     const selectedImage = product.productImages.find(
@@ -124,6 +125,16 @@ const ProductDetail = () => {
     const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
     setImgDetail(sortedImages);
 
+    await ProductService.getProductCupsize(productId,colorCode)
+    .then((result) => {
+        setProductCupsize(result.cupSize);
+        dispatch(unLoading());
+        console.log(result)
+    })
+    .catch((err) => {
+        dispatch(unLoading());
+        console.log(err);
+    });
   };
 
 
@@ -173,14 +184,15 @@ const ProductDetail = () => {
       </Grid>
       <Grid item lg={6} mt={4}>
         <Box p={3}>
-          <Typography sx={{ color: "primary.main", font: "bold 24px NotoSansThai" }}>
+          <Typography color="primary.main" fontWeight={600} sx={{fontSize: "24px" }}>
             {product.productName}
           </Typography>
-          <Typography sx={{ color: "primary.main", font: "500 24px NotoSansThai" }}>
+          <Typography color="primary.main" sx={{fontSize: "24px" }}>
             {product.productDesc}
           </Typography>
           <Typography
-            sx={{ color: "primary.main", font: "bold 16px NotoSansThai", mt: 3 }}
+            color="primary.main" fontWeight={600}
+            sx={{fontSize: "18px", mt: 3 }}
           >
             Color
           </Typography>
@@ -221,23 +233,30 @@ const ProductDetail = () => {
                   />
                 )}
               </Button>
-              <Typography sx={{ mt: 1, color: "#003F51", font: "bold 14px NotoSansThai" }}>
+              <Typography color="primary.main" fontWeight={600} sx={{ mt: 1}}>
                 {color.colorCode}
               </Typography>
             </Box>
           ))}
         </Box>
         <Box p={3} sx={{ borderBottom: "1px solid #68939F" }}>
-          <Typography sx={{ color: "#003F51", font: "600 16px NotoSansThai" }}>
+          <Typography color="primary.main" fontWeight={600}>
             {selectedColor === "" ? "CODE COLOR" : selectedColor}
           </Typography>
         </Box>
-        <Typography sx={{ color: "#003F51", font: "bold 20px NotoSansThai", p: 3 }}>
+        <Typography color="primary.main" fontWeight={600} sx={{fontSize: "24px", p: 3 }}>
           Order
         </Typography>
         {selectedColor &&(
         <Box p={3}>
-          <OrderSelect productId={productId} selectedColor={selectedColor} />
+          <OrderSelect productId={productId} selectedColor={selectedColor} productCupsize = {productCupsize}/>
+        </Box>
+        )}
+          {!selectedColor &&(
+        <Box p={3}>
+         <Typography  color="primary.main" fontWeight={600} sx={{fontSize: "32px", mt: 3 }} align="center">
+          Select Color
+        </Typography>
         </Box>
         )}
       </Grid>

@@ -12,11 +12,14 @@
 	<groupId>com.business</groupId>
 	<artifactId>cosmy</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>cosmy</name>
+	<name>cosmyonline</name>
 	<description>Cosmy Web Online</description>
 	<properties>
+			<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<java.version>17</java.version>
 	</properties>
+	<packaging>war</packaging>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -112,9 +115,16 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
+
+		<!-- Security -->
+				<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
  </dependencies>
 
 	<build>
+		<finalName>cosmyonline</finalName>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

@@ -21,47 +21,29 @@ import { unLoading, showLoading } from "../../redux/action/loadingAction";
 import { useDispatch, useSelector } from "react-redux";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import { createRoot } from 'react-dom/client';
-import { updateCartQuantity } from "../../redux/action/updateCartQuantity";
+import { updateCartQuantity, updateCartSeqNo } from "../../redux/action/updateCart";
 import Swal from "sweetalert2";
 
 const OrderSelect = (props) => {
     const [productId, setProductId] = useState(props.productId);
-    const [productCupsize, setProductCupsize] = useState([]);
+    const [productCupsize, setProductCupsize] = useState(props.productCupsize);
     const [selectedColor, setSelectedColor] = useState(props.selectedColor);
     const [customerId, setCustomerId] = useState("");
 
     const dispatch = useDispatch();
     const cartQuantity = useSelector((state) => state.cart.quantity);
+    const cartMaxSeqNo = useSelector((state) => state.cart.seqNo);
 
+    console.log(cartMaxSeqNo)
     useEffect(() => {
         setCustomerId(localStorage.getItem("id"));
-      });
+    });
 
     useEffect(() => {
-        setSelectedColor(props.selectedColor);
-    }, [props.selectedColor]);
+        setProductCupsize(props.productCupsize);
+    }, [props.productCupsize]);
 
     console.log(selectedColor)
-
-    const getProductCupsize = async (productId, selectedColor) => {
-        dispatch(showLoading());
-        await ProductService.getProductCupsize(productId,selectedColor)
-            .then((result) => {
-                setProductCupsize(result.cupSize);
-                setProductId(result.productId);
-                dispatch(unLoading());
-                console.log(result)
-            })
-            .catch((err) => {
-                dispatch(unLoading());
-                console.log(err);
-            });
-    };
-
-
-    useEffect(() => {
-        getProductCupsize(productId, selectedColor);
-    }, []);
 
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
@@ -94,13 +76,18 @@ const OrderSelect = (props) => {
             return acc;
         }, {})
     );
-
-    const handleInputChange = (cupSizeId, value) => {
-        setFormData((prev) => ({
-            ...prev,
-            [cupSizeId]: value,
+    
+    const handleInputChange = (id, value) => {
+        let numericValue = Number(value);
+    
+        if (!isNaN(numericValue) && numericValue < 0) {
+          numericValue = Math.abs(numericValue); 
+        }
+        setFormData(prevData => ({
+          ...prevData,
+          [id]: numericValue
         }));
-    };
+      };
 
     const handleSubmit = async () => {
         if (selectedColor == null || selectedColor == undefined) {
@@ -119,6 +106,7 @@ const OrderSelect = (props) => {
 
         const items = productCupsize
             .map((row) => ({
+                seqNo: cartMaxSeqNo + 10,
                 cup: row.cup,
                 size: row.size,
                 reqQty: parseInt(formData[row.cupSizeId]) || 0,
@@ -137,6 +125,8 @@ const OrderSelect = (props) => {
                     ],
                 },
             ];
+
+            console.log(result)
 
             // Animation part
             const button = document.querySelector('#addToCartButton');
@@ -174,21 +164,28 @@ const OrderSelect = (props) => {
                     await CartsService.createCart(customerId, result);
                 }
 
-                // Update cart quantity
+                //Update cart
                 const cartsResponse = await CartsService.getCarts(customerId);
                 const carts = cartsResponse.data;
 
                 let totalQty = 0;
+                let maxSeqNo = 0;
                 carts.products.forEach(product => {
-                        product.productDetails.forEach(detail => {
-                            detail.items.forEach(item => {
-                                totalQty += item.reqQty;
-                            });
+                    product.productDetails.forEach(detail => {
+                        detail.items.forEach(item => {
+                            totalQty += item.reqQty;
+
+                            if (item.seqNo > maxSeqNo) {
+                                maxSeqNo = item.seqNo;
+                            }
                         });
                     });
+                });
 
                 dispatch(updateCartQuantity(totalQty));
+                dispatch(updateCartSeqNo(maxSeqNo));
                 console.log(`Total Quantity: ${totalQty}`);
+                console.log(`Total SeqNo:${maxSeqNo}`);
             } catch (error) {
                 console.error('Error handling cart operation:', error);
                 await Swal.fire({
@@ -241,7 +238,7 @@ const OrderSelect = (props) => {
                             <StyledTableCell sx={{ width: '15%' }} align="center">
                             </StyledTableCell>
                             <StyledTableCell sx={{ width: '10%' }} align="center">
-                               Quantity
+                                Quantity
                             </StyledTableCell>
                         </TableRow>
                     </TableHead>
@@ -254,10 +251,10 @@ const OrderSelect = (props) => {
                                             {row.cup}{row.size}({row.cupSap}{row.sizeSap})
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
-                                             {row.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                            {row.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
-                                            {row.stockQtyTotal}
+                                            {row.stockQtyTotal || 0}
                                         </StyledTableCell>
                                         <StyledTableCell align="right"></StyledTableCell>
                                         <StyledTableCell align="center">
@@ -267,9 +264,9 @@ const OrderSelect = (props) => {
                                                 value={formData[row.cupSizeId]}
                                                 onChange={(e) => handleInputChange(row.cupSizeId, e.target.value)}
                                                 color="primary"
-                                                focused
+                                                type="number"
                                             />
-                                        </StyledTableCell>
+                                        </StyledTableCell>                                 
                                     </StyledTableRow>
                                 );
                             })
