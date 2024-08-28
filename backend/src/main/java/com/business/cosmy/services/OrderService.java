@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ProductCupsizeDTO;
+import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
@@ -73,8 +74,10 @@ public class OrderService {
                 for (ProductDetail details : products.getProductDetails()) {
                     for (CartItem items : details.getItems()) {
                         ProductCupsizeDTO cupSize = productRepositoryJdbc
-                                .findByProductIdAndColorCodeAndCupAndSize(products.getProductId(),
+                                .findStockQtyCupSizeByProductIdAndColorCodeAndCupAndSize(products.getProductId(),
                                 		details.getColor(), items.getCup(), items.getSize());
+
+                        if(cupSize != null) {
                         OrderDetail newDetail = new OrderDetail();
                         newDetail.setOrderNo(requests.getOrderNo());
                         newDetail.setSeqNo(items.getSeqNo());
@@ -83,10 +86,24 @@ public class OrderService {
                         newDetail.setSize(items.getSize());
                         newDetail.setColor(details.getColor());
                         newDetail.setReqQty(items.getReqQty());
-                        newDetail.setOrderQty(cupSize != null && cupSize.getStockQtyTotal() != null ? 
-                                cupSize.getStockQtyTotal() : 0);
+                        newDetail.setOrderQty(cupSize.getStockQtyTotal());
                         newDetail.setProductId(products.getProductId());
                         orderDetailRepository.save(newDetail);
+                        }else {
+                        	StockDTO stock = productRepositoryJdbc.findCheckStockBGK5(
+                        			products.getProductName(), details.getColor(), items.getCupSap(), items.getSizeSap());
+                        	OrderDetail newDetail = new OrderDetail();
+                            newDetail.setOrderNo(requests.getOrderNo());
+                            newDetail.setSeqNo(items.getSeqNo());
+                            newDetail.setStyle(products.getProductName());
+                            newDetail.setCup(items.getCup() );
+                            newDetail.setSize(items.getSize());
+                            newDetail.setColor(details.getColor());
+                            newDetail.setReqQty(items.getReqQty());
+                            newDetail.setOrderQty(stock.getStockQtyBgk5());
+                            newDetail.setProductId(products.getProductId());
+                            orderDetailRepository.save(newDetail);
+                        }
                     }
                 }
             }
@@ -194,6 +211,5 @@ public class OrderService {
 		return null;
     	
     }
-
  
 }
