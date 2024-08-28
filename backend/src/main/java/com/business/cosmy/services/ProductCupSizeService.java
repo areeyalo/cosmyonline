@@ -18,6 +18,6 @@ public class ProductCupSizeService {
     ProductRepositoryJdbc productRepositoryJdbc;
     
     public List<ProductCupsizeDTO> findTotalStockByProductId(BigInteger productId,String colorCode){
-    	return productRepositoryJdbc.findByProductIdAndColorCode(productId,colorCode);
+    	return productRepositoryJdbc.findStockQtyCupSize(productId,colorCode);
     }
 }

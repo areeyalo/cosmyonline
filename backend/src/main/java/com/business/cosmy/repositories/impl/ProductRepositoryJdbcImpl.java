@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.business.cosmy.dto.ProductCupsizeDTO;
+import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 
 @Transactional
@@ -27,31 +28,15 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
     }
 
 	@Override
-	public List<ProductCupsizeDTO> findByProductIdAndColorCode(BigInteger productId, String colorCode) {
-		String sSql = " SELECT CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, CL.COLOR_CODE, "
-				+ " CASE WHEN H.STEP_ID IN (10, 20) THEN "
-				+ " CASE WHEN IT.STOCK_QTY_BGK5 - SUM(D.REQ_QTY) < 0 THEN 0 "
-				+ " ELSE IT.STOCK_QTY_BGK5 - SUM(D.REQ_QTY)  "
-				+ " END ELSE IT.STOCK_QTY_BGK5 "
-				+ " END AS STOCK_QTY_TOTAL,  "
-				+ " CS.PRICE "
-				+ " FROM CM_MAS_PRODUCTS PD "
-				+ " LEFT JOIN CM_MAS_COLORS CL ON PD.PRODUCT_ID = CL.PRODUCT_ID "
-				+ " LEFT JOIN CM_MAS_CUP_SIZES CS ON PD.PRODUCT_ID = CS.PRODUCT_ID "
-				+ " LEFT JOIN CM_ITEM_SKU IT ON PD.PRODUCT_NAME = IT.ITEM_STYLE AND CS.CUP_SAP = IT.ITEM_CUP "
-				+ " AND CS.SIZE_SAP = IT.ITEM_SIZE AND CL.COLOR_CODE = IT.ITEM_COLOR "
-				+ " LEFT JOIN CMY_DEMAND_ORDER_D D ON CS.CUP = D.CUP AND CS.SIZE = D.SIZE "
-				+ " AND CL.COLOR_CODE = D.COLOR AND PD.PRODUCT_ID = D.PRODUCT_ID  "
-				+ " LEFT JOIN CMY_DEMAND_ORDER_H H ON D.ORDER_NO = H.ORDER_NO "
-				+ " WHERE PD.PRODUCT_ID = ? AND CL.COLOR_CODE = ? AND (H.STEP_ID IN (10, 20) OR H.STEP_ID IS NULL) "
-				+ " GROUP BY CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, "
-				+ " CL.COLOR_CODE, IT.STOCK_QTY_BGK5, CS.PRICE, H.STEP_ID ";
+	public StockDTO findCheckStockBGK5(String productName, String colorCode, String cup, String size) {
+		String sSql = " SELECT * FROM CM_ITEM_SKU "
+				+ " WHERE ITEM_STYLE = ? AND ITEM_COLOR = ? AND ITEM_CUP = ? AND ITEM_SIZE = ? ";
 
-		List<ProductCupsizeDTO> response = new ArrayList<>();
+		StockDTO response = new StockDTO();
 		try {
-			response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductCupsizeDTO>(ProductCupsizeDTO.class),
-					new Object[] {
-							productId, colorCode
+			response = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(StockDTO.class),
+                    new Object[] {
+                    		productName,colorCode,cup,size
 					});
 		} catch (DataAccessException e) {
 			System.out.println(e);
@@ -60,35 +45,92 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 	}
 
 	@Override
-	public ProductCupsizeDTO findByProductIdAndColorCodeAndCupAndSize(BigInteger productId, String colorCode, String cup, String size) {	
-		String sSql = " SELECT CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, CL.COLOR_CODE, "
-				+ " CASE WHEN H.STEP_ID IN (10, 20) THEN "
-				+ " CASE WHEN IT.STOCK_QTY_BGK5 - SUM(D.REQ_QTY) < 0 THEN 0 "
-				+ " ELSE IT.STOCK_QTY_BGK5 - SUM(D.REQ_QTY)  "
-				+ " END ELSE IT.STOCK_QTY_BGK5 "
-				+ " END AS STOCK_QTY_TOTAL,  "
-				+ " CS.PRICE "
+	public List<ProductCupsizeDTO> findStockQtyCupSize(BigInteger productId, String colorCode) {
+		String sSql = " WITH StockData AS ( "
+				+ " SELECT CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, "
+				+ " CL.COLOR_CODE AS ITEM_COLOR,IT.STOCK_QTY_BGK5, CS.PRICE "
 				+ " FROM CM_MAS_PRODUCTS PD "
 				+ " LEFT JOIN CM_MAS_COLORS CL ON PD.PRODUCT_ID = CL.PRODUCT_ID "
 				+ " LEFT JOIN CM_MAS_CUP_SIZES CS ON PD.PRODUCT_ID = CS.PRODUCT_ID "
-				+ " LEFT JOIN CM_ITEM_SKU IT ON PD.PRODUCT_NAME = IT.ITEM_STYLE AND CS.CUP_SAP = IT.ITEM_CUP "
-				+ " AND CS.SIZE_SAP = IT.ITEM_SIZE AND CL.COLOR_CODE = IT.ITEM_COLOR "
-				+ " LEFT JOIN CMY_DEMAND_ORDER_D D ON CS.CUP = D.CUP AND CS.SIZE = D.SIZE "
-				+ " AND CL.COLOR_CODE = D.COLOR AND PD.PRODUCT_ID = D.PRODUCT_ID  "
+				+ " LEFT JOIN CM_ITEM_SKU IT ON PD.PRODUCT_NAME = IT.ITEM_STYLE "
+				+ " AND CS.CUP_SAP = IT.ITEM_CUP AND CS.SIZE_SAP = IT.ITEM_SIZE "
+				+ " AND CL.COLOR_CODE = IT.ITEM_COLOR "
+				+ " WHERE PD.PRODUCT_ID = ? AND CL.COLOR_CODE = ? "
+				+ " GROUP BY CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, "
+				+ " CS.SIZE_SAP,CL.COLOR_CODE, IT.STOCK_QTY_BGK5, CS.PRICE ), "
+				+ " DemandData AS ( "
+				+ " SELECT D.[STYLE], CS.CUP, CS.CUP_SAP, CS.[SIZE], CS.SIZE_SAP, D.COLOR AS ITEM_COLOR, "
+				+ " SUM(D.REQ_QTY) AS REQ_QTY_TOTAL "
+				+ " FROM CMY_DEMAND_ORDER_D D "
 				+ " LEFT JOIN CMY_DEMAND_ORDER_H H ON D.ORDER_NO = H.ORDER_NO "
-				+ " WHERE PD.PRODUCT_ID = ? AND CL.COLOR_CODE = ? AND D.CUP = ? AND D.SIZE = ? AND (H.STEP_ID IN (10, 20) OR H.STEP_ID IS NULL)"
-				+ " GROUP BY CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, "
-				+ " CL.COLOR_CODE, IT.STOCK_QTY_BGK5, CS.PRICE, H.STEP_ID ";
+				+ " LEFT JOIN CM_MAS_CUP_SIZES CS ON D.PRODUCT_ID = CS.PRODUCT_ID "
+				+ " AND D.CUP = CS.CUP AND D.SIZE = CS.SIZE "
+				+ " WHERE H.STEP_ID IN (10, 20, 50) AND D.PRODUCT_ID = ? AND D.COLOR = ? "
+				+ " GROUP BY D.[STYLE], CS.CUP, CS.CUP_SAP, CS.[SIZE], CS.SIZE_SAP, D.COLOR ) "
+				+ " SELECT S.CUP_SIZE_ID,S.PRODUCT_ID,S.CUP AS CUP, S.CUP_SAP,S.SIZE, S.SIZE_SAP, "
+				+ " S.ITEM_COLOR AS COLOR_CODE, S.STOCK_QTY_BGK5,D.REQ_QTY_TOTAL, "
+				+ " CASE WHEN S.STOCK_QTY_BGK5 - COALESCE(D.REQ_QTY_TOTAL, 0) < 0 THEN 0 "
+				+ " ELSE S.STOCK_QTY_BGK5 - COALESCE(D.REQ_QTY_TOTAL, 0) "
+				+ " END AS STOCK_QTY_TOTAL, S.PRICE "
+				+ " FROM StockData S "
+				+ " LEFT JOIN DemandData D ON S.CUP = D.CUP AND S.SIZE = D.[SIZE] AND S.ITEM_COLOR = D.ITEM_COLOR ";
 
-		ProductCupsizeDTO response = new ProductCupsizeDTO();
+		List<ProductCupsizeDTO> response = new ArrayList<>();
 		try {
-			response = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(ProductCupsizeDTO.class),
-                    new Object[] {
-							productId,colorCode,cup,size
+			response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductCupsizeDTO>(ProductCupsizeDTO.class),
+					new Object[] {
+							productId, colorCode, productId, colorCode
 					});
 		} catch (DataAccessException e) {
 			System.out.println(e);
 		}
 		return response;
 	}
+
+	@Override
+	public ProductCupsizeDTO findStockQtyCupSizeByProductIdAndColorCodeAndCupAndSize(BigInteger productId,
+			String colorCode, String cup, String size) {
+		String sSql = " WITH StockData AS ( "
+				+ " SELECT CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, "
+				+ " CL.COLOR_CODE AS ITEM_COLOR,IT.STOCK_QTY_BGK5, CS.PRICE "
+				+ " FROM CM_MAS_PRODUCTS PD "
+				+ " LEFT JOIN CM_MAS_COLORS CL ON PD.PRODUCT_ID = CL.PRODUCT_ID "
+				+ " LEFT JOIN CM_MAS_CUP_SIZES CS ON PD.PRODUCT_ID = CS.PRODUCT_ID "
+				+ " LEFT JOIN CM_ITEM_SKU IT ON PD.PRODUCT_NAME = IT.ITEM_STYLE "
+				+ " AND CS.CUP_SAP = IT.ITEM_CUP AND CS.SIZE_SAP = IT.ITEM_SIZE "
+				+ " AND CL.COLOR_CODE = IT.ITEM_COLOR "
+				+ " WHERE PD.PRODUCT_ID = ? AND CL.COLOR_CODE = ? AND CS.CUP = ? AND CS.SIZE = ? "
+				+ " GROUP BY CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, "
+				+ " CS.SIZE_SAP,CL.COLOR_CODE, IT.STOCK_QTY_BGK5, CS.PRICE ), "
+				+ " DemandData AS ( "
+				+ " SELECT D.[STYLE], CS.CUP, CS.CUP_SAP, CS.[SIZE], CS.SIZE_SAP, D.COLOR AS ITEM_COLOR, "
+				+ " SUM(D.REQ_QTY) AS REQ_QTY_TOTAL "
+				+ " FROM CMY_DEMAND_ORDER_D D "
+				+ " LEFT JOIN CMY_DEMAND_ORDER_H H ON D.ORDER_NO = H.ORDER_NO "
+				+ " LEFT JOIN CM_MAS_CUP_SIZES CS ON D.PRODUCT_ID = CS.PRODUCT_ID "
+				+ " AND D.CUP = CS.CUP AND D.SIZE = CS.SIZE "
+				+ " WHERE H.STEP_ID IN (10, 20, 50) AND D.PRODUCT_ID = ? AND D.COLOR = ? AND D.CUP = ? AND D.SIZE = ? "
+				+ " GROUP BY D.[STYLE], CS.CUP, CS.CUP_SAP, CS.[SIZE], CS.SIZE_SAP, D.COLOR ) "
+				+ " SELECT S.CUP_SIZE_ID,S.PRODUCT_ID,S.CUP AS CUP, S.CUP_SAP,S.SIZE, S.SIZE_SAP, "
+				+ " S.ITEM_COLOR AS COLOR_CODE, S.STOCK_QTY_BGK5,D.REQ_QTY_TOTAL, "
+				+ " CASE WHEN S.STOCK_QTY_BGK5 - COALESCE(D.REQ_QTY_TOTAL, 0) < 0 THEN 0 "
+				+ " ELSE S.STOCK_QTY_BGK5 - COALESCE(D.REQ_QTY_TOTAL, 0) "
+				+ " END AS STOCK_QTY_TOTAL, S.PRICE "
+				+ " FROM StockData S "
+				+ " LEFT JOIN DemandData D ON S.CUP = D.CUP AND S.SIZE = D.[SIZE] AND S.ITEM_COLOR = D.ITEM_COLOR ";
+
+		ProductCupsizeDTO response = new ProductCupsizeDTO();
+		try {
+			response = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(ProductCupsizeDTO.class),
+					new Object[] {
+							productId, colorCode, cup, size, 
+							productId, colorCode, cup, size
+					});
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return response;
+	}
+
+	
 }
