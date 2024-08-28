@@ -11,10 +11,14 @@ const getOrderByOrderNo = (customerId, orderNo)=>{
         return axios.get(`${baseURL}/api/order/${orderNo}?customerId=${customerId}`);
     }
 
+const flagDelete = (orderNo)=>{
+    return axios.put(`${baseURL}/api/order/update/${orderNo}`);
+}
+
 const OrderSerivce = {
     createOrder,
-    getOrderByOrderNo
- 
+    getOrderByOrderNo,
+    flagDelete
 }
 
 export default OrderSerivce;

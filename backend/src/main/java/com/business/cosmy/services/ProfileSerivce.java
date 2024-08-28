@@ -44,6 +44,11 @@ public class ProfileSerivce {
 			 return locationRepository.save(location);
 		 }
 	 }
+
+	//  //สำหรับgetข้อมูลCM_PROFILE
+	//  public Profile findCMProfileByCustomerId(Integer customerId){
+	// 	return  profileRepository.findCMProfileByCustId(customerId);
+	// }   
 	 
 }
 	 

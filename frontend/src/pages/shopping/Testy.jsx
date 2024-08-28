@@ -1,3 +1,4 @@
+//ปฏิทินภาษาไทย
 import React, { useEffect, useState } from "react";
 import {
     Box,
@@ -6,6 +7,7 @@ import {
     Divider,
     Grid,
     Pagination,
+    PaginationItem,
     Typography,
     Card,
     CardActionArea,
@@ -35,19 +37,33 @@ import DiscountIcon from '@mui/icons-material/Discount';
 import OrderHistoryService from "../../services/OrderHistoryService";
 import CloseIcon from '@mui/icons-material/Close';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
+import OrderComplete from "../../components/StatusOrder/OrderComplete";
+import OrderService from "../../services/OrderSerivce";
+import ProfileService from "../../services/ProfileService";
+import Swal from "sweetalert2";
+
 
 const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
-    const customerId = "2";
+    //const customerId = "2";
+    const customerId = localStorage.getItem("id");
+    console.log("customerId:", customerId);
+
+    const [profile, setProfile] = useState([]);
 
     const [pageNo, setPageNo] = useState(1);
+    // const pageSize = 10;
     const [totalCount, setTotalCount] = useState(0);
 
+    // const [pages, setPages] = useState(1);
     const [pageSize, setPageSize] = useState(5);
+    // const[currentPage, setCurrentPage] = useState(1);
 
-    const [searchDate, setSearchDate] = useState('');
+    //const [searchDate, setSearchDate] = useState('');
+    const [searchStartDate, setSearchStartDate] = useState('');
+    const [searchEndDate, setSearchEndDate] = useState('');
     const [searchOrderNo, setSearchOrderNo] = useState('');
 
     const handleFilterChange = (status) => {
@@ -61,25 +77,80 @@ const HistoryPage = () => {
 
     const handlePageSizeChange = (event) => {
         setPageSize(event.target.value);
-        setPageNo(1);        
+        setPageNo(1);
     }
 
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const response = await OrderHistoryService.findByCustomerId(customerId);
-                console.log("Fetched data:", response); // เพิ่มการ log ข้อมูลที่ได้
-                setRows(response);
-                setTotalCount(response.length);
-            } catch (error) {
-                console.error("Error fetching data:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
+        console.log("Customer ID2:", customerId); // ตรวจสอบค่าของ customerId
+        fetchData2();
+    }, [customerId]);
 
+    const fetchData2 = async () => {
+        try {
+            const response = await ProfileService.getProfileByCustomerId(customerId);
+            if (response) {
+                console.log("Fetched Profile Data:", response); // ดูข้อมูลที่ได้จาก API
+                setProfile(response.data); // ตั้งค่า Profile
+                // console.log("profile data:", profile);
+            } else {
+                console.log("No profile data found for customerId:", customerId);
+            }
+        } catch (error) {
+            console.error("Error fetching profile data:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchData = async () => {
+        try {
+            const response = await OrderHistoryService.findByCustomerId(customerId);
+            console.log("Fetched data:", response); // เพิ่มการ log ข้อมูลที่ได้
+            setRows(response);
+            setTotalCount(response.length);
+        } catch (error) {
+            console.error("Error fetching data:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        console.log("Customer ID1:", customerId); // ตรวจสอบค่าของ customerId
         fetchData();
     }, [customerId, filter, pageNo, pageSize]);
+
+    const flagDelete = async (orderNo) => {
+        try {
+            const result = await Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Yes, delete it!",
+            });
+
+            if (result.isConfirmed) {
+                const response = await OrderService.flagDelete(orderNo);
+                console.log(`response:`, response);
+
+                if (response.status === 200) {
+                    Swal.fire("Deleted!", "Your order has been canceled.", "success");
+                    // Refresh data or update state here
+                    fetchData();
+                } else {
+                    Swal.fire("Error", "Failed to cancel the order. Please try again.", "error");
+                }
+                //return response;
+
+            }
+        } catch (error) {
+            Swal.fire("Error", "An error occurred while canceling the order.", "error");
+            console.error(`Error flagging order ${orderNo} for deletion:`, error);
+        }
+    };
 
     const pharse = [
         { id: '1', point: 20000, disCount: 40, pointStat: 1, setPoint: 1 },
@@ -113,28 +184,34 @@ const HistoryPage = () => {
     }
     const percentagePoint = percenPoint;
 
+    if (searchStartDate && searchEndDate) {
+        const startDate = new Date(searchStartDate);
+        const endDate = new Date(searchEndDate);
+
+        if (startDate > endDate) {
+            alert("Start date must not be greater than End date.");
+            //return []; 
+        }
+    }
+
     const filteredRows = rows.filter(row => {
-        const matchesFilter = filter === 'All' || 
-            (filter === 'Pending' && row.stepId === 10) || 
-            (filter === 'Received' && row.stepId === 20) || 
-            (filter === 'Approved' && row.stepId === 50) || 
+        const matchesFilter = filter === 'All' ||
+            (filter === 'Pending' && row.stepId === 10) ||
+            (filter === 'Received' && row.stepId === 20) ||
+            (filter === 'Approved' && row.stepId === 50) ||
             (filter === 'Canceled' && row.stepId === 99);
 
-        const matchesDate = searchDate === '' || row.createdDate.includes(searchDate);
+        const orderDate = new Date(row.createdDate.split(' ')[0]);
+        const matchesStartDate = searchStartDate === '' || orderDate >= new Date(searchStartDate);
+        const matchesEndDate = searchEndDate === '' || orderDate <= new Date(searchEndDate);
         const matchesOrderNo = searchOrderNo === '' || row.orderNo.includes(searchOrderNo);
 
-        return matchesFilter && matchesDate && matchesOrderNo;
+        return matchesFilter && matchesStartDate && matchesEndDate && matchesOrderNo;
     });
 
     const paginatedRows = filteredRows.slice((pageNo - 1) * pageSize, pageNo * pageSize);
-    
-    console.log("Rows data:", rows);
 
-    const profile = [{
-        name: "Thanapon Kulket",
-        location: "132 Soi Charoenrat 7 Bangklo Bangkholaem Bangkok 10120 Thailand",
-        phone: "0123456789"
-    }]
+    console.log("Rows data:", rows);
 
     const formatDate = (dateString) => {
         const [year, month, day] = dateString.split(' ')[0].split('-');
@@ -171,24 +248,29 @@ const HistoryPage = () => {
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
             <Grid item lg={2} mt={5} p={1}>
                 <Box sx={{ display: "flex", margin: "auto", flexDirection: "column" }}>
-                    {profile.map((pro) => (
-                        <>
+                    {profile && ( // Check if profile is not null before rendering
+                        <Box sx={{ position: 'relative' }}>
                             <CardMedia
                                 sx={{
-                                    width: 200,
-                                    height: 200,
-                                    position: 'absolute',
-                                    top: 120,
-                                    left: 45,
+                                    width: '100%',
+                                    maxWidth: 200,
+                                    maxHeight: 200,
+                                    height: 'auto',
+
+
                                     border: '11px solid #003F51',
                                     opacity: 1,
                                     borderRadius: 50,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    margin: '0 auto', // Center the image horizontally
                                 }}
                                 component="img"
-                                image="https://pbs.twimg.com/media/FxmtpfSacAI8UBs?format=jpg&name=large"
+                                image="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"
                             />
-                            <CardContent sx={{ my: 25 }}>
-                                <Box sx={{ my: 5 }}>
+                            <CardContent sx={{ my: 1 }}>
+                                <Box sx={{ my: 1 }}>
                                     <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} ><CardGiftcardIcon /> {value} / {totPoint}</Typography>
                                     <Typography sx={{ color: 'red', font: 'normal normal bold 18px NotoSansThai' }} ><DiscountIcon /> Discount {totDisCount} %</Typography>
                                     <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
@@ -216,126 +298,344 @@ const HistoryPage = () => {
                                     </Box>
                                 </Box>
                                 <Box sx={{ my: 5 }}>
-                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} >{pro.name}</Typography>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} >{`${profile.custNameEn}`} {`${profile.custSurnameEn}`}</Typography>
                                 </Box>
                                 <Box sx={{ my: 3 }}>
-                                    <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{pro.location}</Typography>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{profile.location}</Typography>
                                 </Box>
                                 <Box sx={{ my: 3 }}>
-                                    <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{pro.phone}</Typography>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 16px NotoSansThai' }}>{profile.phoneNo}</Typography>
                                 </Box>
                             </CardContent>
-                        </>
-                    ))}
+                        </Box>
+                    )}
                 </Box>
             </Grid>
-            <Grid item lg={10} mt={5}>
-                <Container maxWidth="lg" sx={{ backgroundColor: "white" }}>
-                    <Typography variant="h5" sx={{ mt: 3 }}> Order History</Typography>
-                    <Breadcrumbs aria-label="breadcrumb" sx={{ mt: 3 }}>
-                        <Typography color="text.primary">My Account</Typography>
-                        <Typography color="text.primary">My Orders</Typography>
-                    </Breadcrumbs>
-                    <Divider />
-                    <Grid container spacing={2}>
-                        <Grid item lg={4} md={6} sm={6} xs={12} mt={5}>
-                            <TextField
-                                label="Search Date"
-                                type="date"
-                                value={searchDate}
-                                onChange={(e) => setSearchDate(e.target.value)}
-                                InputLabelProps={{
-                                    shrink: true,
+            <Divider orientation="vertical" variant="middle" flexItem sx={{ borderColor: '#68939F' }} />
+            <Grid item lg={9.7}>
+                {/* ปกติ p=5 แต่ปรับ */}
+                <Box p={1} sx={{ ml: 5, mt: 5 }}>
+                    <Typography sx={{ color: '#254151', font: 'normal normal bold 32px NotoSansThai' }}>Order History</Typography>
+                </Box>
+
+                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', ml: 5, mb: 5 }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                        <Button
+                            variant={filter === 'All' ? 'contained' : 'text'}
+                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2 }}
+                            onClick={() => handleFilterChange('All')}
+                        >
+                            All
+                        </Button>
+                        <Button
+                            variant={filter === 'Pending' ? 'contained' : 'text'}
+                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2 }}
+                            onClick={() => handleFilterChange('Pending')}
+                        >
+                            Pending
+                        </Button>
+                        <Button
+                            variant={filter === 'Received' ? 'contained' : 'text'}
+                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2 }}
+                            onClick={() => handleFilterChange('Received')}
+                        >
+                            Received
+                        </Button>
+                        <Button
+                            variant={filter === 'Approved' ? 'contained' : 'text'}
+                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2 }}
+                            onClick={() => handleFilterChange('Approved')}
+                        >
+                            Approved
+                        </Button>
+                        <Button
+                            variant={filter === 'Canceled' ? 'contained' : 'text'}
+                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2 }}
+                            onClick={() => handleFilterChange('Canceled')}
+                        >
+                            Cancelled
+                        </Button>
+                    </Box>
+                    <Box>
+                        <Alert
+                            icon={false}
+                            severity="info"
+                            sx={{
+                                backgroundColor: "#F1F1F1",
+                                borderRadius: "15px 15px 15px 15px",
+                                display: "flex",
+                                justifyContent: "center", //จัดแกน x
+                                alignItems: "center", //จัดแกน y
+                                mr: 5,
+                                ml: 5,
+                            }}
+                        >
+                            <Typography
+                                sx={{
+                                    color: "orange",
+                                    font: "bold 16px NotoSansThai",
+                                    mt: 1,
+                                    padding: "5px"
+
                                 }}
-                                variant="outlined"
-                                fullWidth
-                            />
-                        </Grid>
-                        <Grid item lg={4} md={6} sm={6} xs={12} mt={5}>
-                            <TextField
-                                label="Search Order No."
-                                value={searchOrderNo}
-                                onChange={(e) => setSearchOrderNo(e.target.value)}
-                                variant="outlined"
-                                fullWidth
-                            />
-                        </Grid>
-                        <Grid item lg={4} md={6} sm={6} xs={12} mt={5}>
-                            <FormControl fullWidth variant="outlined">
-                                <InputLabel>Status</InputLabel>
-                                <Select
-                                    value={filter}
-                                    onChange={(e) => handleFilterChange(e.target.value)}
-                                    label="Status"
-                                >
-                                    <MenuItem value="All">All</MenuItem>
-                                    <MenuItem value="Pending">Pending</MenuItem>
-                                    <MenuItem value="Received">Received</MenuItem>
-                                    <MenuItem value="Approved">Approved</MenuItem>
-                                    <MenuItem value="Canceled">Canceled</MenuItem>
-                                </Select>
-                            </FormControl>
-                        </Grid>
-                    </Grid>
-                    <Divider sx={{ mt: 5 }} />
+                                align="left"
+                            >
+                                NOTE <br></br>
+
+                                <Typography sx={{
+                                    color: "#003F51",
+                                    font: "normal 14px NotoSansThai",
+                                    padding: "5px"
+
+                                }}>
+                                    1.If you wish to change an order that has already been placed. <br></br>
+                                    When the order is in the "Pending" stage, you must click the "Cancel" button.
+                                    <br></br>
+                                    <br></br>
+                                    2.The order status will change to "Cancelled" and there will be a "Reorder" button. <br></br>
+                                    When you click this button, a new, equivalent order will be created using the order detail data.
+
+                                </Typography>
+                            </Typography>
+                        </Alert>
+                    </Box>
+                </Box>
+
+                {/* Search Bar */}
+                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
+                    {/* <Typography sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', border:2, borderColor:'grey', ml:5}}>Search by Date Created
+                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', ml:5}}> */}
+                    <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
+                        <TextField
+                            label="Start Date"
+                            type="date"
+                            value={searchStartDate}
+                            onChange={(e) => setSearchStartDate(e.target.value)}
+                            variant="outlined"
+                            InputLabelProps={{
+                                shrink: true,
+                            }}
+                            sx={{ marginRight: '16px' }}
+                        />
+                        <TextField
+                            label="End Date"
+                            type="date"
+                            value={searchEndDate}
+                            onChange={(e) => setSearchEndDate(e.target.value)}
+                            variant="outlined"
+                            InputLabelProps={{
+                                shrink: true,
+                            }}
+                            sx={{ marginRight: '16px' }}
+                        />
+                    </Box>
+
+                </Box>
+                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
+                    <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
+                        <TextField
+                            label="Search by Order ID"
+                            value={searchOrderNo}
+                            onChange={(e) => setSearchOrderNo(e.target.value)}
+
+                            variant="outlined"
+                        />
+
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3, ml: 5 }}>
+                        <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
+                            <InputLabel>Items per page</InputLabel>
+                            <Select
+                                label="Items per page"
+                                value={pageSize}
+                                onChange={handlePageSizeChange}
+                            >
+                                <MenuItem value={5}>5</MenuItem>
+                                <MenuItem value={10}>10</MenuItem>
+                                <MenuItem value={20}>20</MenuItem>
+                            </Select>
+                        </FormControl>
+                        <Pagination
+                            count={Math.ceil(filteredRows.length / pageSize)}
+                            page={pageNo}
+                            onChange={handlePageChange}
+                            color="primary"
+                            sx={{ mr: 3 }} 
+                        />
+                    </Box>
+
+                </Box>
+
+
+                <Box p={5}>
                     {loading ? (
-                        <Box sx={{ width: '100%', my: 5 }}>
-                            <LinearProgress />
-                        </Box>
+                        <LinearProgress /> //ต้องแก้เป็น show loading
                     ) : (
-                        <>
-                            {paginatedRows.length === 0 ? (
-                                <Box sx={{ my: 5 }}>
-                                    <Alert severity="info">No records found.</Alert>
-                                </Box>
-                            ) : (
-                                <TableContainer component={Paper} sx={{ mt: 5 }}>
-                                    <Table sx={{ minWidth: 700 }} aria-label="customized table">
-                                        <TableHead>
-                                            <TableRow>
-                                                <StyledTableCell align="center">Order No.</StyledTableCell>
-                                                <StyledTableCell align="center">Order Date</StyledTableCell>
-                                                <StyledTableCell align="center">Order Status</StyledTableCell>
-                                                <StyledTableCell align="center">Total Amount</StyledTableCell>
-                                            </TableRow>
-                                        </TableHead>
-                                        <TableBody>
-                                            {paginatedRows.map((row) => (
-                                                <StyledTableRow key={row.id}>
-                                                    <StyledTableCell align="center">{row.orderNo}</StyledTableCell>
-                                                    <StyledTableCell align="center">{formatDate(row.createdDate)}</StyledTableCell>
-                                                    <StyledTableCell align="center">{row.stepId}</StyledTableCell>
-                                                    <StyledTableCell align="center">{formatCurrency(row.totalAmount)}</StyledTableCell>
+                        <TableContainer component={Paper}>
+                            <Table sx={{ minWidth: 700 }} aria-label="customized table">
+                                <TableHead>
+                                    <TableRow>
+                                        <StyledTableCell align="center">#</StyledTableCell>
+                                        <StyledTableCell align="left">Order ID</StyledTableCell>
+                                        <StyledTableCell align="left">Date Created</StyledTableCell>
+                                        <StyledTableCell align="left">Total (฿)</StyledTableCell>
+                                        <StyledTableCell align="center">Total QTY</StyledTableCell>
+                                        <StyledTableCell align="center">Status</StyledTableCell>
+                                        <StyledTableCell align="center">Action</StyledTableCell>
+                                        <StyledTableCell align="center">Detail</StyledTableCell>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                    {filteredRows.length > 0 ? (
+                                        paginatedRows.map((row, index) => {
+                                            let statusText = "";
+                                            let statusColorClass = "";
+                                            let buttonColor = "primary";
+                                            let color = "";
+
+                                            switch (row.stepId) { // ใช้ stepId ในการ map สถานะ
+                                                case 10:
+                                                    statusText = "Pending";
+                                                    buttonColor = "#68939F";
+                                                    color = "#A4A4A4";
+                                                    break;
+                                                case 20:
+                                                    statusText = "Received";
+                                                    buttonColor = "#68939F";
+                                                    color = "#E6B100";
+                                                    break;
+                                                case 50:
+                                                    statusText = "Approved";
+                                                    buttonColor = "success";
+                                                    color = "success.main";
+                                                    break;
+                                                case 99:
+                                                    statusText = "Cancelled";
+                                                    buttonColor = "error";
+                                                    color = "error.main";
+                                                    break;
+                                                default:
+                                                    statusText = "Unknown";
+                                                    buttonColor = "#68939F";
+                                                    color = "#68939F";
+                                            }
+
+                                            return (
+                                                <StyledTableRow key={index}>
+                                                    <StyledTableCell align="center" className={statusColorClass}>
+                                                        {index + 1}
+                                                    </StyledTableCell>
+                                                    <StyledTableCell align="left">{row.orderNo}</StyledTableCell>
+                                                    <StyledTableCell align="left">{formatDate(row.createdDate)}</StyledTableCell>
+                                                    <StyledTableCell align="right">{formatCurrency(row.amount)}</StyledTableCell>
+                                                    <StyledTableCell align="right">{row.totalQTY}</StyledTableCell>
+                                                    <StyledTableCell align="center">
+                                                        <Box
+                                                            sx={{
+                                                                borderRadius: 1,
+                                                                bgcolor: color,
+                                                                color: 'secondary.contrastText',
+                                                                px: 2,
+                                                                py: 1,
+                                                                display: 'flex',
+                                                                justifyContent: 'center',
+                                                                alignItems: 'center',
+                                                                width: 'auto',
+                                                                borderRadius: 50,
+                                                            }}
+                                                        >
+                                                            {statusText}
+                                                        </Box>
+                                                    </StyledTableCell>
+                                                    <StyledTableCell align="center">
+
+                                                        {row.stepId === 10 && row.custId === customerId && (
+                                                            <Button
+                                                                variant="contained"
+                                                                color="primary"
+                                                                sx={{
+                                                                    width: '135px',
+                                                                    height: '40px',
+                                                                    font: 'normal normal bold 15px NotoSansThai',
+                                                                    backgroundColor: '#68939F'
+                                                                }}
+                                                                onClick={() => {
+
+                                                                    flagDelete(row.orderNo);
+
+                                                                    console.log("row.custId:", row.custId);
+
+                                                                    console.log("Row data:", row);
+                                                                }}
+                                                            >
+                                                                <CloseIcon
+                                                                    sx={{ color: "white", fontSize: "30px", marginRight: "5px" }}
+                                                                />
+                                                                Cancel
+                                                            </Button>
+                                                        )}
+                                                        {row.stepId === 99 && (
+                                                            <Button
+                                                                variant="contained"
+                                                                color="primary"
+                                                                sx={{
+                                                                    width: '135px',
+                                                                    height: '40px',
+                                                                    font: 'normal normal bold 15px NotoSansThai',
+                                                                    backgroundColor: '#68939F'
+                                                                }}
+                                                                onClick={() => {
+                                                                    // Add your reorder logic here
+                                                                    console.log("Reorder:", row.orderNo);
+                                                                }}
+                                                            >
+                                                                <AutorenewIcon
+                                                                    sx={{ color: "white", fontSize: "30px", marginRight: "5px" }}
+                                                                />
+                                                                Reorder
+                                                            </Button>
+                                                        )}
+                                                    </StyledTableCell>
+                                                    <StyledTableCell align="center">
+                                                        <Button
+                                                            variant="contained"
+                                                            color="warning"
+                                                            sx={{
+                                                                width: '10',
+                                                                height: '40px',
+                                                            }}
+                                                            href={`/orderComplete/${row.orderNo}`}
+                                                        >
+                                                            <FilePresentIcon />
+                                                        </Button>
+                                                    </StyledTableCell>
                                                 </StyledTableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                </TableContainer>
-                            )}
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 5 }}>
-                                <Pagination
-                                    count={Math.ceil(filteredRows.length / pageSize)}
-                                    page={pageNo}
-                                    onChange={handlePageChange}
-                                    color="primary"
-                                />
-                                <FormControl variant="outlined" size="small" sx={{ width: '100px' }}>
-                                    <Select
-                                        value={pageSize}
-                                        onChange={handlePageSizeChange}
-                                    >
-                                        <MenuItem value={5}>5</MenuItem>
-                                        <MenuItem value={10}>10</MenuItem>
-                                        <MenuItem value={20}>20</MenuItem>
-                                    </Select>
-                                </FormControl>
-                            </Box>
-                        </>
+                                            );
+                                        })
+                                    ) : (
+                                        <Alert key="warning" variant="warning" className="text-center">
+                                            Order Not Found.
+                                        </Alert>
+                                    )}
+
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
                     )}
-                </Container>
+                </Box>
+
+                <Box p={5} align="center">
+                    <Button variant="contained"
+                        color="primary"
+                        sx={{
+                            font: 'normal normal bold 18px NotoSansThai',
+                            width: '500px',
+                            height: '40px',
+                        }} href="/main">New Order</Button>
+                </Box>
             </Grid>
         </Grid>
     );
-}
+};
 
 export default HistoryPage;

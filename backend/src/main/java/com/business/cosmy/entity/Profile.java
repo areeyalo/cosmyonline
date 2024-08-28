@@ -63,4 +63,10 @@ public class Profile {
     @JoinColumn(name = "COMPANY_CODE", referencedColumnName = "COMPANY_CODE")
     private Company company;
 
+    @Column(name="PHONE_NO")
+    private String phoneNo;
+
+    @Column(name="LOCATION")
+    private String location;
+
 }

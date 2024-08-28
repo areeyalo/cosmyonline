@@ -90,9 +90,15 @@ public class CartsController {
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 
+    // @GetMapping("/orderHistory/{customerId}")
+    // public ResponseEntity<List<OrderHistoryDTO>> findByCustomerId(@PathVariable("customerId") Integer customerId) {
+    //     List<OrderHistoryDTO> customers = orderHistoryService.findByCustomerId(customerId); //ใช้ service ให้ถูก
+    //     return ResponseEntity.ok(customers);
+    // }
+
     @GetMapping("/orderHistory/{customerId}")
-    public ResponseEntity<List<OrderHistoryDTO>> findByCustomerId(@PathVariable("customerId") Integer customerId) {
-        List<OrderHistoryDTO> customers = orderHistoryService.findByCustomerId(customerId); //ใช้ service ให้ถูก
+    public ResponseEntity<List<OrderHistoryDTO>> findByCustomerId(@PathVariable("customerId") Integer customerId, String companyCode) {
+        List<OrderHistoryDTO> customers = orderHistoryService.findByCustomerId(customerId, companyCode); //ใช้ service ให้ถูก
         return ResponseEntity.ok(customers);
     }
 }

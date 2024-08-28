@@ -7,4 +7,6 @@ import com.business.cosmy.entity.OrderHead;
 public interface OrderHeadRepository extends JpaRepository<OrderHead,Integer>{
 
 	OrderHead findByOrderNoAndCustomerId(String orderNo, Integer customerId);
+
+	OrderHead findByOrderNo(String orderNo);
 }

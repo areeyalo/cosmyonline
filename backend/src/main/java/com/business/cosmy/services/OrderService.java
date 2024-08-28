@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.business.cosmy.dto.ProductCupsizeDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
@@ -194,5 +195,26 @@ public class OrderService {
     	
     }
 
+    //เพิ่มมาสำหรับปุ่ม cancel
+    @Transactional
+    public void flagDelete(String orderNo) {
+        OrderHead orderHead = orderHeadRepository.findByOrderNo(orderNo);
+        if (orderHead != null) {
+            orderHead.setStepId(99);
+            orderHead.setStatusId("D");
+            orderHeadRepository.save(orderHead);
+           
+        } else {
+            throw new RuntimeException("Order not found for orderNo: " + orderNo);
+        }
+      
+    }
+    
+    // public void flagDelete (String orderNo, Integer flag_del) {
+    //     OrderHead orderHead = new OrderHead();
+    //     orderHead.setOrderNo(orderNo);
+    //     orderHead.setStepId(flag_del);
+    //     orderHeadRepository.save(orderHead);
+    // }
  
 }

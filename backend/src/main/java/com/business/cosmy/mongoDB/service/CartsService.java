@@ -143,8 +143,10 @@ public class CartsService {
     }
 
     // เพิ่มมา
-    public List<OrderHistoryDTO> findByCustomerId(Integer customerId) {
-        return orderHistoryRepositoryJdbc.findByCustomerId(customerId);
+    public List<OrderHistoryDTO> findByCustomerId(Integer customerId, String companyCode) {
+        return orderHistoryRepositoryJdbc.findByCustomerId(customerId,companyCode);
+    // public List<OrderHistoryDTO> findByCustomerId(Integer customerId) {
+    //     return orderHistoryRepositoryJdbc.findByCustomerId(customerId);
         // List<Carts> carts = cartsRepository.findCartsByCustomerIdAndFlagDel(customerId, "0");
         // List<OrderHistoryDTO> orderHistory = new ArrayList<>();
 
