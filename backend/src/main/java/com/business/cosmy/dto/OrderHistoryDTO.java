@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 public class OrderHistoryDTO {
-    //private String custId;
+    private String custId;
     private String orderNo;
     private String createdDate;
     //private String productName;
