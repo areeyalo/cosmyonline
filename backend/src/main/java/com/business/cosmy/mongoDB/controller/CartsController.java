@@ -101,4 +101,10 @@ public class CartsController {
         List<OrderHistoryDTO> customers = orderHistoryService.findByCustomerId(customerId, companyCode); //ใช้ service ให้ถูก
         return ResponseEntity.ok(customers);
     }
+    
+    @PostMapping("/reorder")
+    public ResponseEntity<Carts> reOrder(@RequestParam Integer customerId,@RequestBody Carts carts) {
+        Carts cart = cartsService.reOrder(customerId, carts);
+        return ResponseEntity.status(HttpStatus.CREATED).body(cart);
+    }
 }

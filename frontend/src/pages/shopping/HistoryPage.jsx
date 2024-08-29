@@ -43,6 +43,9 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { enGB } from 'date-fns/locale';
+import CartsService from "../../services/CartsService";
+import { useDispatch, useSelector } from "react-redux";
+import { unLoading, showLoading } from "../../redux/action/loadingAction";
 
 const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
@@ -66,6 +69,8 @@ const HistoryPage = () => {
     const [searchStartDate, setSearchStartDate] = useState('');
     const [searchEndDate, setSearchEndDate] = useState('');
     const [searchOrderNo, setSearchOrderNo] = useState('');
+    const cartQuantity = useSelector((state) => state.cart.quantity);
+    const dispatch = useDispatch();
 
     const handleFilterChange = (status) => {
         setFilter(status);
@@ -250,6 +255,63 @@ const HistoryPage = () => {
             border: 0,
         },
     }));
+
+    const handleReOrder = async (orderNo) => {
+        if (cartQuantity > 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Warning",
+                text: "กรุณายืนยันสินค้าในตะกร้าก่อน!",
+                confirmButtonText: "OK",
+            }).then((result) => {
+                if (result.isConfirmed) {
+                }
+            });
+        } else {
+            try {
+                const result = await Swal.fire({
+                    title: "Do you want to Re-Order?",
+                    showDenyButton: true,
+                    showCancelButton: true,
+                    confirmButtonText: "Confirm",
+                    denyButtonText: `Don't Confirm`
+                });
+                if (result.isConfirmed) {
+                    let oldOrder;
+                    dispatch(showLoading());
+                    await OrderService.getOrderByOrderNo(customerId, orderNo).then(async (res) => {
+                        oldOrder = res.data;
+                        console.log("Old Order : ", oldOrder);
+                        await CartsService.reOrder(customerId, oldOrder).then((res) => {
+                            dispatch(unLoading());
+                            Swal.fire({
+                                icon: "success",
+                                title: "Success",
+                                text: "ดำเนินการเสร็จสิ้น!",
+                                confirmButtonText: "OK",
+                            }).then((result) => {
+                                if (result.isConfirmed) {      
+                                    window.location.href = `/shoppingcart`;
+                                }
+                            });
+                        })
+                    }).catch((err) => {
+                        dispatch(unLoading());
+                        console.log(err);
+                    });
+                } else if (result.isDenied) {
+                    dispatch(unLoading());
+                    Swal.fire("Changes are not Re-Order", "", "info");
+                }
+            } catch (error) {
+                dispatch(unLoading());
+                console.error('Error Re-Order item:', error);
+                Swal.fire('Failed to Re-Order item', '', 'error');
+            }
+        }
+    }
+
+    console.log(cartQuantity)
 
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
@@ -473,7 +535,7 @@ const HistoryPage = () => {
                             sx={{ mr: 3 }}
                         />
                         </box> */}
-                    
+
 
                     <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 3, ml: 1 }}>
                         <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
@@ -623,7 +685,7 @@ const HistoryPage = () => {
                                                                     backgroundColor: '#68939F'
                                                                 }}
                                                                 onClick={() => {
-                                                                    // Add your reorder logic here
+                                                                    handleReOrder(row.orderNo);
                                                                     console.log("Reorder:", row.orderNo);
                                                                 }}
                                                             >

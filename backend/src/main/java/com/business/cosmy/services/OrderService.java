@@ -185,6 +185,7 @@ public class OrderService {
                                     oDtDetail.getProductId(), oDtDetail.getCup(), oDtDetail.getSize());
                             if (cupSize != null) {
                                 CartItem item = new CartItem();
+                                item.setSeqNo(oDtDetail.getSeqNo());
                                 item.setCup(cupSize.getCup());
                                 item.setSize(cupSize.getSize());
                                 item.setCupSap(cupSize.getCupSap());
@@ -234,5 +235,6 @@ public class OrderService {
     //     orderHead.setStepId(flag_del);
     //     orderHeadRepository.save(orderHead);
     // }
+
  
 }

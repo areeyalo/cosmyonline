@@ -35,6 +35,12 @@ const updateCart = (customerId, orderNo) => {
     return axios.put(`${baseURL}/api/carts/updateCarts?customerId=${customerId}&orderNo=${orderNo}`);
 }
 
+const reOrder = (customerId,body) => {
+    return axios.post(`${baseURL}/api/carts/reorder?customerId=${customerId}`,
+        body
+    );
+}
+
 const CartsService = {
     getCarts,
     createCart,
@@ -42,6 +48,7 @@ const CartsService = {
     updateReqQty,
     delItem,
     updateCart,
+    reOrder
 }
 
 export default CartsService;
