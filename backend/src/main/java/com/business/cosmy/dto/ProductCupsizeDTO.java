@@ -16,6 +16,8 @@ public class ProductCupsizeDTO {
     private String size;
     private String sizeSap;
     private String colorCode;
+    private Integer stockQtyBgk5;
+    private Integer reqQtyTotal;
     private Integer stockQtyTotal;
     private Double price;
     
