@@ -112,6 +112,7 @@ public class OrderService {
             response.setStatus("Success");
             response.setCustomerId(requests.getCustomerId());
             response.setCustName(requests.getCustName());
+            response.setCustSurname(requests.getCustSurname());
             response.setOrderNo(requests.getOrderNo());
             response.setCreateDate(currentDate);
             response.setProducts(requests.getProducts());

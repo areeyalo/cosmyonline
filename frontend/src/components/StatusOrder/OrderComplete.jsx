@@ -242,7 +242,7 @@ const OrderComplete = (props) => {
                     }}
                     align="left"
                   >
-                   {order.custName}
+                   {order.custName} {order.custSurname}
                   </Typography>
                   <Typography
                     sx={{

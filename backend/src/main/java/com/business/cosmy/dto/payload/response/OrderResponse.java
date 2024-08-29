@@ -14,6 +14,7 @@ public class OrderResponse {
 	private String status;
 	private Integer customerId;
 	private String custName;
+	private String custSurname;
 	private String custPhone;
 	private String orderNo;
 	private LocalDateTime  createDate;

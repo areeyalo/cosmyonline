@@ -36,7 +36,7 @@ import OrderHistoryService from "../../services/OrderHistoryService";
 import CloseIcon from '@mui/icons-material/Close';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
 import OrderComplete from "../../components/StatusOrder/OrderComplete";
-import OrderService from "../../services/OrderSerivce";
+import OrderService from "../../services/OrderService";
 import ProfileService from "../../services/ProfileService";
 import Swal from "sweetalert2";
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
@@ -704,7 +704,7 @@ const HistoryPage = () => {
                                                                 width: '10',
                                                                 height: '40px',
                                                             }}
-                                                            href={`/orderComplete/${row.orderNo}`}
+                                                            href={`history/${row.orderNo}`}
                                                         >
                                                             <FilePresentIcon />
                                                         </Button>
