@@ -442,7 +442,7 @@ const HistoryPage = () => {
 
                 </Box>
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
-                    <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
+                    {/* <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
                         <TextField
                             label="Search by Order ID"
                             value={searchOrderNo}
@@ -471,10 +471,11 @@ const HistoryPage = () => {
                             onChange={handlePageChange}
                             color="primary"
                             sx={{ mr: 3 }}
-                        /> */}
-                    </Box>
+                        />
+                        </box> */}
+                    
 
-                    {/* <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 3, ml: 1 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 3, ml: 1 }}>
                         <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
                             <InputLabel>Items per page</InputLabel>
                             <Select
@@ -499,7 +500,7 @@ const HistoryPage = () => {
                             variant="outlined"
                         />
 
-                    </Box> */}
+                    </Box>
 
                 </Box>
 
