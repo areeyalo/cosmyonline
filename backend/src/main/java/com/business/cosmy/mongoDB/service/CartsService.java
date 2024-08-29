@@ -403,5 +403,29 @@ public class CartsService {
             throw new RuntimeException("Cart not found");
         }
     }
+    
+    
+    @Transactional
+    public Carts reOrder(Integer customerId,Carts carts) {
+    	 Profile profile = profileRepository.findProfileByCustId(customerId);
+         if (profile == null) {
+             throw new RuntimeException("Profile not found for customerId: " + customerId);
+         } 
+         try {
+         carts.setCustomerId(customerId);
+         carts.setCompanyCode(profile.getCompanyCode());
+         carts.setCustName(profile.getCustName());
+         carts.setCustSurname(profile.getCustSurname());
+         carts.setFlagDel("0");
+    	 String newOrderNo = generateOrderNo();
+    	 carts.setOrderNo(newOrderNo);
+    	 LocalDateTime currentDate = LocalDateTime.now();
+    	 carts.setCreateDate(currentDate);
+    	 carts.setStepId(10);
+		 return cartsRepository.save(carts);
+         } catch (Exception e) {
+        	 throw new RuntimeException("Error for Re-Order : " + e);
+         }
+    }
 
 }

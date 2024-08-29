@@ -16,27 +16,28 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-import OrderSerivce from "../../services/OrderSerivce";
+import OrderService from "../../services/OrderService";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
+import Swal from "sweetalert2";
+
 const HistoryDetail = () => {
     const { orderId } = useParams();
     const [carts, setCarts] = useState('');
-    const [orderSummary, setOrderSummary] = useState([]);
     const [stepId, setStepId] = useState('');
     const [customerId, setCustomerId] = useState("");
-
+    console.log(orderId)
     useEffect(() => {
         setCustomerId(localStorage.getItem("id"));
-      });
+    });
 
     useEffect(() => {
         if (customerId) {
-        getOrderByOrderNo(customerId);
+            getOrderByOrderNo(customerId, orderId);
         }
     }, [customerId, orderId]);
 
     const getOrderByOrderNo = async (customerId, orderId) => {
-        await OrderSerivce.getOrderByOrderNo(
+        await OrderService.getOrderByOrderNo(
             customerId,
             orderId
         ).then((res) => {
@@ -117,7 +118,7 @@ const HistoryDetail = () => {
                 };
             case 99:
                 return {
-                    statusText: "Canceled",
+                    statusText: "Cancelled",
                     statusColorClass: "text-danger",
                     buttonColor: "error",
                     color: "error.main",
@@ -132,7 +133,39 @@ const HistoryDetail = () => {
         }
     };
     const { statusText, color } = getStatusProps(stepId);
-    
+
+    const flagDelete = async (orderNo) => {
+        try {
+            const result = await Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Yes, delete it!",
+            });
+
+            if (result.isConfirmed) {
+                const response = await OrderService.flagDelete(orderNo);
+                console.log(`response:`, response);
+
+                if (response.status === 200) {
+                    Swal.fire("Deleted!", "Your order has been canceled.", "success");
+                    // Refresh data or update state here
+                    window.location.href = `/history`;
+                } else {
+                    Swal.fire("Error", "Failed to cancel the order. Please try again.", "error");
+                }
+                //return response;
+
+            }
+        } catch (error) {
+            Swal.fire("Error", "An error occurred while canceling the order.", "error");
+            console.error(`Error flagging order ${orderNo} for deletion:`, error);
+        }
+    };
+
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
             <Grid item lg={8}>
@@ -232,18 +265,18 @@ const HistoryDetail = () => {
                         </Box>
                         {carts.stepId && (
                             <Box
-                                sx={{
-                                    borderRadius: 50,
-                                    bgcolor: color,
-                                    color: 'secondary.contrastText',
-                                    textAlign: 'center',
-                                    width: 'auto',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    p: 1,
-                                    font: 'normal normal bold 18px NotoSansThai',
-                                }}
+                            sx={{
+                                borderRadius: 1,
+                                bgcolor: color,
+                                color: 'secondary.contrastText',
+                                px: 2,
+                                py: 1,
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                width: 'auto',
+                                borderRadius: 50,
+                            }}
                             >
                                 {statusText}
                             </Box>
@@ -262,7 +295,12 @@ const HistoryDetail = () => {
                                     font: 'bold 18px NotoSansThai',
                                     width: '600px',
                                     height: '40px',
-                                }}>Cancel</Button>
+                                }}
+                                onClick={() => {
+                                    flagDelete(orderId);
+                                }}
+                            >Cancel
+                            </Button>
                         </Box>
                     )}
                     <Box align="center" sx={{ mt: 4 }}>
