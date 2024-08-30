@@ -1,7 +1,5 @@
 package com.business.cosmy.entity;
 
-import java.util.Date;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -31,4 +29,7 @@ public class Company {
 	    
 	    @Column(name = "FLAG_DEL")
 	    private String flagDel;
+	    
+	    @Column(name = "PARENT_COMPANY")
+	    private String parentCompany;
 }

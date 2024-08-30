@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -61,12 +62,27 @@ public class Profile {
     
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "COMPANY_CODE", referencedColumnName = "COMPANY_CODE")
-    private Company company;
-
-    @Column(name="PHONE_NO")
-    private String phoneNo;
+    private Company companyHead;
 
     @Column(name="LOCATION")
     private String location;
+    
+    @Column(name="PHONE_NO")
+    private String phoneNo;
 
+    @Column(name="COMPANY_CODE_MEMBER", insertable = false, updatable = false)
+    private String companyCodeMember;
+    
+    @Column(name="DISTRICT")
+    private String district;
+    
+    @Column(name="PROVINCE")
+    private String province;
+    
+    @Column(name="POSTCODE")
+    private String postCode;
+    
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "COMPANY_CODE_MEMBER", referencedColumnName = "COMPANY_CODE")
+    private Company companyMember;
 }
