@@ -5,12 +5,12 @@ const getProfileByCustomerId = (customerId) => {
     return axios.get(`${baseURL}/api/profile/get/${customerId}`);
 }
 
-const getLocationByCustomerId = (customerId) => {
-    return axios.get(`${baseURL}/api/profile/location/customer/${customerId}`);
+const getShippingAddressByCompanyCode = (companyCode) => {
+    return axios.get(`${baseURL}/api/profile/shippingAddress/companyCode/${companyCode}`);
 }
 
-const saveOrUpdateLocation = (customerId,body) => {
-    return axios.post(`${baseURL}/api/profile/location/saveOrUpdate?customerId=${customerId}`, body);
+const saveOrUpdateShippingAddress = (customerId,body) => {
+    return axios.post(`${baseURL}/api/profile/shippingAddress/saveOrUpdate?customerId=${customerId}`, body);
 }
 
 // //สำหรับgetข้อมูลCM_PROFILE
@@ -20,8 +20,8 @@ const saveOrUpdateLocation = (customerId,body) => {
 
 const ProfileService = {
     getProfileByCustomerId,
-    getLocationByCustomerId,
-    saveOrUpdateLocation,
+    getShippingAddressByCompanyCode,
+    saveOrUpdateShippingAddress
     //getCMProfileByCustomerId,
 }
 
