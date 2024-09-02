@@ -13,10 +13,12 @@ import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
+import com.business.cosmy.entity.OrderShippingAddress;
 import com.business.cosmy.entity.ProductCupSize;
 import com.business.cosmy.entity.ProductImages;
 import com.business.cosmy.entity.Products;
 import com.business.cosmy.entity.Profile;
+import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.mongoDB.dto.payload.request.ProductRequest;
 import com.business.cosmy.mongoDB.entity.CartItem;
 import com.business.cosmy.mongoDB.entity.Carts;
@@ -24,10 +26,12 @@ import com.business.cosmy.mongoDB.entity.Product;
 import com.business.cosmy.mongoDB.entity.ProductDetail;
 import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
+import com.business.cosmy.repositories.OrderShippingAddressRepository;
 import com.business.cosmy.repositories.ProductCupSizeRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.ProfileRepository;
+import com.business.cosmy.repositories.ShippingAddressRepository;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 
 @Service
@@ -54,8 +58,14 @@ public class OrderService {
     @Autowired
     private ProductRepositoryJdbc productRepositoryJdbc;
     
+    @Autowired
+    private ShippingAddressRepository shippingAddressRepository;
     
-    public OrderResponse createOrder(Carts requests) {
+    @Autowired
+    private OrderShippingAddressRepository orderShippingAddressRepository;
+    
+    
+    public OrderResponse createOrder(Integer shipNo,Carts requests) {
     	 OrderResponse response = new OrderResponse();
     	 LocalDateTime currentDate = LocalDateTime.now();  
     	 response.setStartTime(currentDate);
@@ -68,7 +78,6 @@ public class OrderService {
             newOrder.setCreatedDate(currentDate);
             newOrder.setStatusId("A");
             newOrder.setStepId(10);
-            newOrder.setCompanyCode(requests.getCompanyCode());
             orderHeadRepository.save(newOrder);
 
             for (Product products : requests.getProducts()) {
@@ -108,6 +117,17 @@ public class OrderService {
                     }
                 }
             }
+            OrderShippingAddress shipAddress = new OrderShippingAddress();
+            ShippingAddress shipData = shippingAddressRepository.findShippingAddressByShipNo(shipNo);
+            shipAddress.setShipNo(shipNo);
+            shipAddress.setOrderNo(requests.getOrderNo());
+            shipAddress.setCustId(requests.getCustomerId());
+            shipAddress.setShipAddress(shipData.getShipAddress());
+            shipAddress.setShipDistrict(shipData.getShipDistrict());
+            shipAddress.setShipProvince(shipData.getShipProvince());
+            shipAddress.setShipPostcode(shipData.getShipPostcode());
+            shipAddress.setShipPhone(shipData.getShipPhone());
+            orderShippingAddressRepository.save(shipAddress);
             
             response.setStatus("Success");
             response.setCustomerId(requests.getCustomerId());

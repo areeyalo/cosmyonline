@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.business.cosmy.entity.Location;
 import com.business.cosmy.entity.Profile;
 import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.exception.ResourceNotFoundException;
@@ -38,9 +37,10 @@ public class ProfileController {
 
     }
     
-    @GetMapping("/shippingAddress/companyCode/{companyCode}")
-    public ResponseEntity<List<ShippingAddress>> getShippingAddressByCompanyCode(@PathVariable String companyCode)throws ResourceNotFoundException {
-    	List<ShippingAddress> shippingAddress = profileSerivce.findByCompanyCode(companyCode);
+    @GetMapping("/shippingAddress/companyCode/{companyCode}/flag/{flag}")
+    public ResponseEntity<List<ShippingAddress>> getShippingAddressByCompanyCode(@PathVariable String companyCode
+    		,@PathVariable String flag)throws ResourceNotFoundException {
+    	List<ShippingAddress> shippingAddress = profileSerivce.findByCompanyCodeAndFlag(companyCode,flag);
         if (shippingAddress != null)
             return ResponseEntity.ok(shippingAddress);
         else

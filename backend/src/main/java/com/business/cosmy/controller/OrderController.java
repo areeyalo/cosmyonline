@@ -30,8 +30,8 @@ public class OrderController {
     private OrderService orderService;
 	
 	@PostMapping("/create")
-    public ResponseEntity<OrderResponse> createOrder(@RequestBody Carts requests) {
-        OrderResponse response = orderService.createOrder(requests);
+    public ResponseEntity<OrderResponse> createOrder(@RequestParam Integer shipNo, @RequestBody Carts requests) {
+        OrderResponse response = orderService.createOrder(shipNo,requests);
         if ("Success".equals(response.getStatus())) {
             return new ResponseEntity<>(response, HttpStatus.OK);
         } else {

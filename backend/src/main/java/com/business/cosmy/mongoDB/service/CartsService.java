@@ -72,7 +72,12 @@ public class CartsService {
 
         Carts cart = new Carts();
         cart.setCustomerId(customerId);
-        cart.setCompanyCode(profile.getCompanyCode());
+        
+        if(profile.getCompanyCodeMember() != null) {
+        	cart.setCompanyCode(profile.getCompanyCodeMember());
+        }else {
+        	cart.setCompanyCode(profile.getCompanyCode());
+        }
         cart.setCustName(profile.getCustName());
         cart.setCustSurname(profile.getCustSurname());
         cart.setFlagDel("0");

@@ -65,7 +65,7 @@ const ShoppingCart = () => {
     }, [customerId]);
 
     useEffect(() => {
-        getShippingAddressByCompanyCode(companyCode);
+        getShippingAddressByCompanyCodeAndFlag(companyCode);
     }, [companyCode]);
 
     const handleEditAddress = (address) => {
@@ -84,6 +84,7 @@ const ShoppingCart = () => {
         setSelectedOption(event.target.value);
         setSelectedAddress(null);
     };
+    console.log(selectedOption)
 
     const getCartList = async (customerId) => {
         dispatch(showLoading());
@@ -128,10 +129,10 @@ const ShoppingCart = () => {
     };
     console.log(profile)
 
-    const getShippingAddressByCompanyCode = async (companyCode) => {
+    const getShippingAddressByCompanyCodeAndFlag = async (companyCode) => {
         dispatch(showLoading());
-        await ProfileService.getShippingAddressByCompanyCode(
-            companyCode
+        await ProfileService.getShippingAddressByCompanyCodeAndFlag(
+            companyCode,"0"
         ).then((res) => {
             setShippingAddress(res.data);
             console.log(res.data)
@@ -143,38 +144,57 @@ const ShoppingCart = () => {
         });
     };
 
-    const comfirmOrder = async () => {
+    const confirmOrder = async () => {
         Swal.fire({
             title: "Do you want to confirm?",
             showDenyButton: true,
             showCancelButton: true,
             confirmButtonText: "Save",
-            denyButtonText: `Don't save`
+            denyButtonText: `Don't save`,
         }).then(async (result) => {
             if (result.isConfirmed) {
                 dispatch(showLoading());
-                try {
-                    await OrderService.createOrder(carts).then(async (res) => {
+                let shipNo;
+    
+                if (selectedOption === 'other') {
+                    shipNo = selectedAddress.shipNo;
+                } else {
+                    try {
+                        const res = await ProfileService.getShippingAddressByCompanyCodeAndFlag(companyCode, "1");
+                        const response = res.data;
+                        shipNo = response[0].shipNo;
+                    } catch (err) {
+                        console.error("Error fetching shipping address:", err);
+                        Swal.fire("Failed to fetch shipping address", "", "error");
+                        dispatch(unLoading());
+                        return;
+                    }
+                }
+    
+                if (shipNo) {
+                    try {
+                        const res = await OrderService.createOrder(shipNo, carts);
                         const order = res.data;
-                        console.log(res.data)
-
-                        await CartsService.updateCart(customerId, carts.orderNo)
-
+    
+                        await CartsService.updateCart(customerId, carts.orderNo);
+    
                         localStorage.setItem('orderDetails', JSON.stringify(order));
                         console.log('Order stored in localStorage:', order);
-
+    
                         window.location.href = `/shoppingcart/confirm/status/${order.status}`;
-                    })
-                } catch (err) {
-                    console.log(err);
-                } finally {
-                    dispatch(unLoading());
+                    } catch (err) {
+                        console.error("Error creating order:", err);
+                        Swal.fire("Failed to create order", "", "error");
+                    } finally {
+                        dispatch(unLoading());
+                    }
                 }
             } else if (result.isDenied) {
-                Swal.fire("Confirm are not saved", "", "info");
+                Swal.fire("Order was not saved", "", "info");
             }
         });
     };
+    
 
     const textFieldStyles = {
         container: {
@@ -208,9 +228,9 @@ const ShoppingCart = () => {
 
     const handleSelectAddress = (address) => {
         setSelectedAddress(address);
-        setOpen(false);
-        console.log(selectedAddress)
+        setOpen(false);  
     };
+    console.log(selectedAddress)
 
     const handleSaveOrUpdate = async () => {
         setOpenNewAddress(false);
@@ -529,9 +549,9 @@ const ShoppingCart = () => {
                             color="primary"
                             fontSize={18} fontWeight={600}
                             sx={{ width: '500px' }}
-                            onClick={comfirmOrder}
+                            onClick={confirmOrder}
                         >
-                            Comfirm Order</Button>
+                            Confirm Order</Button>
                     </Box>
                 </Grid>
             </Grid>

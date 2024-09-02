@@ -18,9 +18,6 @@ public class ShippingAddress {
 	@Column(name="SHIP_NO")
 	private Integer shipNo;
 	
-	@Column(name="CUST_ID")
-	private Integer custId;
-	
 	@Column(name="SHIP_ADDRESS")
 	private String shipAddress;
 	
@@ -39,4 +36,6 @@ public class ShippingAddress {
 	@Column(name="COMPANY_CODE")
 	private String companyCode;
 	
+	@Column(name="DEFAULT_ADDRESS_FLAG")
+	private String defaultAddressFlag;
 }
