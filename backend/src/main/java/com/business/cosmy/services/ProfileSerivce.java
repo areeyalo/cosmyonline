@@ -35,22 +35,22 @@ public class ProfileSerivce {
 		 if(result != null) {
 			 ShippingAddress updateAddress = new ShippingAddress();
 			 updateAddress.setShipNo(result.getShipNo());
-			 updateAddress.setCustId(result.getCustId());
 			 updateAddress.setShipAddress(shippingAddress.getShipAddress());
 			 updateAddress.setShipDistrict(shippingAddress.getShipDistrict());
 			 updateAddress.setShipProvince(shippingAddress.getShipProvince());
 			 updateAddress.setShipPostcode(shippingAddress.getShipPostcode());
 			 updateAddress.setShipPhone(shippingAddress.getShipPhone());
 			 updateAddress.setCompanyCode(result.getCompanyCode());
+			 shippingAddress.setDefaultAddressFlag("0");
 			 return shippingAddressRepository.save(updateAddress);
 		 }else {
-			 shippingAddress.setCustId(customerId);
+			 shippingAddress.setDefaultAddressFlag("0");
 			 return shippingAddressRepository.save(shippingAddress);
 		 }
 	 }
 	 
-	 public List<ShippingAddress> findByCompanyCode(String companyCode){
-		 return shippingAddressRepository.findShippingAddressByCompanyCode(companyCode);
+	 public List<ShippingAddress> findByCompanyCodeAndFlag(String companyCode, String flag){
+		 return shippingAddressRepository.findShippingAddressByCompanyCodeAndDefaultAddressFlag(companyCode,flag);
 	 } 
 	 
 }
