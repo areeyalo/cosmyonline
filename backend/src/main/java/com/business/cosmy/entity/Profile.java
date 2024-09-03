@@ -61,7 +61,7 @@ public class Profile {
     
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "COMPANY_CODE", referencedColumnName = "COMPANY_CODE")
-    private Company company;
+    private Company companyHead;
 
     @Column(name="PHONE_NO")
     private String phoneNo;
@@ -69,4 +69,19 @@ public class Profile {
     @Column(name="LOCATION")
     private String location;
 
+    @Column(name="COMPANY_CODE_MEMBER", insertable = false, updatable = false)
+    private String companyCodeMember;
+    
+    @Column(name="DISTRICT")
+    private String district;
+    
+    @Column(name="PROVINCE")
+    private String province;
+    
+    @Column(name="POSTCODE")
+    private String postCode;
+    
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "COMPANY_CODE_MEMBER", referencedColumnName = "COMPANY_CODE")
+    private Company companyMember;
 }

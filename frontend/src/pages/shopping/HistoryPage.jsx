@@ -1,3 +1,4 @@
+//สำรอง
 import React, { useEffect, useState } from "react";
 import {
     Box,
@@ -66,6 +67,7 @@ const HistoryPage = () => {
     const [searchStartDate, setSearchStartDate] = useState('');
     const [searchEndDate, setSearchEndDate] = useState('');
     const [searchOrderNo, setSearchOrderNo] = useState('');
+    const [searchCompany, setSearchCompany] = useState('');
 
     const handleFilterChange = (status) => {
         setFilter(status);
@@ -213,8 +215,9 @@ const HistoryPage = () => {
         const matchesStartDate = !startDate || orderDate >= startDate;
         const matchesEndDate = !endDate || orderDate <= endDate;
         const matchesOrderNo = searchOrderNo === '' || row.orderNo.includes(searchOrderNo);
+        const matchesCompany = searchCompany === '' || row.companyName.includes(searchCompany);
 
-        return matchesFilter && matchesStartDate && matchesEndDate && matchesOrderNo;
+        return matchesFilter && matchesStartDate && matchesEndDate && matchesOrderNo && matchesCompany;
     });
     const paginatedRows = filteredRows.slice((pageNo - 1) * pageSize, pageNo * pageSize);
 
@@ -309,6 +312,9 @@ const HistoryPage = () => {
                                 </Box>
                                 <Box sx={{ my: 3 }}>
                                     <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{profile.location}</Typography>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{profile.district}</Typography>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{profile.province}</Typography>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{profile.postCode}</Typography>
                                 </Box>
                                 <Box sx={{ my: 3 }}>
                                     <Typography sx={{ color: '#254151', font: 'normal normal bold 16px NotoSansThai' }}>{profile.phoneNo}</Typography>
@@ -491,7 +497,8 @@ const HistoryPage = () => {
 
                     </Box>
 
-                    <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', mr: 5 }}>
+                    <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
                         <TextField
                             label="Search by Order ID"
                             value={searchOrderNo}
@@ -501,6 +508,18 @@ const HistoryPage = () => {
                         />
 
                     </Box>
+                    <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', mr: 5 }}>
+                        <TextField
+                            label="Search by Company name"
+                            value={searchCompany}
+                            onChange={(e) => setSearchCompany(e.target.value)}
+
+                            variant="outlined"
+                        />
+
+                    </Box>
+                    </Box>
+                    
 
                 </Box>
 
@@ -515,6 +534,8 @@ const HistoryPage = () => {
                                     <TableRow>
                                         <StyledTableCell align="center">#</StyledTableCell>
                                         <StyledTableCell align="left">Order ID</StyledTableCell>
+                                        <StyledTableCell align="left">Company name</StyledTableCell>
+                                        <StyledTableCell align="left">User name</StyledTableCell>
                                         <StyledTableCell align="left">Date Created</StyledTableCell>
                                         <StyledTableCell align="left">Total (฿)</StyledTableCell>
                                         <StyledTableCell align="center">Total QTY</StyledTableCell>
@@ -564,6 +585,8 @@ const HistoryPage = () => {
                                                         {index + 1}
                                                     </StyledTableCell>
                                                     <StyledTableCell align="left">{row.orderNo}</StyledTableCell>
+                                                    <StyledTableCell align="left">{row.companyName}</StyledTableCell>
+                                                    <StyledTableCell align="left">{row.custNameEn}</StyledTableCell>
                                                     <StyledTableCell align="left">{formatDate(row.createdDate)}</StyledTableCell>
                                                     <StyledTableCell align="right">{formatCurrency(row.amount)}</StyledTableCell>
                                                     <StyledTableCell align="right">{row.totalQTY}</StyledTableCell>
@@ -612,7 +635,7 @@ const HistoryPage = () => {
                                                                 Cancel
                                                             </Button>
                                                         )}
-                                                        {row.stepId === 99 && (
+                                                        {row.stepId === 99 && row.custId === customerId && (
                                                             <Button
                                                                 variant="contained"
                                                                 color="primary"

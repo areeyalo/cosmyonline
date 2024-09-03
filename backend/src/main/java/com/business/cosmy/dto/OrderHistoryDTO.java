@@ -8,6 +8,8 @@ import lombok.Data;
 public class OrderHistoryDTO {
     private String custId;
     private String orderNo;
+    private String companyName;
+    private String custNameEn;
     private String createdDate;
     //private String productName;
     // private Integer reqQty;

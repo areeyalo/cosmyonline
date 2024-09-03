@@ -15,20 +15,23 @@ import lombok.Data;
 @Table(name = "CM_MAS_COMPANY")
 public class Company {
 
-		@Id
-	    @GeneratedValue(strategy = GenerationType.IDENTITY)
-	    @Column(name = "COMPANY_ID")
-	    private Integer companyId;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "COMPANY_ID")
+	private Integer companyId;
 
-	    @Column(name = "COMPANY_NAME")
-	    private String companyName;
+	@Column(name = "COMPANY_NAME")
+	private String companyName;
 
-	    @Column(name = "COMPANY_DESC")
-	    private String companyDesc;
+	@Column(name = "COMPANY_DESC")
+	private String companyDesc;
 
-	    @Column(name = "COMPANY_CODE")
-	    private String companyCode;
-	    
-	    @Column(name = "FLAG_DEL")
-	    private String flagDel;
+	@Column(name = "COMPANY_CODE")
+	private String companyCode;
+
+	@Column(name = "FLAG_DEL")
+	private String flagDel;
+
+	@Column(name = "PARENT_COMPANY")
+	private String parentCompany;
 }
