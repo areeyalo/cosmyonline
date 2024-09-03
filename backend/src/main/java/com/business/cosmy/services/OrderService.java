@@ -157,14 +157,10 @@ public class OrderService {
         
         Carts cart = new Carts();
         cart.setCustomerId(orderHead.getCustomerId());
-        cart.setCompanyCode(profile.getCompanyCode());
+        cart.setCompanyCode(profile.getCompanyCodeMember() != null ? profile.getCompanyCodeMember() : profile.getCompanyCode());
         cart.setCustName(profile.getCustName());
         cart.setCustSurname(profile.getCustSurname());
-        if ("A".equals(orderHead.getStatusId())) {
-            cart.setFlagDel("0");
-        } else if ("D".equals(orderHead.getStatusId())) {
-            cart.setFlagDel("1");
-        }
+        cart.setFlagDel("A".equals(orderHead.getStatusId()) ? "0" : "1".equals(orderHead.getStatusId()) ? "1" : null);
         cart.setOrderNo(orderHead.getOrderNo());
         cart.setCreateDate(orderHead.getCreatedDate());
         cart.setStepId(orderHead.getStepId());
@@ -183,42 +179,46 @@ public class OrderService {
 
                 List<ProductDetail> details = new ArrayList<>();
 
-                // Fetch distinct colors in the order
-                List<String> colorInOrder = orderDetailRepository.findDistinctColorsByOrderNo(orderNo);
+                // Fetch distinct colors for the current product
+                List<String> colorInOrder = orderDetailRepository.findDistinctColorsByOrderNoAndProductId(orderNo, oDtProd.getProductId());
 
                 for (String color : colorInOrder) {
+                    ProductDetail detail = new ProductDetail();
+                    detail.setColor(color);
+
                     List<ProductImages> productImg = productImageRepository.findListByProductIdAndImageHeadAndColorCode(
                             oDtProd.getProductId(), 1, color);
-
-                    for(ProductImages img : productImg) {
-                        ProductDetail detail = new ProductDetail();
-                        detail.setColor(color);
-                        detail.setFilePath(img.getFilePath());
-
-                        List<CartItem> items = new ArrayList<>();
-
-                        // Fetch order details
-                        List<OrderDetail> orderDetailList = orderDetailRepository.findByOrderNoAndProductIdAndColor(
-                                orderNo, oDtProd.getProductId(), color);
-
-                        for (OrderDetail oDtDetail : orderDetailList) {
-                            ProductCupSize cupSize = productCupSizeRepository.findByProductIdAndCupAndSize(
-                                    oDtDetail.getProductId(), oDtDetail.getCup(), oDtDetail.getSize());
-                            if (cupSize != null) {
-                                CartItem item = new CartItem();
-                                item.setSeqNo(oDtDetail.getSeqNo());
-                                item.setCup(cupSize.getCup());
-                                item.setSize(cupSize.getSize());
-                                item.setCupSap(cupSize.getCupSap());
-                                item.setSizeSap(cupSize.getSizeSap());
-                                item.setReqQty(oDtDetail.getReqQty());
-                                item.setPrice(cupSize.getPrice());
-                                items.add(item);
-                            }
-                        }
-                        detail.setItems(items);
-                        details.add(detail);
+                    
+                    if (productImg != null && !productImg.isEmpty()) {
+                        detail.setFilePath(productImg.get(0).getFilePath()); 
+                    } else {
+                        detail.setFilePath(""); 
                     }
+
+                    List<CartItem> items = new ArrayList<>();
+
+                    // Fetch order details for the specific product and color
+                    List<OrderDetail> orderDetailList = orderDetailRepository.findByOrderNoAndProductIdAndColor(
+                            orderNo, oDtProd.getProductId(), color);
+
+                    for (OrderDetail oDtDetail : orderDetailList) {
+                        ProductCupSize cupSize = productCupSizeRepository.findByProductIdAndCupAndSize(
+                                oDtDetail.getProductId(), oDtDetail.getCup(), oDtDetail.getSize());
+                        
+                        if (cupSize != null) {
+                            CartItem item = new CartItem();
+                            item.setSeqNo(oDtDetail.getSeqNo());
+                            item.setCup(cupSize.getCup());
+                            item.setSize(cupSize.getSize());
+                            item.setCupSap(cupSize.getCupSap());
+                            item.setSizeSap(cupSize.getSizeSap());
+                            item.setReqQty(oDtDetail.getReqQty());
+                            item.setPrice(cupSize.getPrice());
+                            items.add(item);
+                        }
+                    }
+                    detail.setItems(items);
+                    details.add(detail);
                 }
                 product.setProductDetails(details);
                 products.add(product);
@@ -256,6 +256,9 @@ public class OrderService {
     //     orderHead.setStepId(flag_del);
     //     orderHeadRepository.save(orderHead);
     // }
-
+    
+    public OrderShippingAddress findByOrderNo(String orderNo) {
+    	return orderShippingAddressRepository.findByOrderNo(orderNo);
+    }
  
 }

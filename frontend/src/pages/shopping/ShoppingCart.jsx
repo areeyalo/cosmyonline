@@ -152,10 +152,20 @@ const ShoppingCart = () => {
             confirmButtonText: "Save",
             denyButtonText: `Don't save`,
         }).then(async (result) => {
-            if (result.isConfirmed) {
-                dispatch(showLoading());
+            if (result.isConfirmed) { 
                 let shipNo;
-    
+                if(!selectedOption){
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Warning",
+                        text: "Please select Shipping Address!",
+                        confirmButtonText: "OK",
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            dispatch(unLoading());
+                        }
+                    });
+                }else{
                 if (selectedOption === 'other') {
                     shipNo = selectedAddress.shipNo;
                 } else {
@@ -173,6 +183,7 @@ const ShoppingCart = () => {
     
                 if (shipNo) {
                     try {
+                        dispatch(showLoading());
                         const res = await OrderService.createOrder(shipNo, carts);
                         const order = res.data;
     
@@ -189,6 +200,7 @@ const ShoppingCart = () => {
                         dispatch(unLoading());
                     }
                 }
+            }
             } else if (result.isDenied) {
                 Swal.fire("Order was not saved", "", "info");
             }

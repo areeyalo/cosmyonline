@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
 import com.business.cosmy.entity.OrderHead;
+import com.business.cosmy.entity.OrderShippingAddress;
 import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.services.OrderService;
 
@@ -80,5 +81,14 @@ public class OrderController {
     //         return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
     //     }
     // }
-
+    
+	@GetMapping("/shippingAddress/{orderNo}")
+	public ResponseEntity<OrderShippingAddress> getOrderShippingAddressByOrderNo(@PathVariable("orderNo") String orderNo) {
+		OrderShippingAddress response = orderService.findByOrderNo(orderNo);
+        if (response != null) {
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 }

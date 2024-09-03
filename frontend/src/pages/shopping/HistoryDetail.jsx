@@ -19,12 +19,63 @@ import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import OrderService from "../../services/OrderService";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
 import Swal from "sweetalert2";
+import { useDispatch } from "react-redux";
+import { showLoading, unLoading } from "../../redux/action/loadingAction";
+import ProfileService from "../../services/ProfileService";
+
+const StyledTableCell = styled(TableCell)(({ theme }) => ({
+    [`&.${tableCellClasses.head}`]: {
+        fontWeight: "bold",
+        backgroundColor: '#68939F',
+        color: theme.palette.common.white,
+        fontFamily: "NotoSansThai",
+        fontSize: "16px",
+        borderBottom: 'none',
+    },
+    [`&.${tableCellClasses.body}`]: {
+        font: "bold 16px NotoSansThai",
+        color: '#003F51',
+        borderBottom: 'none',
+    },
+}));
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+    '&:nth-of-type(odd)': {
+    },
+    '& td, & th': {
+        borderBottom: 'none',
+    },
+    '&:last-child td, &:last-child th': {
+        borderBottom: 'none',
+    },
+}));
+
+const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
+    [`&.${tableCellClasses.head}`]: {
+        fontWeight: "bold",
+        backgroundColor: '#68939F',
+        color: theme.palette.common.white,
+        fontFamily: "NotoSansThai",
+        fontSize: "16px",
+        borderBottom: 'none',
+    },
+    [`&.${tableCellClasses.body}`]: {
+        font: "bold 16px NotoSansThai",
+        color: '#003F51',
+        borderBottom: '3px solid #68939F',
+    },
+}));
+
 
 const HistoryDetail = () => {
     const { orderId } = useParams();
     const [carts, setCarts] = useState('');
     const [stepId, setStepId] = useState('');
     const [customerId, setCustomerId] = useState("");
+    const [companyData, setCompanyData] = useState([]);
+    const [addressData, setAddressData] = useState("");
+    const dispatch = useDispatch();
+
     console.log(orderId)
     useEffect(() => {
         setCustomerId(localStorage.getItem("id"));
@@ -33,6 +84,8 @@ const HistoryDetail = () => {
     useEffect(() => {
         if (customerId) {
             getOrderByOrderNo(customerId, orderId);
+            getProfileByCustomerId(customerId);
+            getOrderShippingAddressByOrderNo(orderId);
         }
     }, [customerId, orderId]);
 
@@ -50,48 +103,34 @@ const HistoryDetail = () => {
         });
     };
 
-    const StyledTableCell = styled(TableCell)(({ theme }) => ({
-        [`&.${tableCellClasses.head}`]: {
-            fontWeight: "bold",
-            backgroundColor: '#68939F',
-            color: theme.palette.common.white,
-            fontFamily: "NotoSansThai",
-            fontSize: "16px",
-            borderBottom: 'none',
-        },
-        [`&.${tableCellClasses.body}`]: {
-            font: "bold 16px NotoSansThai",
-            color: '#003F51',
-            borderBottom: 'none',
-        },
-    }));
+    const getProfileByCustomerId = async (customerId) => {
+        dispatch(showLoading());
+        await ProfileService.getProfileByCustomerId(
+            customerId
+        ).then((res) => {
+            if (res.data.companyMember != null) {
+                setCompanyData(res.data.companyMember)
+            } else {
+                setCompanyData(res.data.companyHead)
+            }
+            dispatch(unLoading());
+        }).catch((err) => {
+            dispatch(unLoading());
+            console.log(err);
+        });
+    };
 
-    const StyledTableRow = styled(TableRow)(({ theme }) => ({
-        '&:nth-of-type(odd)': {
-        },
-        '& td, & th': {
-            borderBottom: 'none',
-        },
-        '&:last-child td, &:last-child th': {
-            borderBottom: 'none',
-        },
-    }));
-
-    const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
-        [`&.${tableCellClasses.head}`]: {
-            fontWeight: "bold",
-            backgroundColor: '#68939F',
-            color: theme.palette.common.white,
-            fontFamily: "NotoSansThai",
-            fontSize: "16px",
-            borderBottom: 'none',
-        },
-        [`&.${tableCellClasses.body}`]: {
-            font: "bold 16px NotoSansThai",
-            color: '#003F51',
-            borderBottom: '3px solid #68939F',
-        },
-    }));
+    const getOrderShippingAddressByOrderNo = async (orderId) => {
+        await OrderService.getOrderShippingAddressByOrderNo(
+            orderId
+        ).then((res) => {
+            setAddressData(res.data);
+            console.log(res.data)
+        }).catch((err) => {
+            setAddressData([]);
+            console.log(err);
+        });
+    };
 
     const getStatusProps = (stepId) => {
         switch (stepId) {
@@ -165,6 +204,15 @@ const HistoryDetail = () => {
             console.error(`Error flagging order ${orderNo} for deletion:`, error);
         }
     };
+
+    const formatPhoneNumber = (phoneNumber) => {
+        const cleaned = ('' + phoneNumber).replace(/\D/g, '');
+        const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
+        if (match) {
+            return match[1] + '-' + match[2] + '-' + match[3];
+        }
+        return phoneNumber;
+    }
 
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
@@ -282,6 +330,13 @@ const HistoryDetail = () => {
                             </Box>
                         )}
                     </Grid>
+                    <Box p={2}>
+                    <Typography fontSize={20} color="primary.main" fontWeight={600}>{companyData.companyName} ({companyData.companyDesc})</Typography>
+                    <Typography fontSize={18} color="primary.main" fontWeight={600} mt={1}>{carts.custName} {carts.custSurname}</Typography>
+                    <Typography fontSize={16} color="primary.main" mt={2}>{addressData.shipAddress} {addressData.shipDistrict}</Typography>
+                    <Typography fontSize={16} color="primary.main" mt={1}>{addressData.shipProvince} {addressData.shipPostcode}</Typography>
+                    <Typography fontSize={16} color="primary.main" fontWeight={600} mt={2}>{formatPhoneNumber(addressData.shipPhone)}</Typography>
+                    </Box>
                 </Grid>
                 <Box p={3}>
                     <Grid item xs={12} md={12} lg={12} xl={12}>

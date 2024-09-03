@@ -15,10 +15,15 @@ const flagDelete = (orderNo)=>{
     return axios.put(`${baseURL}/api/order/update/${orderNo}`);
 }
 
+const getOrderShippingAddressByOrderNo = (orderNo) => {
+    return axios.get(`${baseURL}/api/order/shippingAddress/${orderNo}`);
+}
+
 const OrderSerivce = {
     createOrder,
     getOrderByOrderNo,
-    flagDelete
+    flagDelete,
+    getOrderShippingAddressByOrderNo
 }
 
 export default OrderSerivce;
