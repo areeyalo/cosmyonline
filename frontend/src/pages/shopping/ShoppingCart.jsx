@@ -18,7 +18,7 @@ import OrderSummary from "../../components/OrderSummary/OrderSummary";
 import OrderComplete from "../../components/StatusOrder/OrderComplete";
 import CartsService from "../../services/CartsService";
 import ProfileService from "../../services/ProfileService";
-import OrderSerivce from "../../services/OrderSerivce";
+import OrderService from "../../services/OrderService";
 import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import Swal from "sweetalert2";
@@ -131,7 +131,7 @@ const ShoppingCart = () => {
             if (result.isConfirmed) {
                 dispatch(showLoading());
                 try { 
-                     await OrderSerivce.createOrder(carts).then(async (res) => {
+                     await OrderService.createOrder(carts).then(async (res) => {
                          const order = res.data;
                          console.log(res.data)
                       
