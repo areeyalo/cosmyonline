@@ -19,7 +19,7 @@ import {
     MenuItem,
     Select,
     InputLabel,
-    FormControl
+    FormControl,
 } from "@mui/material";
 import { styled } from '@mui/material/styles';
 import Table from '@mui/material/Table';
@@ -37,13 +37,16 @@ import OrderHistoryService from "../../services/OrderHistoryService";
 import CloseIcon from '@mui/icons-material/Close';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
 import OrderComplete from "../../components/StatusOrder/OrderComplete";
-import OrderService from "../../services/OrderSerivce";
+import OrderService from "../../services/OrderService";
 import ProfileService from "../../services/ProfileService";
 import Swal from "sweetalert2";
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { enGB } from 'date-fns/locale';
+import CartsService from "../../services/CartsService";
+import { useDispatch, useSelector } from "react-redux";
+import { unLoading, showLoading } from "../../redux/action/loadingAction";
 
 const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
@@ -66,8 +69,12 @@ const HistoryPage = () => {
     //const [searchDate, setSearchDate] = useState('');
     const [searchStartDate, setSearchStartDate] = useState('');
     const [searchEndDate, setSearchEndDate] = useState('');
-    const [searchOrderNo, setSearchOrderNo] = useState('');
-    const [searchCompany, setSearchCompany] = useState('');
+    // const [searchOrderNo, setSearchOrderNo] = useState('');
+    // const [searchCompany, setSearchCompany] = useState('');
+    // const [searchCustnameEn, setSearchCustnameEn] = useState('');
+    const [searchData, setSearchData] = useState('');
+    const cartQuantity = useSelector((state) => state.cart.quantity);
+    const dispatch = useDispatch();
 
     const handleFilterChange = (status) => {
         setFilter(status);
@@ -214,10 +221,18 @@ const HistoryPage = () => {
 
         const matchesStartDate = !startDate || orderDate >= startDate;
         const matchesEndDate = !endDate || orderDate <= endDate;
-        const matchesOrderNo = searchOrderNo === '' || row.orderNo.includes(searchOrderNo);
-        const matchesCompany = searchCompany === '' || row.companyName.includes(searchCompany);
 
-        return matchesFilter && matchesStartDate && matchesEndDate && matchesOrderNo && matchesCompany;
+        // const matchesOrderNo = searchOrderNo === '' || row.orderNo.includes(searchOrderNo) ;
+        // //|| searchCompany === '' || row.companyName.includes(searchCompany);
+        // const matchesCompany = searchCompany === '' || row.companyName.includes(searchCompany);
+
+        // Check if the search query matches any of the relevant fields
+        const matchesSearchData = searchData === '' ||
+            row.orderNo.includes(searchData) ||
+            row.companyName.includes(searchData) ||
+            row.custNameEn.includes(searchData);
+
+        return matchesFilter && matchesStartDate && matchesEndDate && matchesSearchData;
     });
     const paginatedRows = filteredRows.slice((pageNo - 1) * pageSize, pageNo * pageSize);
 
@@ -253,6 +268,63 @@ const HistoryPage = () => {
             border: 0,
         },
     }));
+
+    const handleReOrder = async (orderNo) => {
+        if (cartQuantity > 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Warning",
+                text: "กรุณายืนยันสินค้าในตะกร้าก่อน!",
+                confirmButtonText: "OK",
+            }).then((result) => {
+                if (result.isConfirmed) {
+                }
+            });
+        } else {
+            try {
+                const result = await Swal.fire({
+                    title: "Do you want to Re-Order?",
+                    showDenyButton: true,
+                    showCancelButton: true,
+                    confirmButtonText: "Confirm",
+                    denyButtonText: `Don't Confirm`
+                });
+                if (result.isConfirmed) {
+                    let oldOrder;
+                    dispatch(showLoading());
+                    await OrderService.getOrderByOrderNo(customerId, orderNo).then(async (res) => {
+                        oldOrder = res.data;
+                        console.log("Old Order : ", oldOrder);
+                        await CartsService.reOrder(customerId, oldOrder).then((res) => {
+                            dispatch(unLoading());
+                            Swal.fire({
+                                icon: "success",
+                                title: "Success",
+                                text: "ดำเนินการเสร็จสิ้น!",
+                                confirmButtonText: "OK",
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    window.location.href = `/shoppingcart`;
+                                }
+                            });
+                        })
+                    }).catch((err) => {
+                        dispatch(unLoading());
+                        console.log(err);
+                    });
+                } else if (result.isDenied) {
+                    dispatch(unLoading());
+                    Swal.fire("Changes are not Re-Order", "", "info");
+                }
+            } catch (error) {
+                dispatch(unLoading());
+                console.error('Error Re-Order item:', error);
+                Swal.fire('Failed to Re-Order item', '', 'error');
+            }
+        }
+    }
+
+    console.log(cartQuantity)
 
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
@@ -435,52 +507,8 @@ const HistoryPage = () => {
                             />
                         </LocalizationProvider>
                     </Box>
-                    {/* <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', mr: 5 }}>
-                        <TextField
-                            label="Search by Order ID"
-                            value={searchOrderNo}
-                            onChange={(e) => setSearchOrderNo(e.target.value)}
-
-                            variant="outlined"
-                        />
-
-                    </Box> */}
-
                 </Box>
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
-                    {/* <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
-                        <TextField
-                            label="Search by Order ID"
-                            value={searchOrderNo}
-                            onChange={(e) => setSearchOrderNo(e.target.value)}
-
-                            variant="outlined"
-                        />
-
-                    </Box>
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3, ml: 5 }}>
-                        <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 5 }}>
-                            <InputLabel>Items per page</InputLabel>
-                            <Select
-                                label="Items per page"
-                                value={pageSize}
-                                onChange={handlePageSizeChange}
-                            >
-                                <MenuItem value={5}>5</MenuItem>
-                                <MenuItem value={10}>10</MenuItem>
-                                <MenuItem value={20}>20</MenuItem>
-                            </Select>
-                        </FormControl>
-                        {/* <Pagination
-                            count={Math.ceil(filteredRows.length / pageSize)}
-                            page={pageNo}
-                            onChange={handlePageChange}
-                            color="primary"
-                            sx={{ mr: 3 }}
-                        />
-                        </box> */}
-                    
-
                     <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 3, ml: 1 }}>
                         <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
                             <InputLabel>Items per page</InputLabel>
@@ -498,31 +526,17 @@ const HistoryPage = () => {
                     </Box>
 
                     <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
-                        <TextField
-                            label="Search by Order ID"
-                            value={searchOrderNo}
-                            onChange={(e) => setSearchOrderNo(e.target.value)}
+                        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', mr:4 }}>
+                            <TextField
+                                label="Search Data"
+                                value={searchData}
+                                onChange={(e) => setSearchData(e.target.value)}
+                                variant="outlined"
+                            />
 
-                            variant="outlined"
-                        />
-
+                        </Box>
                     </Box>
-                    <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', mr: 5 }}>
-                        <TextField
-                            label="Search by Company name"
-                            value={searchCompany}
-                            onChange={(e) => setSearchCompany(e.target.value)}
-
-                            variant="outlined"
-                        />
-
-                    </Box>
-                    </Box>
-                    
-
                 </Box>
-
 
                 <Box p={5}>
                     {loading ? (
@@ -646,7 +660,7 @@ const HistoryPage = () => {
                                                                     backgroundColor: '#68939F'
                                                                 }}
                                                                 onClick={() => {
-                                                                    // Add your reorder logic here
+                                                                    handleReOrder(row.orderNo);
                                                                     console.log("Reorder:", row.orderNo);
                                                                 }}
                                                             >
@@ -665,7 +679,7 @@ const HistoryPage = () => {
                                                                 width: '10',
                                                                 height: '40px',
                                                             }}
-                                                            href={`/orderComplete/${row.orderNo}`}
+                                                            href={`history/${row.orderNo}`}
                                                         >
                                                             <FilePresentIcon />
                                                         </Button>
