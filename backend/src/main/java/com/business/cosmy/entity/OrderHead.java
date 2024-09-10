@@ -55,6 +55,5 @@ public class OrderHead {
     @Column(name="STATUS_ID")
 	private String statusId;
     
-    @Column(name="COMPANY_CODE")
-    private String companyCode;
+
 }

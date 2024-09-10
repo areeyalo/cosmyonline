@@ -15,8 +15,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.business.cosmy.dto.OrderHistoryDTO;
 import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
+//import com.business.cosmy.entity.Customers;
 import com.business.cosmy.entity.OrderHead;
 import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.services.OrderService;
@@ -71,14 +73,63 @@ public class OrderController {
         }
     }
 
-    // @PutMapping("/{orderNo}")
-    // public ResponseEntity<OrderHead> flagDelete() {
-	// 	List<OrderHead> response = orderService.findByOrderHead();
-    //     if (response != null) {
-    //         return new ResponseEntity<>(response, HttpStatus.OK);
+    @GetMapping("/orders/all")
+    public ResponseEntity<List<OrderHead>> getAllOrderCount() {
+		List<OrderHead> response = orderService.findByOrderHead();
+        if (response != null) {
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+//     @GetMapping("/orders/all")
+// public ResponseEntity<Integer> getAllOrderCount() {
+//     try {
+//         // ดึงข้อมูลทั้งหมดจาก repository
+//         List<OrderHead> orders = orderService.findByOrderHead();
+        
+//         // ส่งจำนวนรายการทั้งหมดกลับไปที่ Frontend
+//         return new ResponseEntity<>(orders.size(), HttpStatus.OK);
+//     } catch (Exception e) {
+//         return new ResponseEntity<>(0, HttpStatus.INTERNAL_SERVER_ERROR);
+//     }
+// }
+
+//     @GetMapping("/orders/{customerId}")
+//     public ResponseEntity<?> getOrderHistory(
+//         @PathVariable Integer customerId,
+//         @RequestParam(required = false) String companyCode // รับค่า companyCode ผ่าน Query Parameter
+//     ) {
+//         try {
+//             // ดึงข้อมูลออเดอร์จาก service โดยส่ง customerId และ companyCode
+//             List<OrderHistoryDTO> orders = orderService.getOrderHistory(customerId, companyCode);
+            
+//             // ส่งข้อมูลกลับไปในรูปแบบ JSON หรือ Object
+//             return new ResponseEntity<>(orders, HttpStatus.OK);
+//         } catch (Exception e) {
+//             return new ResponseEntity<>("Error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+//         }
+// }
+
+
+    // @GetMapping("/{role}")
+    // public ResponseEntity<Customers> getOrderByRole(@PathVariable String role) {
+	// 	Customers customers = orderService.getOrderByRole(role);
+    //     if (customers != null) {
+    //         return new ResponseEntity<>(customers, HttpStatus.OK);
     //     } else {
-    //         return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+    //         return new ResponseEntity<>(customers, HttpStatus.INTERNAL_SERVER_ERROR);
     //     }
     // }
+
+//     @GetMapping("/orders")
+// public ResponseEntity<List<OrderHead>> getOrderByRole(@RequestParam String role) {
+//     List<OrderHead> orders = orderService.getOrderByRole(role);
+//     if (orders != null && !orders.isEmpty()) {
+//         return new ResponseEntity<>(orders, HttpStatus.OK);
+//     } else {
+//         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+//     }
+// }
 
 }

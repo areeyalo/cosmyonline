@@ -8,11 +8,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.business.cosmy.dto.OrderHistoryDTO;
 import com.business.cosmy.dto.ProductCupsizeDTO;
 import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
+//import com.business.cosmy.entity.Customers;
 import com.business.cosmy.entity.ProductCupSize;
 import com.business.cosmy.entity.ProductImages;
 import com.business.cosmy.entity.Products;
@@ -29,6 +31,8 @@ import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.ProfileRepository;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
+import com.business.cosmy.repositories.jdbc.OrderHistoryRepositoryJdbc;;
+
 
 @Service
 public class OrderService {
@@ -53,6 +57,13 @@ public class OrderService {
     
     @Autowired
     private ProductRepositoryJdbc productRepositoryJdbc;
+
+    @Autowired
+    private OrderHistoryRepositoryJdbc orderHistoryRepositoryJdbc;
+
+    // public List<OrderHistoryDTO> getOrderHistory(Integer customerId, String companyCode) {
+    //     return orderHistoryRepositoryJdbc.findByCustomerId(customerId, companyCode);
+    // }
     
     
     public OrderResponse createOrder(Carts requests) {
@@ -68,7 +79,7 @@ public class OrderService {
             newOrder.setCreatedDate(currentDate);
             newOrder.setStatusId("A");
             newOrder.setStepId(10);
-            newOrder.setCompanyCode(requests.getCompanyCode());
+            //newOrder.setCompanyCode(requests.getCompanyCode());
             orderHeadRepository.save(newOrder);
 
             for (Product products : requests.getProducts()) {
@@ -230,12 +241,14 @@ public class OrderService {
       
     }
     
-    // public void flagDelete (String orderNo, Integer flag_del) {
-    //     OrderHead orderHead = new OrderHead();
-    //     orderHead.setOrderNo(orderNo);
-    //     orderHead.setStepId(flag_del);
-    //     orderHeadRepository.save(orderHead);
+    // @Transactional
+    // public Customers getOrderByRole(String role) {
+    //     Customers customers = orderHeadRepository.getOrderByRole(role);
+    //     return  null;
     // }
-
  
+    // public List<OrderHead> getOrderByRole(String role) {
+    //     return orderHeadRepository.findOrdersByRole(role);
+    // }
+    
 }

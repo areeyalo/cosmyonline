@@ -296,7 +296,7 @@ const ProductDetail = () => {
                   let maxPrice =
                     res.minPrice === res.maxPrice ? "" : ` - ${res.currencyCode}${res.maxPrice}`;
                   let priceText = minPrice + maxPrice;
-                  let pathLocation = `product/${res.productId}`;
+                  let pathLocation = `${res.productId}`;
                   return (
                     <Grid
                       item
