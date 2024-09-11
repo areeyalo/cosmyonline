@@ -10,8 +10,8 @@ const headers = {
 };
 
 
-const createOrder = (body) => {
-    return axios.post(`${baseURL}/api/order/create`,
+const createOrder = (shipNo,body)=>{
+    return axios.post(`${baseURL}/api/order/create?shipNo=${shipNo}`,
         body
     );
 }
@@ -39,6 +39,9 @@ const getAllOrderCount = async () => {
 const getAllOrder = () => {
     return axios.get(`${baseURL}/api/order/All`, { headers: headers });
 }
+const getOrderShippingAddressByOrderNo = (orderNo) => {
+    return axios.get(`${baseURL}/api/order/shippingAddress/${orderNo}`);
+}
 
 const OrderSerivce = {
     createOrder,
@@ -46,7 +49,8 @@ const OrderSerivce = {
     flagDelete,
     //getOrderHistory
     getAllOrderCount,
-    getAllOrder
+    getAllOrder,
+    getOrderShippingAddressByOrderNo
 }
 
 export default OrderSerivce;

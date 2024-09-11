@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.business.cosmy.entity.Location;
 import com.business.cosmy.entity.Profile;
+import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.exception.ResourceNotFoundException;
 import com.business.cosmy.services.ProfileSerivce;
 
@@ -37,19 +37,20 @@ public class ProfileController {
 
     }
     
-    @GetMapping("/location/customer/{customerId}")
-    public ResponseEntity<List<Location>> getLocationByCustomerId(@PathVariable Integer customerId)throws ResourceNotFoundException {
-    	List<Location> location = profileSerivce.findLocationByCustomerId(customerId);
-        if (location != null)
-            return ResponseEntity.ok(location);
+    @GetMapping("/shippingAddress/companyCode/{companyCode}/flag/{flag}")
+    public ResponseEntity<List<ShippingAddress>> getShippingAddressByCompanyCode(@PathVariable String companyCode
+    		,@PathVariable String flag)throws ResourceNotFoundException {
+    	List<ShippingAddress> shippingAddress = profileSerivce.findByCompanyCodeAndFlag(companyCode,flag);
+        if (shippingAddress != null)
+            return ResponseEntity.ok(shippingAddress);
         else
-            throw new ResourceNotFoundException("Location Not Found", HttpStatus.NO_CONTENT);
+            throw new ResourceNotFoundException("Shipping Address Not Found", HttpStatus.NO_CONTENT);
 
     }
     
-    @PostMapping("/location/saveOrUpdate")
-    public ResponseEntity<Location> saveOrUpdateLocation(@RequestParam Integer customerId, @RequestBody Location location) {
-    	Location response = profileSerivce.saveOrUpdateLocation(customerId,location);
+    @PostMapping("/shippingAddress/saveOrUpdate")
+    public ResponseEntity<ShippingAddress> saveOrUpdateShippingAddress(@RequestParam Integer customerId, @RequestBody ShippingAddress shippingAddress) {
+    	ShippingAddress response = profileSerivce.saveOrUpdateShippingAddress(customerId,shippingAddress);
         return ResponseEntity.ok(response);
     }
 

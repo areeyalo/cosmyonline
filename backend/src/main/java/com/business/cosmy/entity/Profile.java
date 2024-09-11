@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -63,11 +64,11 @@ public class Profile {
     @JoinColumn(name = "COMPANY_CODE", referencedColumnName = "COMPANY_CODE")
     private Company companyHead;
 
-    @Column(name="PHONE_NO")
-    private String phoneNo;
-
     @Column(name="LOCATION")
     private String location;
+    
+    @Column(name="PHONE_NO")
+    private String phoneNo;
 
     @Column(name="COMPANY_CODE_MEMBER", insertable = false, updatable = false)
     private String companyCodeMember;

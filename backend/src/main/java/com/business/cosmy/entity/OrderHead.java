@@ -55,5 +55,4 @@ public class OrderHead {
     @Column(name="STATUS_ID")
 	private String statusId;
     
-
 }

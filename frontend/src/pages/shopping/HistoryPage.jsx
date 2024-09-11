@@ -47,6 +47,7 @@ import { enGB } from 'date-fns/locale';
 import CartsService from "../../services/CartsService";
 import { useDispatch, useSelector } from "react-redux";
 import { unLoading, showLoading } from "../../redux/action/loadingAction";
+import { updateOrderCount } from "../../redux/action/updateOrder";
 
 const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
@@ -118,6 +119,8 @@ const HistoryPage = () => {
             console.log("Fetched data:", response); // เพิ่มการ log ข้อมูลที่ได้
             setRows(response);
             setTotalCount(response.length);
+            dispatch(updateOrderCount(response.length));  // เก็บข้อมูลใน Redux
+            console.log(response.length);
         } catch (error) {
             console.error("Error fetching data:", error);
         } finally {

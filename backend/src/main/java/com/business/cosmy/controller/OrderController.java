@@ -20,6 +20,7 @@ import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
 //import com.business.cosmy.entity.Customers;
 import com.business.cosmy.entity.OrderHead;
+import com.business.cosmy.entity.OrderShippingAddress;
 import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.services.OrderService;
 
@@ -32,8 +33,8 @@ public class OrderController {
     private OrderService orderService;
 	
 	@PostMapping("/create")
-    public ResponseEntity<OrderResponse> createOrder(@RequestBody Carts requests) {
-        OrderResponse response = orderService.createOrder(requests);
+    public ResponseEntity<OrderResponse> createOrder(@RequestParam Integer shipNo, @RequestBody Carts requests) {
+        OrderResponse response = orderService.createOrder(shipNo,requests);
         if ("Success".equals(response.getStatus())) {
             return new ResponseEntity<>(response, HttpStatus.OK);
         } else {
@@ -132,4 +133,14 @@ public class OrderController {
 //     }
 // }
 
+    
+	@GetMapping("/shippingAddress/{orderNo}")
+	public ResponseEntity<OrderShippingAddress> getOrderShippingAddressByOrderNo(@PathVariable("orderNo") String orderNo) {
+		OrderShippingAddress response = orderService.findByOrderNo(orderNo);
+        if (response != null) {
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 }
