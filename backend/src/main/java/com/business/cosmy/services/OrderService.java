@@ -8,13 +8,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.business.cosmy.dto.OrderHistoryDTO;
 import com.business.cosmy.dto.ProductCupsizeDTO;
 import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
-//import com.business.cosmy.entity.Customers;
+
 import com.business.cosmy.entity.OrderShippingAddress;
 import com.business.cosmy.entity.ProductCupSize;
 import com.business.cosmy.entity.ProductImages;
@@ -64,17 +63,12 @@ public class OrderService {
 
     @Autowired
     private OrderHistoryRepositoryJdbc orderHistoryRepositoryJdbc;
-
-    // public List<OrderHistoryDTO> getOrderHistory(Integer customerId, String companyCode) {
-    //     return orderHistoryRepositoryJdbc.findByCustomerId(customerId, companyCode);
-    // }
     
     @Autowired
     private ShippingAddressRepository shippingAddressRepository;
     
     @Autowired
     private OrderShippingAddressRepository orderShippingAddressRepository;
-    
     
     public OrderResponse createOrder(Integer shipNo,Carts requests) {
     	 OrderResponse response = new OrderResponse();
@@ -89,7 +83,6 @@ public class OrderService {
             newOrder.setCreatedDate(currentDate);
             newOrder.setStatusId("A");
             newOrder.setStepId(10);
-            //newOrder.setCompanyCode(requests.getCompanyCode());
             orderHeadRepository.save(newOrder);
 
             for (Product products : requests.getProducts()) {
@@ -261,19 +254,10 @@ public class OrderService {
         }
       
     }
-    
-    // @Transactional
-    // public Customers getOrderByRole(String role) {
-    //     Customers customers = orderHeadRepository.getOrderByRole(role);
-    //     return  null;
-    // }
-    
+
     public OrderShippingAddress findByOrderNo(String orderNo) {
     	return orderShippingAddressRepository.findByOrderNo(orderNo);
     }
  
-    // public List<OrderHead> getOrderByRole(String role) {
-    //     return orderHeadRepository.findOrdersByRole(role);
-    // }
-    
+
 }

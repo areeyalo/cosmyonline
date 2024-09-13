@@ -53,26 +53,15 @@ const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
-    //const customerId = "2";
     const customerId = localStorage.getItem("id");
     console.log("customerId:", customerId);
 
     const [profile, setProfile] = useState([]);
-
     const [pageNo, setPageNo] = useState(1);
-    // const pageSize = 10;
     const [totalCount, setTotalCount] = useState(0);
-
-    // const [pages, setPages] = useState(1);
     const [pageSize, setPageSize] = useState(5);
-    // const[currentPage, setCurrentPage] = useState(1);
-
-    //const [searchDate, setSearchDate] = useState('');
     const [searchStartDate, setSearchStartDate] = useState('');
     const [searchEndDate, setSearchEndDate] = useState('');
-    // const [searchOrderNo, setSearchOrderNo] = useState('');
-    // const [searchCompany, setSearchCompany] = useState('');
-    // const [searchCustnameEn, setSearchCustnameEn] = useState('');
     const [searchData, setSearchData] = useState('');
     const cartQuantity = useSelector((state) => state.cart.quantity);
     const dispatch = useDispatch();
@@ -102,7 +91,6 @@ const HistoryPage = () => {
             if (response) {
                 console.log("Fetched Profile Data:", response); // ดูข้อมูลที่ได้จาก API
                 setProfile(response.data); // ตั้งค่า Profile
-                // console.log("profile data:", profile);
             } else {
                 console.log("No profile data found for customerId:", customerId);
             }
@@ -151,12 +139,10 @@ const HistoryPage = () => {
 
                 if (response.status === 200) {
                     Swal.fire("Deleted!", "Your order has been canceled.", "success");
-                    // Refresh data or update state here
                     fetchData();
                 } else {
                     Swal.fire("Error", "Failed to cancel the order. Please try again.", "error");
                 }
-                //return response;
 
             }
         } catch (error) {
@@ -203,7 +189,7 @@ const HistoryPage = () => {
 
         if (startDate > endDate) {
             alert("Start date must not be greater than End date.");
-            //return []; 
+
         }
     }
 
@@ -224,12 +210,6 @@ const HistoryPage = () => {
 
         const matchesStartDate = !startDate || orderDate >= startDate;
         const matchesEndDate = !endDate || orderDate <= endDate;
-
-        // const matchesOrderNo = searchOrderNo === '' || row.orderNo.includes(searchOrderNo) ;
-        // //|| searchCompany === '' || row.companyName.includes(searchCompany);
-        // const matchesCompany = searchCompany === '' || row.companyName.includes(searchCompany);
-
-        // Check if the search query matches any of the relevant fields
         const matchesSearchData = searchData === '' ||
             row.orderNo.includes(searchData) ||
             row.companyName.includes(searchData) ||
@@ -491,8 +471,6 @@ const HistoryPage = () => {
 
                 {/* Search Bar */}
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
-                    {/* <Typography sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', border:2, borderColor:'grey', ml:5}}>Search by Date Created
-                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', ml:5}}> */}
                     <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
                         <LocalizationProvider dateAdapter={AdapterDateFns} locale={enGB}>
                             <DatePicker
@@ -703,18 +681,7 @@ const HistoryPage = () => {
                 </Box>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1, ml: 5 }}>
-                    {/* <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
-                        <InputLabel>Items per page</InputLabel>
-                        <Select
-                            label="Items per page"
-                            value={pageSize}
-                            onChange={handlePageSizeChange}
-                        >
-                            <MenuItem value={5}>5</MenuItem>
-                            <MenuItem value={10}>10</MenuItem>
-                            <MenuItem value={20}>20</MenuItem>
-                        </Select>
-                    </FormControl> */}
+ 
                     <Pagination
                         count={Math.ceil(filteredRows.length / pageSize)}
                         page={pageNo}

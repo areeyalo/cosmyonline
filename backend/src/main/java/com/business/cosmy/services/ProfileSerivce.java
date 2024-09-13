@@ -24,10 +24,6 @@ public class ProfileSerivce {
 		 return  profileRepository.findProfileByCustId(customerId);
 	 }     
 
-	//  //สำหรับgetข้อมูลCM_PROFILE
-	//  public Profile findCMProfileByCustomerId(Integer customerId){
-	// 	return  profileRepository.findCMProfileByCustId(customerId);
-	// }   
 	 
 	 @Transactional
 	 public ShippingAddress saveOrUpdateShippingAddress(Integer customerId ,ShippingAddress shippingAddress) {

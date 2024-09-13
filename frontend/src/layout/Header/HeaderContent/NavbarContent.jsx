@@ -47,7 +47,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import TokenService from "../../../services/TokenService";
 import { updateCartQuantity, updateCartSeqNo } from "../../../redux/action/updateCart";
-import OrderService from "../../../services/OrderService"; // Import บริการเพื่อดึงข้อมูลออเดอร์
 import { updateOrderCount } from "../../../redux/action/updateOrder"; // Import action เพื่ออัปเดตจำนวนออเดอร์
 import OrderHistoryService from "../../../services/OrderHistoryService";
 
@@ -62,15 +61,10 @@ const NavbarContent = (props) => {
   const orderCount = useSelector((state) => state.order.orderCount); // ใช้ Redux เพื่อเก็บจำนวนออเดอร์
   console.log("Order Count from Redux:", orderCount)
 
-  // useEffect(() => {
-  //   setCustomerId(localStorage.getItem("id"));
-  // });
-
   useEffect(() => {
     setCustomerId(localStorage.getItem("id"));
     let customer_id = localStorage.getItem("id");
     console.log(customer_id);
-    //getOrderList(customer_id); 
     if(customer_id){
       getProductList(customer_id);
       fetchData(customer_id);
@@ -87,7 +81,7 @@ const NavbarContent = (props) => {
     } catch (error) {
         console.error("Error fetching data:", error);
     } finally {
-        //setLoading(false);
+
     }
 };
   const getProductList = async (customerId) => {

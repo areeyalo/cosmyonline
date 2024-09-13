@@ -13,16 +13,12 @@ const saveOrUpdateShippingAddress = (customerId,body) => {
     return axios.post(`${baseURL}/api/profile/shippingAddress/saveOrUpdate?customerId=${customerId}`, body);
 }
 
-// //สำหรับgetข้อมูลCM_PROFILE
-// const getCMProfileByCustomerId = (customerId) => {
-//     return axios.get(`${baseURL}/api/profile/get/profile/${customerId}`);
-// }
 
 const ProfileService = {
     getProfileByCustomerId,
     getShippingAddressByCompanyCodeAndFlag,
     saveOrUpdateShippingAddress
-    //getCMProfileByCustomerId,
+  
 }
 
 export default ProfileService;
