@@ -7,8 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ProductCupsizeDTO;
-import com.business.cosmy.entity.ProductCupSize;
-import com.business.cosmy.repositories.ProductCupSizeRepository;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 
 @Service

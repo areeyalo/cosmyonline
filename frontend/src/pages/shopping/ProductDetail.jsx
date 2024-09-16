@@ -123,9 +123,9 @@ const ProductDetail = () => {
     if (!isFormValid) {
       Swal.fire({
         icon: 'warning',
-        title: 'กรุณากรอกข้อมูลให้ครบถ้วน',
-        text: 'โปรดกรอกฟิลด์ที่จำเป็นทั้งหมดก่อนที่จะเลือกสีใหม่',
-        confirmButtonText: 'ตกลง'
+        title: 'Please enter the quantity',
+        text: 'Please enter the quantity and add the item to the cart',
+        confirmButtonText: 'OK'
       });
       return;
     }

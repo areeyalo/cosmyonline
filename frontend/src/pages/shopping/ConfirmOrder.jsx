@@ -13,10 +13,8 @@ const ConfirmOrder = () => {
     useEffect(() => {
         const orderDetails = localStorage.getItem('orderDetails');
         if (orderDetails) {
-            console.log('Order details retrieved from localStorage:', orderDetails);
             setOrder(JSON.parse(orderDetails));
         } else {
-            console.log('No order details found in localStorage');
         }
     }, []);
 

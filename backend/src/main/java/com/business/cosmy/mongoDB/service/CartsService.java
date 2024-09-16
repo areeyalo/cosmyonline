@@ -1,6 +1,5 @@
 package com.business.cosmy.mongoDB.service;
 
-import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -18,7 +17,6 @@ import com.business.cosmy.entity.ProductImages;
 import com.business.cosmy.entity.Products;
 import com.business.cosmy.entity.Profile;
 import com.business.cosmy.entity.RunningOrder;
-import com.business.cosmy.entity.Customers;
 import com.business.cosmy.mongoDB.dto.payload.request.ItemRequest;
 import com.business.cosmy.mongoDB.dto.payload.request.ProductDetailRequest;
 import com.business.cosmy.mongoDB.dto.payload.request.ProductRequest;

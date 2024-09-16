@@ -39,11 +39,12 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 
 const OrderComplete = (props) => {
   const [order, setOrder] = useState(props.order);
-  let orderTotalAmount = 0;
   
   useEffect(() => {
     setOrder(props.order);
   }, [props.order]);
+
+  let orderTotalAmount = 0;
 
   const formatPhoneNumber = (phoneNumber) => {
     const cleaned = ("" + phoneNumber).replace(/\D/g, "");
@@ -253,7 +254,7 @@ const OrderComplete = (props) => {
                     }}
                     align="left"
                   >
-                    {/* {profile.branch} */}
+                   {order.shipAddress.shipAddress}
                   </Typography>
                   <Typography
                     sx={{
@@ -264,7 +265,18 @@ const OrderComplete = (props) => {
                     }}
                     align="left"
                   >
-                    {/* {profile.location} */}
+                    {order.shipAddress.shipDistrict}
+                  </Typography>
+                  <Typography
+                    sx={{
+                      color: "#003F51",
+                      font: "normal 16px NotoSansThai",
+                      mt: 1,
+                      mb: 1,
+                    }}
+                    align="left"
+                  >
+                    {order.shipAddress.shipProvince} {order.shipAddress.shipPostcode}
                   </Typography>
                   <Typography
                     sx={{
@@ -275,7 +287,7 @@ const OrderComplete = (props) => {
                     }}
                     align="left"
                   >
-                    {formatPhoneNumber(order.custPhone)} 
+                    {formatPhoneNumber(order.shipAddress.shipPhone)} 
                   </Typography>
                 </Box>
               </Grid>
