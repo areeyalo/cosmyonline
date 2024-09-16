@@ -53,7 +53,7 @@ const OrderSelect = (props) => {
     const dispatch = useDispatch();
     const cartQuantity = useSelector((state) => state.cart.quantity);
     const cartMaxSeqNo = useSelector((state) => state.cart.seqNo);
-
+    const newFormData = {};
     useEffect(() => {
         setCustomerId(localStorage.getItem("id"));
     });
@@ -70,6 +70,18 @@ const OrderSelect = (props) => {
             console.log('Form is valid');
         }
     };
+
+    const onQtyChange = async () => {
+        productCupsize.forEach(row => {
+            const value = document.getElementById(`outlined-required-${row.cupSizeId}`).value;
+            newFormData[row.cupSizeId] = value; 
+        });
+    
+        setFormData(prevData => ({
+            ...prevData,
+            ...newFormData, 
+        }));
+    }
    
     const handleSubmit = async () => {
     
@@ -85,7 +97,6 @@ const OrderSelect = (props) => {
             });
             return; 
         }
-        const newFormData = {};
     
         productCupsize.forEach(row => {
             const value = document.getElementById(`outlined-required-${row.cupSizeId}`).value;
@@ -255,6 +266,7 @@ const OrderSelect = (props) => {
                                                 value={formData[row.cupSizeId]}
                                                 color="primary"
                                                 type="number" 
+                                                onChange={onQtyChange}
                                                 InputProps={{
                                                     inputProps: { min: 0 } 
                                                 }}

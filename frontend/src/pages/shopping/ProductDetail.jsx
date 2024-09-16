@@ -34,11 +34,17 @@ const ProductDetail = () => {
   const [formData, setFormData] = useState({});
 
   const checkIfFormIsValid = () => {
+    const hasOnlyEmptyValues = Object.values(formData).every(value => value === '');
+  
+    if (hasOnlyEmptyValues) {
+      return true;
+    }
+  
     const hasInvalidValues = productCupsize.some(row => {
       const value = formData[row.cupSizeId];
       return !(value !== undefined && value !== null && value > 0);
     });
-
+  
     return !hasInvalidValues;
   };
 
