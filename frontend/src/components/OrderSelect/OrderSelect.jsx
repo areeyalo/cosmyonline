@@ -257,7 +257,15 @@ const OrderSelect = (props) => {
                                                 id={`outlined-required-${row.cupSizeId}`}
                                                 value={formData[row.cupSizeId]}
                                                 color="primary"
-                                                type="text"
+                                                type="number" 
+                                                InputProps={{
+                                                    inputProps: { min: 0 } 
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === '-' || e.key === '+' || e.key === 'e') {
+                                                        e.preventDefault(); 
+                                                    }
+                                                }}
                                             />
                                         </StyledTableCell>                                 
                                     </StyledTableRow>
