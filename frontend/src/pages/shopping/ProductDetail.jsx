@@ -12,11 +12,11 @@ import React, { useEffect, useState } from "react";
 import { Card } from "reactstrap";
 import { useParams } from "react-router-dom";
 import ProductService from "../../services/ProductService";
-
 import { showLoading, unLoading } from "../../redux/action/loadingAction.js";
 import { useDispatch } from "react-redux";
 import OrderSelect from "../../components/OrderSelect/OrderSelect.jsx";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+
 const ProductDetail = () => {
   const { productId } = useParams();
   const [product, setProduct] = useState({});
@@ -27,28 +27,25 @@ const ProductDetail = () => {
   const [imgDetail, setImgDetail] = useState([]);
   const dispatch = useDispatch();
 
-  const [productGroup, setProductGroup] = useState(); //เก็บค่า productGroup
+  const [productGroup, setProductGroup] = useState(); 
   const [pages, setPages] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [currentPage, setCurrentPage] = useState(1);
   const [productCupsize, setProductCupsize] = useState([]);
 
   useEffect(() => {
-    //get product detail
     getProductDetail(productId);
   }, [productId], []);
 
   useEffect(() => {
     getProductList(0, pageSize, "productName", productGroup);
-  }, [pageSize, productGroup]); //หาตามหน้า ตามประเภท
+  }, [pageSize, productGroup]); 
 
   const getProductDetail = async (productId) => {
     dispatch(showLoading());
     await ProductService.getProductDetail(productId)
       .then((result) => {
         setProduct(result);
-        console.log(result); //แสดง result ออกมาดู
-        setProductGroup(result.productTypeId); //เอา productTypeId ที่อยู่ใน result มาเซ็ทค่าใน setProductGroup --> productGroup มีประเภทตาม productId นั้น ๆ
+        setProductGroup(result.productTypeId); 
         setColors(result.productColors);
         dispatch(unLoading());
 
@@ -124,7 +121,7 @@ const ProductDetail = () => {
 
     const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
     setImgDetail(sortedImages);
-
+    dispatch(showLoading());
     await ProductService.getProductCupsize(productId,colorCode)
     .then((result) => {
         setProductCupsize(result.cupSize);

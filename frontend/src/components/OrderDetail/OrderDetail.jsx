@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useDispatch } from "react-redux";
 import {
     Grid,
     TableContainer,
@@ -7,26 +7,68 @@ import {
     TableHead,
     TableRow,
     TableBody,
-    ListItemText,
     Typography,
     CardMedia,
     Button,
     IconButton,
     Card,
-    CardContent,
-    Radio,
 } from "@mui/material";
+
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import ButtonQty from "../ButtonQty/ButtonQty";
 import DeleteIcon from '@mui/icons-material/Delete';
 import CartsService from "../../services/CartsService";
 import Swal from "sweetalert2";
+import { showLoading, unLoading } from "../../redux/action/loadingAction";
+
+const StyledTableCell = styled(TableCell)(({ theme }) => ({
+    [`&.${tableCellClasses.head}`]: {
+        fontWeight: "500",
+        backgroundColor: '#68939F',
+        color: theme.palette.common.white,
+        fontSize: "16px",
+        borderBottom: 'none',
+    },
+    [`&.${tableCellClasses.body}`]: {
+        font: "600 14px NotoSansThai",
+        color: '#003F51',
+        borderBottom: 'none',
+        padding:"6px"
+    },
+}));
+
+const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
+    [`&.${tableCellClasses.head}`]: {
+        fontWeight: "500",
+        backgroundColor: '#68939F',
+        color: theme.palette.common.white,
+        fontSize: "16px",
+        borderBottom: 'none',
+    },
+    [`&.${tableCellClasses.body}`]: {
+        font: "bold 16px NotoSansThai",
+        color: '#003F51',
+        borderBottom: '3px solid #68939F',
+    },
+}));
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+    '&:nth-of-type(odd)': {
+    },
+    '& td, & th': {
+        borderBottom: 'none',
+    },
+    '&:last-child td, &:last-child th': {
+        borderBottom: 'none',
+    },
+}));
 
 const OrderDetail = (props) => {
     const [carts, setCarts] = useState(props.carts);
     const [cartEdit, setCartEdit] = useState([]);
     const [customerId, setCustomerId] = useState("");
+    const dispatch = useDispatch();
 
     useEffect(() => {
         setCarts(props.carts);
@@ -35,49 +77,6 @@ const OrderDetail = (props) => {
     useEffect(() => {
         setCustomerId(localStorage.getItem("id"));
       });
-
-    console.log(carts.products)
-    const StyledTableCell = styled(TableCell)(({ theme }) => ({
-        [`&.${tableCellClasses.head}`]: {
-            fontWeight: "500",
-            backgroundColor: '#68939F',
-            color: theme.palette.common.white,
-            fontSize: "16px",
-            borderBottom: 'none',
-        },
-        [`&.${tableCellClasses.body}`]: {
-            font: "600 14px NotoSansThai",
-            color: '#003F51',
-            borderBottom: 'none',
-            padding:"6px"
-        },
-    }));
-
-    const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
-        [`&.${tableCellClasses.head}`]: {
-            fontWeight: "500",
-            backgroundColor: '#68939F',
-            color: theme.palette.common.white,
-            fontSize: "16px",
-            borderBottom: 'none',
-        },
-        [`&.${tableCellClasses.body}`]: {
-            font: "bold 16px NotoSansThai",
-            color: '#003F51',
-            borderBottom: '3px solid #68939F',
-        },
-    }));
-
-    const StyledTableRow = styled(TableRow)(({ theme }) => ({
-        '&:nth-of-type(odd)': {
-        },
-        '& td, & th': {
-            borderBottom: 'none',
-        },
-        '&:last-child td, &:last-child th': {
-            borderBottom: 'none',
-        },
-    }));
 
     const removeProduct = async (productIndex, detailIndex, itemIndex) => {
         try {
@@ -88,8 +87,8 @@ const OrderDetail = (props) => {
                 confirmButtonText: "Delete",
                 denyButtonText: `Don't Delete`
             });
-    
             if (result.isConfirmed) {
+                dispatch(showLoading());
                 setCarts(prevOrder => {
                     const updatedOrder = { ...prevOrder };
                     const product = updatedOrder.products;
@@ -97,7 +96,6 @@ const OrderDetail = (props) => {
                     if (product[productIndex] && product[productIndex].productDetails[detailIndex]) {
                         const productDetails = product[productIndex].productDetails;
                         const items = productDetails[detailIndex].items;
-    
                         if (items[itemIndex]) {
                             CartsService.delItem(
                                 customerId,
@@ -128,6 +126,7 @@ const OrderDetail = (props) => {
     
                     return updatedOrder;       
                 });
+                dispatch(unLoading());
             } else if (result.isDenied) {
                 Swal.fire("Changes are not saved", "", "info");
             }
@@ -176,6 +175,7 @@ const OrderDetail = (props) => {
             });
 
             if (result.isConfirmed) {
+                dispatch(showLoading());
                 const updatePromises = cartEdit.map(detail =>
                     CartsService.updateReqQty(
                         customerId,
@@ -186,7 +186,7 @@ const OrderDetail = (props) => {
                 );
 
                 await Promise.all(updatePromises);
-
+                dispatch(unLoading());
                 Swal.fire("Saved!", "", "success");
                 window.location.reload();
             } else if (result.isDenied) {
@@ -209,7 +209,7 @@ const OrderDetail = (props) => {
                             <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Color</StyledTableCell>
                             <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Size</StyledTableCell>
                             <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Price(฿)</StyledTableCell>
-                            <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Quantity</StyledTableCell>
+                            <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>Quantity</StyledTableCell>
                             <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Actions</StyledTableCell>
                         </TableRow>
                     </TableHead>

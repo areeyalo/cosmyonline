@@ -10,7 +10,6 @@ import {
     TableHead,
     TableRow,
     TableBody,
-    Alert,
     Card,
     CardMedia
 } from "@mui/material";
@@ -76,7 +75,6 @@ const HistoryDetail = () => {
     const [addressData, setAddressData] = useState("");
     const dispatch = useDispatch();
 
-    console.log(orderId)
     useEffect(() => {
         setCustomerId(localStorage.getItem("id"));
     });
@@ -90,17 +88,18 @@ const HistoryDetail = () => {
     }, [customerId, orderId]);
 
     const getOrderByOrderNo = async (customerId, orderId) => {
+        dispatch(showLoading());
         await OrderService.getOrderByOrderNo(
             customerId,
             orderId
         ).then((res) => {
             setCarts(res.data);
             setStepId(res.data.stepId)
-            console.log(res.data)
         }).catch((err) => {
             setCarts([]);
             console.log(err);
         });
+        dispatch(unLoading());
     };
 
     const getProfileByCustomerId = async (customerId) => {
@@ -113,23 +112,24 @@ const HistoryDetail = () => {
             } else {
                 setCompanyData(res.data.companyHead)
             }
-            dispatch(unLoading());
         }).catch((err) => {
-            dispatch(unLoading());
+            setCompanyData([]);
             console.log(err);
         });
+        dispatch(unLoading());
     };
 
     const getOrderShippingAddressByOrderNo = async (orderId) => {
+        dispatch(showLoading());
         await OrderService.getOrderShippingAddressByOrderNo(
             orderId
         ).then((res) => {
             setAddressData(res.data);
-            console.log(res.data)
         }).catch((err) => {
             setAddressData([]);
             console.log(err);
         });
+        dispatch(unLoading());
     };
 
     const getStatusProps = (stepId) => {
@@ -186,17 +186,15 @@ const HistoryDetail = () => {
             });
 
             if (result.isConfirmed) {
+                dispatch(showLoading());
                 const response = await OrderService.flagDelete(orderNo);
-                console.log(`response:`, response);
-
+                dispatch(unLoading());
                 if (response.status === 200) {
                     Swal.fire("Deleted!", "Your order has been canceled.", "success");
-                    // Refresh data or update state here
                     window.location.href = `/history`;
                 } else {
                     Swal.fire("Error", "Failed to cancel the order. Please try again.", "error");
                 }
-                //return response;
 
             }
         } catch (error) {

@@ -11,39 +11,39 @@ import {
   Alert,
   Button,
 } from "@mui/material";
-
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
+const StyledTableCell = styled(TableCell)(({ theme }) => ({
+  [`&.${tableCellClasses.head}`]: {
+    backgroundColor: "#68939F",
+    color: theme.palette.common.white,
+    font: "normal 16px NotoSansThai",
+  },
+  [`&.${tableCellClasses.body}`]: {
+    font: "bold 16px NotoSansThai",
+    color: "#003F51",
+  },
+}));
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+  "&:nth-of-type(odd)": {},
+  "& td, & th": {
+    borderBottom: "none",
+  },
+  "&:last-child td, &:last-child th": {
+    borderBottom: "none",
+  },
+}));
+
 const OrderComplete = (props) => {
   const [order, setOrder] = useState(props.order);
   let orderTotalAmount = 0;
+  
   useEffect(() => {
     setOrder(props.order);
   }, [props.order]);
-
-  const StyledTableCell = styled(TableCell)(({ theme }) => ({
-    [`&.${tableCellClasses.head}`]: {
-      backgroundColor: "#68939F",
-      color: theme.palette.common.white,
-      font: "normal 16px NotoSansThai",
-    },
-    [`&.${tableCellClasses.body}`]: {
-      font: "bold 16px NotoSansThai",
-      color: "#003F51",
-    },
-  }));
-
-  const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    "&:nth-of-type(odd)": {},
-    "& td, & th": {
-      borderBottom: "none",
-    },
-    "&:last-child td, &:last-child th": {
-      borderBottom: "none",
-    },
-  }));
 
   const formatPhoneNumber = (phoneNumber) => {
     const cleaned = ("" + phoneNumber).replace(/\D/g, "");
