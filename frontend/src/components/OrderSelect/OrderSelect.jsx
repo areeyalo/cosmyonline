@@ -47,31 +47,30 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 }));
 
 const OrderSelect = (props) => {
-    const [productId, setProductId] = useState(props.productId);
-    const [productCupsize, setProductCupsize] = useState(props.productCupsize);
-    const [selectedColor, setSelectedColor] = useState(props.selectedColor);
+    const { productId, selectedColor, productCupsize, checkIfFormIsValid, formData, setFormData } = props;
     const [customerId, setCustomerId] = useState("");
-
+       
     const dispatch = useDispatch();
     const cartQuantity = useSelector((state) => state.cart.quantity);
     const cartMaxSeqNo = useSelector((state) => state.cart.seqNo);
-    
-    console.log(cartMaxSeqNo)
+
     useEffect(() => {
         setCustomerId(localStorage.getItem("id"));
     });
 
     useEffect(() => {
-        setProductCupsize(props.productCupsize);
-    }, [props.productCupsize]);
+        validateForm();
+    }, [formData, productCupsize]);
 
-    const [formData, setFormData] = useState(
-        productCupsize.reduce((acc, curr) => {
-            acc[curr.cupSizeId] = '';
-            return acc;
-        }, {})
-    );
-
+    const validateForm = () => {
+        const isValid = checkIfFormIsValid();
+        if (!isValid) {
+            console.log('Form is not valid');
+        } else {
+            console.log('Form is valid');
+        }
+    };
+   
     const handleSubmit = async () => {
     
         if (selectedColor == null || selectedColor == undefined) {
@@ -177,8 +176,6 @@ const OrderSelect = (props) => {
     
                 dispatch(updateCartQuantity(totalQty));
                 dispatch(updateCartSeqNo(maxSeqNo));
-                console.log(`Total Quantity: ${totalQty}`);
-                console.log(`Total SeqNo: ${maxSeqNo}`);
             } catch (error) {
                 console.error('Error handling cart operation:', error);
                 await Swal.fire({

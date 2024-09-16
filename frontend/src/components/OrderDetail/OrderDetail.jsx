@@ -184,9 +184,8 @@ const OrderDetail = (props) => {
                         detail.items
                     )
                 );
-
-                await Promise.all(updatePromises);
                 dispatch(unLoading());
+                await Promise.all(updatePromises);
                 Swal.fire("Saved!", "", "success");
                 window.location.reload();
             } else if (result.isDenied) {
