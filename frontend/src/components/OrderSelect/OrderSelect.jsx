@@ -98,22 +98,12 @@ const OrderSelect = (props) => {
             return; 
         }
     
-        productCupsize.forEach(row => {
-            const value = document.getElementById(`outlined-required-${row.cupSizeId}`).value;
-            newFormData[row.cupSizeId] = value; 
-        });
-    
-        setFormData(prevData => ({
-            ...prevData,
-            ...newFormData, 
-        }));
-    
         const items = productCupsize
             .map((row) => ({
                 seqNo: cartMaxSeqNo + 10,
                 cup: row.cup,
                 size: row.size,
-                reqQty: parseInt(newFormData[row.cupSizeId]) || 0,
+                reqQty: parseInt(formData[row.cupSizeId]) || 0,
             }))
             .filter((item) => item.reqQty > 0);
     

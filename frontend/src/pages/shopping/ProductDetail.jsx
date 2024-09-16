@@ -48,10 +48,6 @@ const ProductDetail = () => {
     return !hasInvalidValues;
   };
 
-  console.log('productCupsize:', productCupsize);
-  console.log('formData:', formData);
-  console.log('isFormValid:', checkIfFormIsValid());
-
   useEffect(() => {
     getProductDetail(productId);
   }, [productId], []);
@@ -163,8 +159,6 @@ const ProductDetail = () => {
       dispatch(unLoading());
     }
   };
-
-
 
   const handleImageClick = (filePath) => {
     setFilePath(filePath);
