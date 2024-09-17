@@ -22,6 +22,37 @@ import OrderService from "../../services/OrderService";
 import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import Swal from "sweetalert2";
+
+const textFieldStyles = {
+    container: {
+        mt: 3,
+        '& .MuiInputLabel-root': {
+            fontSize: '1.2rem',
+            fontWeight: 'bold',
+        },
+        '& .MuiInputBase-root': {
+            '&.Mui-focused fieldset': {
+                borderWidth: '2px',
+            },
+        },
+    },
+};
+
+const modalBoxStyles = {
+    container: {
+        position: 'absolute',
+        top: '50px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '851px',
+        bgcolor: '#FFFFFF',
+        boxShadow: '0px 3px 6px #00000029',
+        opacity: 1,
+        p: 4,
+        borderRadius: '10px',
+    }
+};
+
 const ShoppingCart = () => {
     const [customerId, setCustomerId] = useState("");
     const [companyCode, setCompanyCode] = useState("");
@@ -57,7 +88,6 @@ const ShoppingCart = () => {
         setCompanyCode(localStorage.getItem("companyCode"))
     });
 
-    console.log(companyCode)
     useEffect(() => {
         if (customerId) {
             getCartList(customerId);
@@ -85,7 +115,6 @@ const ShoppingCart = () => {
         setSelectedOption(event.target.value);
         setSelectedAddress(null);
     };
-    console.log(selectedOption)
 
     const getCartList = async (customerId) => {
         dispatch(showLoading());
@@ -128,7 +157,6 @@ const ShoppingCart = () => {
             console.log(err);
         });
     };
-    console.log(profile)
 
     const getShippingAddressByCompanyCodeAndFlag = async (companyCode) => {
         dispatch(showLoading());
@@ -171,9 +199,11 @@ const ShoppingCart = () => {
                     shipNo = selectedAddress.shipNo;
                 } else {
                     try {
+                        dispatch(showLoading());
                         const res = await ProfileService.getShippingAddressByCompanyCodeAndFlag(companyCode, "1");
                         const response = res.data;
                         shipNo = response[0].shipNo;
+                        dispatch(unLoading());
                     } catch (err) {
                         console.error("Error fetching shipping address:", err);
                         Swal.fire("Failed to fetch shipping address", "", "error");
@@ -192,7 +222,7 @@ const ShoppingCart = () => {
     
                         localStorage.setItem('orderDetails', JSON.stringify(order));
                         console.log('Order stored in localStorage:', order);
-    
+                        dispatch(unLoading());
                         window.location.href = `/shoppingcart/confirm/status/${order.status}`;
                     } catch (err) {
                         console.error("Error creating order:", err);
@@ -208,37 +238,6 @@ const ShoppingCart = () => {
         });
     };
     
-
-    const textFieldStyles = {
-        container: {
-            mt: 3,
-            '& .MuiInputLabel-root': {
-                fontSize: '1.2rem',
-                fontWeight: 'bold',
-            },
-            '& .MuiInputBase-root': {
-                '&.Mui-focused fieldset': {
-                    borderWidth: '2px',
-                },
-            },
-        },
-    };
-
-    const modalBoxStyles = {
-        container: {
-            position: 'absolute',
-            top: '50px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: '851px',
-            bgcolor: '#FFFFFF',
-            boxShadow: '0px 3px 6px #00000029',
-            opacity: 1,
-            p: 4,
-            borderRadius: '10px',
-        }
-    };
-
     const handleSelectAddress = (address) => {
         setSelectedAddress(address);
         setOpen(false);  
@@ -292,6 +291,7 @@ const ShoppingCart = () => {
                 dispatch(unLoading());
             }
         } else {
+            dispatch(unLoading());
             setOpenNewAddress(true);
             setOpen(false);
         }

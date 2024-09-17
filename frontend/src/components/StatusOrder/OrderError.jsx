@@ -6,8 +6,6 @@ import {
   Alert,
   Button,
 } from "@mui/material";
-
-import { styled } from "@mui/material/styles";
 import CancelIcon from '@mui/icons-material/Cancel';
 
 const OrderError = (props) => {
@@ -54,45 +52,44 @@ const OrderError = (props) => {
           <CancelIcon
             sx={{ color: "error.main", fontSize: "70px", marginRight: "15px" }}
           />
-           Order Error
+          Order Error
         </Typography>
-        
-          <Grid
-            item
-            xs={12}
-            md={12}
-            lg={12}
-            xl={12}
 
-            sx={{justifyContent: "center", alignItems: "center", display: "flex"}}
-          >
-            <Box sx={{
-              backgroundColor: "#F1F1F1",
-              borderRadius: "15px 15px 15px 15px",
-              width: "600px",
-              height: "400px",
-              display: "flex",
-              justifyContent: "center", //จัดแกน x
-              // alignItems: "center", //จัดแกน y
-              marginBottom: "100px",
-            }}>
-                <Typography
-                      sx={{
-                        color: "#003F51",
-                        font: "bold 24px NotoSansThai",
-                        mt: 1,
-                        padding: "50px"
-                       
-                      }}
-                      align="center"
-                    >
-                      Error Message <br></br>
+        <Grid
+          item
+          xs={12}
+          md={12}
+          lg={12}
+          xl={12}
 
-                      <Typography sx={{mt: 5}}>
-                         Error Detail:  {order.message}
-                      </Typography>
+          sx={{ justifyContent: "center", alignItems: "center", display: "flex" }}
+        >
+          <Box sx={{
+            backgroundColor: "#F1F1F1",
+            borderRadius: "15px 15px 15px 15px",
+            width: "600px",
+            height: "400px",
+            display: "flex",
+            justifyContent: "center",
+            marginBottom: "100px",
+          }}>
+            <Typography
+              sx={{
+                color: "#003F51",
+                font: "bold 24px NotoSansThai",
+                mt: 1,
+                padding: "50px"
 
-                      <Box
+              }}
+              align="center"
+            >
+              Error Message <br></br>
+
+              <Typography sx={{ mt: 5 }}>
+                Error Detail:  {order.message}
+              </Typography>
+
+              <Box
                 p={2}
                 align="center"
                 alignItems="center"
@@ -115,10 +112,10 @@ const OrderError = (props) => {
                 >
                   GO TO HOMEPAGE
                 </Button>
-              </Box>   
-              </Typography>
-            </Box>
-          </Grid>
+              </Box>
+            </Typography>
+          </Box>
+        </Grid>
       </Grid>
     </Grid>
   );

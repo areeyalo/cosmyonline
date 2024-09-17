@@ -1,16 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useLocation } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
     Grid,
-    Typography,
-    Table,
-    TableBody,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Box,
-    Alert,
-    Button,
 } from "@mui/material";
 
 import OrderComplete from "../../components/StatusOrder/OrderComplete";
@@ -20,18 +11,13 @@ const ConfirmOrder = () => {
     const [order, setOrder] = useState(null);
 
     useEffect(() => {
-        // Retrieve the order details from localStorage
         const orderDetails = localStorage.getItem('orderDetails');
         if (orderDetails) {
-            console.log('Order details retrieved from localStorage:', orderDetails);
             setOrder(JSON.parse(orderDetails));
         } else {
-            console.log('No order details found in localStorage');
         }
     }, []);
 
-    console.log(status);
-    console.log(order);
     return (
         <Grid
             container

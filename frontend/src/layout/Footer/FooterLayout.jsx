@@ -1,15 +1,10 @@
 import React from "react";
 import {
-  Box,
-  Divider,
-  Grid,
-  List,
-  ListItemButton,
-  ListItemText,
-  Typography,
-  Card,
-  TextField,
-  CardMedia,
+    Box,
+    Grid,
+    Typography,
+    Card,
+    CardMedia,
 } from "@mui/material";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
@@ -39,32 +34,32 @@ const FooterLayout = () => {
                             </Box>
                         </Grid>
                         <Grid item lg={3}>
-                            </Grid>
+                        </Grid>
                         <Grid item lg={2}>
                             <Box sx={{ my: 5, ml: 5, justifyContent: 'flex-end' }}>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal 500 14px NotoSansThai'}} align='left'>
-                                <AccessTimeIcon fontSize="14" />   Mon - Fri / 8.00 a.m. - 5.00 p.m.
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal 500 14px NotoSansThai' }} align='left'>
+                                    <AccessTimeIcon fontSize="14" />   Mon - Fri / 8.00 a.m. - 5.00 p.m.
                                 </Typography>
                                 <Typography sx={{ color: '#FFFFFF', font: 'normal normal 500 14px NotoSansThai' }} align='left'>
-                                <CallIcon fontSize="14" />   +66 2 689 8705
+                                    <CallIcon fontSize="14" />   +66 2 689 8705
                                 </Typography>
-                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal 500 14px NotoSansThai'}} align='left'>
-                                <EmailIcon fontSize="14" />   kanlaya.loh@wacoal.co.th
+                                <Typography sx={{ color: '#FFFFFF', font: 'normal normal 500 14px NotoSansThai' }} align='left'>
+                                    <EmailIcon fontSize="14" />   kanlaya.loh@wacoal.co.th
                                 </Typography>
                             </Box>
                         </Grid>
                         <Grid item lg={1}>
                             <Box sx={{ my: 4, ml: 5, display: 'flex', justifyContent: 'center' }}>
-                            <CardMedia
-                                sx={{
-                                    width: 80,
-                                    height: 80,
-                                    opacity: 1,
-                                    align:'left'
-                                }}
-                                component="img"
-                                image={logo}
-                            />
+                                <CardMedia
+                                    sx={{
+                                        width: 80,
+                                        height: 80,
+                                        opacity: 1,
+                                        align: 'left'
+                                    }}
+                                    component="img"
+                                    image={logo}
+                                />
                             </Box>
                         </Grid>
                     </Grid>

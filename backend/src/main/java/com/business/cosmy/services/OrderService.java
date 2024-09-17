@@ -20,7 +20,6 @@ import com.business.cosmy.entity.ProductImages;
 import com.business.cosmy.entity.Products;
 import com.business.cosmy.entity.Profile;
 import com.business.cosmy.entity.ShippingAddress;
-import com.business.cosmy.mongoDB.dto.payload.request.ProductRequest;
 import com.business.cosmy.mongoDB.entity.CartItem;
 import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.mongoDB.entity.Product;
@@ -141,6 +140,7 @@ public class OrderService {
             response.setOrderNo(requests.getOrderNo());
             response.setCreateDate(currentDate);
             response.setProducts(requests.getProducts());
+            response.setShipAddress(shipAddress);
             response.setMessage("Order Completed.");
         } catch (Exception e) {
             response.setStatus("Failed");
@@ -231,13 +231,6 @@ public class OrderService {
         }
         cart.setProducts(products);
         return cart;
-    }
-    
-    List<ProductRequest> findOldOrder(String orderNo,Integer customerId){
-    	OrderHead orderHead = orderHeadRepository.findByOrderNoAndCustomerId(orderNo, customerId);
-    	
-		return null;
-    	
     }
 
     //เพิ่มมาสำหรับปุ่ม cancel

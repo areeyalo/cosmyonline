@@ -12,11 +12,11 @@ import React, { useEffect, useState } from "react";
 import { Card } from "reactstrap";
 import { useParams } from "react-router-dom";
 import ProductService from "../../services/ProductService";
-
 import { showLoading, unLoading } from "../../redux/action/loadingAction.js";
 import { useDispatch } from "react-redux";
 import OrderSelect from "../../components/OrderSelect/OrderSelect.jsx";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import Swal from "sweetalert2";
 const ProductDetail = () => {
   const { productId } = useParams();
   const [product, setProduct] = useState({});
@@ -30,11 +30,25 @@ const ProductDetail = () => {
   const [productGroup, setProductGroup] = useState(); 
   const [pages, setPages] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [currentPage, setCurrentPage] = useState(1);
   const [productCupsize, setProductCupsize] = useState([]);
+  const [formData, setFormData] = useState({});
+
+  const checkIfFormIsValid = () => {
+    const hasOnlyEmptyValues = Object.values(formData).every(value => value === '');
+  
+    if (hasOnlyEmptyValues) {
+      return true;
+    }
+  
+    const hasInvalidValues = productCupsize.some(row => {
+      const value = formData[row.cupSizeId];
+      return !(value !== undefined && value !== null && value > 0);
+    });
+  
+    return !hasInvalidValues;
+  };
 
   useEffect(() => {
-    //get product detail
     getProductDetail(productId);
   }, [productId], []);
 
@@ -107,6 +121,18 @@ const ProductDetail = () => {
   }, []);
 
   const handleColorSelect = async (colorCode) => {
+    const isFormValid = checkIfFormIsValid();
+    console.log(isFormValid)
+    if (!isFormValid) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Please enter the quantity',
+        text: 'Please enter the quantity and add the item to the cart',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
+
     setSelectedColor(colorCode);
 
     const selectedImage = product.productImages.find(
@@ -124,19 +150,16 @@ const ProductDetail = () => {
 
     const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
     setImgDetail(sortedImages);
-
-    await ProductService.getProductCupsize(productId,colorCode)
-    .then((result) => {
-        setProductCupsize(result.cupSize);
-        dispatch(unLoading());
-        console.log(result)
-    })
-    .catch((err) => {
-        dispatch(unLoading());
-        console.log(err);
-    });
+    dispatch(showLoading());
+    try {
+      const result = await ProductService.getProductCupsize(productId, colorCode);
+      setProductCupsize(result.cupSize);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      dispatch(unLoading());
+    }
   };
-
 
   const handleImageClick = (filePath) => {
     setFilePath(filePath);
@@ -184,15 +207,15 @@ const ProductDetail = () => {
       </Grid>
       <Grid item lg={6} mt={4}>
         <Box p={3}>
-          <Typography color="primary.main" fontWeight={600} sx={{fontSize: "24px" }}>
+          <Typography color="primary.main" fontWeight={600} sx={{ fontSize: "24px" }}>
             {product.productName}
           </Typography>
-          <Typography color="primary.main" sx={{fontSize: "24px" }}>
+          <Typography color="primary.main" sx={{ fontSize: "24px" }}>
             {product.productDesc}
           </Typography>
           <Typography
             color="primary.main" fontWeight={600}
-            sx={{fontSize: "18px", mt: 3 }}
+            sx={{ fontSize: "18px", mt: 3 }}
           >
             Color
           </Typography>
@@ -233,7 +256,7 @@ const ProductDetail = () => {
                   />
                 )}
               </Button>
-              <Typography color="primary.main" fontWeight={600} sx={{ mt: 1}}>
+              <Typography color="primary.main" fontWeight={600} sx={{ mt: 1 }}>
                 {color.colorCode}
               </Typography>
             </Box>
@@ -244,20 +267,21 @@ const ProductDetail = () => {
             {selectedColor === "" ? "CODE COLOR" : selectedColor}
           </Typography>
         </Box>
-        <Typography color="primary.main" fontWeight={600} sx={{fontSize: "24px", p: 3 }}>
+        <Typography color="primary.main" fontWeight={600} sx={{ fontSize: "24px", p: 3 }}>
           Order
         </Typography>
-        {selectedColor &&(
-        <Box p={3}>
-          <OrderSelect productId={productId} selectedColor={selectedColor} productCupsize = {productCupsize}/>
-        </Box>
+        {selectedColor && (
+          <Box p={3}>
+            <OrderSelect productId={productId} selectedColor={selectedColor} productCupsize={productCupsize} checkIfFormIsValid={checkIfFormIsValid} formData={formData}
+              setFormData={setFormData} />
+          </Box>
         )}
-          {!selectedColor &&(
-        <Box p={3}>
-         <Typography  color="primary.main" fontWeight={600} sx={{fontSize: "32px", mt: 3 }} align="center">
-          Select Color
-        </Typography>
-        </Box>
+        {!selectedColor && (
+          <Box p={3}>
+            <Typography color="primary.main" fontWeight={600} sx={{ fontSize: "32px", mt: 3 }} align="center">
+              Select Color
+            </Typography>
+          </Box>
         )}
       </Grid>
       <Grid item lg={1} mt={4}></Grid>
@@ -283,11 +307,11 @@ const ProductDetail = () => {
               container
               spacing={2}
               alignItems="stretch"
-              mt={1} //ปรับระยะห่างระหว่าง card กับข้อความ you may also like
+              mt={1} 
               justify="space-between"
             >
               {products.length > 0 ? (
-                products.slice(0, 4).map((res) => { // slice to limit to 4 products
+                products.slice(0, 4).map((res) => {
                   let filePath =
                     res.productImages.length > 0
                       ? res.productImages[0].filePath

@@ -1,7 +1,5 @@
 package com.business.cosmy.entity;
 
-import java.math.BigInteger;
-
 import org.hibernate.annotations.FilterDef;
 
 import jakarta.persistence.Column;
