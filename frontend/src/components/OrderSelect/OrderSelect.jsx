@@ -47,7 +47,7 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 }));
 
 const OrderSelect = (props) => {
-    const { productId, selectedColor, productCupsize, checkIfFormIsValid, formData, setFormData } = props;
+    const { productId, selectedColor, productCupsize, formData, setFormData } = props;
     const [customerId, setCustomerId] = useState("");
        
     const dispatch = useDispatch();
@@ -59,20 +59,19 @@ const OrderSelect = (props) => {
     });
 
     useEffect(() => {
-        validateForm();
-    }, [formData, productCupsize]);
-
-    const validateForm = () => {
-        const isValid = checkIfFormIsValid();
-        if (!isValid) {
-            console.log('Form is not valid');
-        } else {
-            console.log('Form is valid');
+        if (selectedColor) {
+          const resetFormData = {};
+          productCupsize.forEach(row => {
+            resetFormData[row.cupSizeId] = ''; 
+          });
+          setFormData(resetFormData);
         }
-    };
+      }, [selectedColor, productCupsize, setFormData]);
 
     const onQtyChange = async () => {
+
         productCupsize.forEach(row => {
+
             const value = document.getElementById(`outlined-required-${row.cupSizeId}`).value;
             newFormData[row.cupSizeId] = value; 
         });
@@ -177,6 +176,11 @@ const OrderSelect = (props) => {
     
                 dispatch(updateCartQuantity(totalQty));
                 dispatch(updateCartSeqNo(maxSeqNo));
+                const resetFormData = {};
+                productCupsize.forEach(row => {
+                  resetFormData[row.cupSizeId] = ''; 
+                });
+                setFormData(resetFormData);
             } catch (error) {
                 console.error('Error handling cart operation:', error);
                 await Swal.fire({

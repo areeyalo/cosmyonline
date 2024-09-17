@@ -16,7 +16,7 @@ import { showLoading, unLoading } from "../../redux/action/loadingAction.js";
 import { useDispatch } from "react-redux";
 import OrderSelect from "../../components/OrderSelect/OrderSelect.jsx";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import Swal from "sweetalert2";
+
 const ProductDetail = () => {
   const { productId } = useParams();
   const [product, setProduct] = useState({});
@@ -32,21 +32,6 @@ const ProductDetail = () => {
   const [pageSize, setPageSize] = useState(20);
   const [productCupsize, setProductCupsize] = useState([]);
   const [formData, setFormData] = useState({});
-
-  const checkIfFormIsValid = () => {
-    const hasOnlyEmptyValues = Object.values(formData).every(value => value === '');
-  
-    if (hasOnlyEmptyValues) {
-      return true;
-    }
-  
-    const hasInvalidValues = productCupsize.some(row => {
-      const value = formData[row.cupSizeId];
-      return !(value !== undefined && value !== null && value > 0);
-    });
-  
-    return !hasInvalidValues;
-  };
 
   useEffect(() => {
     getProductDetail(productId);
@@ -121,19 +106,7 @@ const ProductDetail = () => {
   }, []);
 
   const handleColorSelect = async (colorCode) => {
-    const isFormValid = checkIfFormIsValid();
-    console.log(isFormValid)
-    if (!isFormValid) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'Please enter the quantity',
-        text: 'Please enter the quantity and add the item to the cart',
-        confirmButtonText: 'OK'
-      });
-      return;
-    }
-
-    setSelectedColor(colorCode);
+     setSelectedColor(colorCode);
 
     const selectedImage = product.productImages.find(
       (image) => image.colorCode === colorCode && image.imageHead === 1
@@ -272,8 +245,8 @@ const ProductDetail = () => {
         </Typography>
         {selectedColor && (
           <Box p={3}>
-            <OrderSelect productId={productId} selectedColor={selectedColor} productCupsize={productCupsize} checkIfFormIsValid={checkIfFormIsValid} formData={formData}
-              setFormData={setFormData} />
+            <OrderSelect productId={productId} selectedColor={selectedColor} productCupsize={productCupsize} formData={formData}
+              setFormData={setFormData}/>
           </Box>
         )}
         {!selectedColor && (
