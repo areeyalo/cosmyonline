@@ -14,7 +14,6 @@ import Testy from "../pages/shopping/Testy";
 import ConfirmOrder from "../pages/shopping/ConfirmOrder";
 import NotFound from "../pages/error/NotFound";
 import { useRouteError } from "react-router-dom";
-//import OrderComplete from "../components/StatusOrder/OrderComplete";
 const MainPageDefault = Loadable(lazy(() => import("../pages/MainPage")));
 
 function ErrorPage() {
@@ -69,10 +68,7 @@ const MainRoutes = {
       element: <Testy />,
       errorElement: <ErrorPage />,
     },
-    // {
-    //   path: "ordercomplete",
-    //   element: <OrderComplete />,
-    // },
+    
   ],
 };
 

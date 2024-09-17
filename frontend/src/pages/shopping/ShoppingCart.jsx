@@ -52,6 +52,7 @@ const ShoppingCart = () => {
     const [phone, setPhone] = useState("");
 
     useEffect(() => {
+        console.log(localStorage.getItem("id"));
         setCustomerId(localStorage.getItem("id"));
         setCompanyCode(localStorage.getItem("companyCode"))
     });

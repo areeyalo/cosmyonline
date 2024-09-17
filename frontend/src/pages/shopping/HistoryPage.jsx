@@ -1,3 +1,4 @@
+//สำรอง
 import React, { useEffect, useState } from "react";
 import {
     Box,
@@ -18,7 +19,7 @@ import {
     MenuItem,
     Select,
     InputLabel,
-    FormControl
+    FormControl,
 } from "@mui/material";
 import { styled } from '@mui/material/styles';
 import Table from '@mui/material/Table';
@@ -46,29 +47,22 @@ import { enGB } from 'date-fns/locale';
 import CartsService from "../../services/CartsService";
 import { useDispatch, useSelector } from "react-redux";
 import { unLoading, showLoading } from "../../redux/action/loadingAction";
+import { updateOrderCount } from "../../redux/action/updateOrder";
 
 const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
-    //const customerId = "2";
     const customerId = localStorage.getItem("id");
     console.log("customerId:", customerId);
 
     const [profile, setProfile] = useState([]);
-
     const [pageNo, setPageNo] = useState(1);
-    // const pageSize = 10;
     const [totalCount, setTotalCount] = useState(0);
-
-    // const [pages, setPages] = useState(1);
     const [pageSize, setPageSize] = useState(5);
-    // const[currentPage, setCurrentPage] = useState(1);
-
-    //const [searchDate, setSearchDate] = useState('');
     const [searchStartDate, setSearchStartDate] = useState('');
     const [searchEndDate, setSearchEndDate] = useState('');
-    const [searchOrderNo, setSearchOrderNo] = useState('');
+    const [searchData, setSearchData] = useState('');
     const cartQuantity = useSelector((state) => state.cart.quantity);
     const dispatch = useDispatch();
 
@@ -97,7 +91,6 @@ const HistoryPage = () => {
             if (response) {
                 console.log("Fetched Profile Data:", response); // ดูข้อมูลที่ได้จาก API
                 setProfile(response.data); // ตั้งค่า Profile
-                // console.log("profile data:", profile);
             } else {
                 console.log("No profile data found for customerId:", customerId);
             }
@@ -114,6 +107,8 @@ const HistoryPage = () => {
             console.log("Fetched data:", response); // เพิ่มการ log ข้อมูลที่ได้
             setRows(response);
             setTotalCount(response.length);
+            dispatch(updateOrderCount(response.length));  // เก็บข้อมูลใน Redux
+            console.log(response.length);
         } catch (error) {
             console.error("Error fetching data:", error);
         } finally {
@@ -144,12 +139,10 @@ const HistoryPage = () => {
 
                 if (response.status === 200) {
                     Swal.fire("Deleted!", "Your order has been canceled.", "success");
-                    // Refresh data or update state here
                     fetchData();
                 } else {
                     Swal.fire("Error", "Failed to cancel the order. Please try again.", "error");
                 }
-                //return response;
 
             }
         } catch (error) {
@@ -196,7 +189,7 @@ const HistoryPage = () => {
 
         if (startDate > endDate) {
             alert("Start date must not be greater than End date.");
-            //return []; 
+
         }
     }
 
@@ -217,9 +210,12 @@ const HistoryPage = () => {
 
         const matchesStartDate = !startDate || orderDate >= startDate;
         const matchesEndDate = !endDate || orderDate <= endDate;
-        const matchesOrderNo = searchOrderNo === '' || row.orderNo.includes(searchOrderNo);
+        const matchesSearchData = searchData === '' ||
+            row.orderNo.includes(searchData) ||
+            row.companyName.includes(searchData) ||
+            row.custNameEn.includes(searchData);
 
-        return matchesFilter && matchesStartDate && matchesEndDate && matchesOrderNo;
+        return matchesFilter && matchesStartDate && matchesEndDate && matchesSearchData;
     });
     const paginatedRows = filteredRows.slice((pageNo - 1) * pageSize, pageNo * pageSize);
 
@@ -290,7 +286,7 @@ const HistoryPage = () => {
                                 text: "ดำเนินการเสร็จสิ้น!",
                                 confirmButtonText: "OK",
                             }).then((result) => {
-                                if (result.isConfirmed) {      
+                                if (result.isConfirmed) {
                                     window.location.href = `/shoppingcart`;
                                 }
                             });
@@ -371,6 +367,9 @@ const HistoryPage = () => {
                                 </Box>
                                 <Box sx={{ my: 3 }}>
                                     <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{profile.location}</Typography>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{profile.district}</Typography>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{profile.province}</Typography>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{profile.postCode}</Typography>
                                 </Box>
                                 <Box sx={{ my: 3 }}>
                                     <Typography sx={{ color: '#254151', font: 'normal normal bold 16px NotoSansThai' }}>{profile.phoneNo}</Typography>
@@ -472,8 +471,6 @@ const HistoryPage = () => {
 
                 {/* Search Bar */}
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
-                    {/* <Typography sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', border:2, borderColor:'grey', ml:5}}>Search by Date Created
-                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', ml:5}}> */}
                     <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
                         <LocalizationProvider dateAdapter={AdapterDateFns} locale={enGB}>
                             <DatePicker
@@ -491,52 +488,8 @@ const HistoryPage = () => {
                             />
                         </LocalizationProvider>
                     </Box>
-                    {/* <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', mr: 5 }}>
-                        <TextField
-                            label="Search by Order ID"
-                            value={searchOrderNo}
-                            onChange={(e) => setSearchOrderNo(e.target.value)}
-
-                            variant="outlined"
-                        />
-
-                    </Box> */}
-
                 </Box>
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
-                    {/* <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
-                        <TextField
-                            label="Search by Order ID"
-                            value={searchOrderNo}
-                            onChange={(e) => setSearchOrderNo(e.target.value)}
-
-                            variant="outlined"
-                        />
-
-                    </Box>
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3, ml: 5 }}>
-                        <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 5 }}>
-                            <InputLabel>Items per page</InputLabel>
-                            <Select
-                                label="Items per page"
-                                value={pageSize}
-                                onChange={handlePageSizeChange}
-                            >
-                                <MenuItem value={5}>5</MenuItem>
-                                <MenuItem value={10}>10</MenuItem>
-                                <MenuItem value={20}>20</MenuItem>
-                            </Select>
-                        </FormControl>
-                        {/* <Pagination
-                            count={Math.ceil(filteredRows.length / pageSize)}
-                            page={pageNo}
-                            onChange={handlePageChange}
-                            color="primary"
-                            sx={{ mr: 3 }}
-                        />
-                        </box> */}
-
-
                     <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 3, ml: 1 }}>
                         <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
                             <InputLabel>Items per page</InputLabel>
@@ -553,19 +506,18 @@ const HistoryPage = () => {
 
                     </Box>
 
-                    <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', mr: 5 }}>
-                        <TextField
-                            label="Search by Order ID"
-                            value={searchOrderNo}
-                            onChange={(e) => setSearchOrderNo(e.target.value)}
+                    <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', mr:4 }}>
+                            <TextField
+                                label="Search Data"
+                                value={searchData}
+                                onChange={(e) => setSearchData(e.target.value)}
+                                variant="outlined"
+                            />
 
-                            variant="outlined"
-                        />
-
+                        </Box>
                     </Box>
-
                 </Box>
-
 
                 <Box p={5}>
                     {loading ? (
@@ -577,6 +529,8 @@ const HistoryPage = () => {
                                     <TableRow>
                                         <StyledTableCell align="center">#</StyledTableCell>
                                         <StyledTableCell align="left">Order ID</StyledTableCell>
+                                        <StyledTableCell align="left">Company name</StyledTableCell>
+                                        <StyledTableCell align="left">User name</StyledTableCell>
                                         <StyledTableCell align="left">Date Created</StyledTableCell>
                                         <StyledTableCell align="left">Total (฿)</StyledTableCell>
                                         <StyledTableCell align="center">Total QTY</StyledTableCell>
@@ -626,6 +580,8 @@ const HistoryPage = () => {
                                                         {index + 1}
                                                     </StyledTableCell>
                                                     <StyledTableCell align="left">{row.orderNo}</StyledTableCell>
+                                                    <StyledTableCell align="left">{row.companyName}</StyledTableCell>
+                                                    <StyledTableCell align="left">{row.custNameEn}</StyledTableCell>
                                                     <StyledTableCell align="left">{formatDate(row.createdDate)}</StyledTableCell>
                                                     <StyledTableCell align="right">{formatCurrency(row.amount)}</StyledTableCell>
                                                     <StyledTableCell align="right">{row.totalQTY}</StyledTableCell>
@@ -674,7 +630,7 @@ const HistoryPage = () => {
                                                                 Cancel
                                                             </Button>
                                                         )}
-                                                        {row.stepId === 99 && (
+                                                        {row.stepId === 99 && row.custId === customerId && (
                                                             <Button
                                                                 variant="contained"
                                                                 color="primary"
@@ -725,18 +681,7 @@ const HistoryPage = () => {
                 </Box>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1, ml: 5 }}>
-                    {/* <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
-                        <InputLabel>Items per page</InputLabel>
-                        <Select
-                            label="Items per page"
-                            value={pageSize}
-                            onChange={handlePageSizeChange}
-                        >
-                            <MenuItem value={5}>5</MenuItem>
-                            <MenuItem value={10}>10</MenuItem>
-                            <MenuItem value={20}>20</MenuItem>
-                        </Select>
-                    </FormControl> */}
+ 
                     <Pagination
                         count={Math.ceil(filteredRows.length / pageSize)}
                         page={pageNo}

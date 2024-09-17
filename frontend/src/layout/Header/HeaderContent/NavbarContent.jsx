@@ -47,6 +47,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import TokenService from "../../../services/TokenService";
 import { updateCartQuantity, updateCartSeqNo } from "../../../redux/action/updateCart";
+import { updateOrderCount } from "../../../redux/action/updateOrder"; // Import action เพื่ออัปเดตจำนวนออเดอร์
+import OrderHistoryService from "../../../services/OrderHistoryService";
+
 
 const NavbarContent = (props) => {
   const dispatch = useDispatch();
@@ -54,17 +57,33 @@ const NavbarContent = (props) => {
   const [open, setOpen] = React.useState(false);
   const drawerWidth = 240;
   const quantity = useSelector((state) => state.cart.quantity);
+  console.log("Quantity : ", quantity);
+  const orderCount = useSelector((state) => state.order.orderCount); // ใช้ Redux เพื่อเก็บจำนวนออเดอร์
+  console.log("Order Count from Redux:", orderCount)
 
   useEffect(() => {
     setCustomerId(localStorage.getItem("id"));
-  });
-
-  useEffect(() => {
-    if(customerId){
-    getProductList(customerId);
+    let customer_id = localStorage.getItem("id");
+    console.log(customer_id);
+    if(customer_id){
+      getProductList(customer_id);
+      fetchData(customer_id);
+     
     }
-  });
+  }, []);
 
+  const fetchData = async (customerId) => {
+    try {
+        const response = await OrderHistoryService.findByCustomerId(customerId);
+        console.log("Fetched data:", response); // เพิ่มการ log ข้อมูลที่ได้
+        dispatch(updateOrderCount(response.length));  // เก็บข้อมูลใน Redux
+        console.log(response.length);
+    } catch (error) {
+        console.error("Error fetching data:", error);
+    } finally {
+
+    }
+};
   const getProductList = async (customerId) => {
     dispatch(showLoading());
     await CartsService.getCarts(customerId).then((res) => {
@@ -289,7 +308,7 @@ const NavbarContent = (props) => {
               href="/history"
             >
               <Badge
-                badgeContent={4}
+                badgeContent={orderCount > 99 ? '99+' : orderCount}
                 color="error"
                 anchorOrigin={{
                   vertical: "bottom",

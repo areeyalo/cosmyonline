@@ -27,7 +27,7 @@ const ProductDetail = () => {
   const [imgDetail, setImgDetail] = useState([]);
   const dispatch = useDispatch();
 
-  const [productGroup, setProductGroup] = useState(); //เก็บค่า productGroup
+  const [productGroup, setProductGroup] = useState(); 
   const [pages, setPages] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [currentPage, setCurrentPage] = useState(1);
@@ -40,15 +40,15 @@ const ProductDetail = () => {
 
   useEffect(() => {
     getProductList(0, pageSize, "productName", productGroup);
-  }, [pageSize, productGroup]); //หาตามหน้า ตามประเภท
+  }, [pageSize, productGroup]); 
 
   const getProductDetail = async (productId) => {
     dispatch(showLoading());
     await ProductService.getProductDetail(productId)
       .then((result) => {
         setProduct(result);
-        console.log(result); //แสดง result ออกมาดู
-        setProductGroup(result.productTypeId); //เอา productTypeId ที่อยู่ใน result มาเซ็ทค่าใน setProductGroup --> productGroup มีประเภทตาม productId นั้น ๆ
+        console.log(result);
+        setProductGroup(result.productTypeId); 
         setColors(result.productColors);
         dispatch(unLoading());
 
@@ -291,12 +291,12 @@ const ProductDetail = () => {
                   let filePath =
                     res.productImages.length > 0
                       ? res.productImages[0].filePath
-                      : "../assets/images/products/noimage.jpg";                               //แก้ไขตรงนี้ที่ทำให้ card noimage เหมือนหน้าแรก โดยการเพิ่มจุด 1 จุดนำหน้า slash
+                      : "../assets/images/products/noimage.jpg";      
                   let minPrice = `${res.currencyCode}${res.minPrice}`;
                   let maxPrice =
                     res.minPrice === res.maxPrice ? "" : ` - ${res.currencyCode}${res.maxPrice}`;
                   let priceText = minPrice + maxPrice;
-                  let pathLocation = `product/${res.productId}`;
+                  let pathLocation = `${res.productId}`;
                   return (
                     <Grid
                       item
