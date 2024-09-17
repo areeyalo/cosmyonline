@@ -81,16 +81,15 @@ const HistoryDetail = () => {
 
     useEffect(() => {
         if (customerId) {
-            getOrderByOrderNo(customerId, orderId);
+            getOrderByOrderNo(orderId);
             getProfileByCustomerId(customerId);
             getOrderShippingAddressByOrderNo(orderId);
         }
     }, [customerId, orderId]);
 
-    const getOrderByOrderNo = async (customerId, orderId) => {
+    const getOrderByOrderNo = async (orderId) => {
         dispatch(showLoading());
         await OrderService.getOrderByOrderNo(
-            customerId,
             orderId
         ).then((res) => {
             setCarts(res.data);

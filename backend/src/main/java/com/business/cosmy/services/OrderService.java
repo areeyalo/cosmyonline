@@ -156,10 +156,9 @@ public class OrderService {
     	return  orderHeadRepository.findAll();
     }
     
-    public Carts findOrderInCarts(Integer customerId, String orderNo) {
-        Profile profile = profileRepository.findProfileByCustId(customerId);
-        OrderHead orderHead = orderHeadRepository.findByOrderNoAndCustomerId(orderNo, customerId);
-        
+    public Carts findOrderInCarts(String orderNo) {
+        OrderHead orderHead = orderHeadRepository.findByOrderNo(orderNo);
+        Profile profile = profileRepository.findProfileByCustId(orderHead.getCustomerId());
         Carts cart = new Carts();
         cart.setCustomerId(orderHead.getCustomerId());
         cart.setCompanyCode(profile.getCompanyCodeMember() != null ? profile.getCompanyCodeMember() : profile.getCompanyCode());
