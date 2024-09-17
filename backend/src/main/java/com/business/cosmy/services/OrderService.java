@@ -13,6 +13,7 @@ import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
+
 import com.business.cosmy.entity.OrderShippingAddress;
 import com.business.cosmy.entity.ProductCupSize;
 import com.business.cosmy.entity.ProductImages;
@@ -32,6 +33,8 @@ import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.ProfileRepository;
 import com.business.cosmy.repositories.ShippingAddressRepository;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
+import com.business.cosmy.repositories.jdbc.OrderHistoryRepositoryJdbc;;
+
 
 @Service
 public class OrderService {
@@ -56,13 +59,15 @@ public class OrderService {
     
     @Autowired
     private ProductRepositoryJdbc productRepositoryJdbc;
+
+    @Autowired
+    private OrderHistoryRepositoryJdbc orderHistoryRepositoryJdbc;
     
     @Autowired
     private ShippingAddressRepository shippingAddressRepository;
     
     @Autowired
     private OrderShippingAddressRepository orderShippingAddressRepository;
-    
     
     public OrderResponse createOrder(Integer shipNo,Carts requests) {
     	 OrderResponse response = new OrderResponse();
@@ -242,16 +247,10 @@ public class OrderService {
         }
       
     }
-    
-    // public void flagDelete (String orderNo, Integer flag_del) {
-    //     OrderHead orderHead = new OrderHead();
-    //     orderHead.setOrderNo(orderNo);
-    //     orderHead.setStepId(flag_del);
-    //     orderHeadRepository.save(orderHead);
-    // }
-    
+
     public OrderShippingAddress findByOrderNo(String orderNo) {
     	return orderShippingAddressRepository.findByOrderNo(orderNo);
     }
  
+
 }

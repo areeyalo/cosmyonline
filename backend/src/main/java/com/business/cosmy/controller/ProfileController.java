@@ -53,16 +53,5 @@ public class ProfileController {
     	ShippingAddress response = profileSerivce.saveOrUpdateShippingAddress(customerId,shippingAddress);
         return ResponseEntity.ok(response);
     }
-
-    // //สำหรับgetข้อมูลใน CM_PROFILE
-    // @GetMapping("/get/profile/{customerId}")
-    // public ResponseEntity<Profile> getCMProfileByCustomerId(@PathVariable Integer customerId)throws ResourceNotFoundException {
-    // 	Profile product = profileSerivce.findCMProfileByCustomerId(customerId);
-    //     if (product != null)
-    //         return ResponseEntity.ok(product);
-    //     else
-    //         throw new ResourceNotFoundException("Profile Not Found", HttpStatus.NO_CONTENT);
-
-    // }
     
 }

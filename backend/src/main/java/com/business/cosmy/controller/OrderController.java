@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
 import com.business.cosmy.entity.OrderHead;
 import com.business.cosmy.entity.OrderShippingAddress;
@@ -71,16 +70,6 @@ public class OrderController {
             return new ResponseEntity<>("Error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
-
-    // @PutMapping("/{orderNo}")
-    // public ResponseEntity<OrderHead> flagDelete() {
-	// 	List<OrderHead> response = orderService.findByOrderHead();
-    //     if (response != null) {
-    //         return new ResponseEntity<>(response, HttpStatus.OK);
-    //     } else {
-    //         return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
-    //     }
-    // }
     
 	@GetMapping("/shippingAddress/{orderNo}")
 	public ResponseEntity<OrderShippingAddress> getOrderShippingAddressByOrderNo(@PathVariable("orderNo") String orderNo) {

@@ -27,7 +27,7 @@ const ProductDetail = () => {
   const [imgDetail, setImgDetail] = useState([]);
   const dispatch = useDispatch();
 
-  const [productGroup, setProductGroup] = useState();
+  const [productGroup, setProductGroup] = useState(); 
   const [pages, setPages] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [productCupsize, setProductCupsize] = useState([]);
@@ -54,14 +54,15 @@ const ProductDetail = () => {
 
   useEffect(() => {
     getProductList(0, pageSize, "productName", productGroup);
-  }, [pageSize, productGroup]);
+  }, [pageSize, productGroup]); 
 
   const getProductDetail = async (productId) => {
     dispatch(showLoading());
     await ProductService.getProductDetail(productId)
       .then((result) => {
         setProduct(result);
-        setProductGroup(result.productTypeId);
+        console.log(result);
+        setProductGroup(result.productTypeId); 
         setColors(result.productColors);
         dispatch(unLoading());
 
@@ -314,12 +315,12 @@ const ProductDetail = () => {
                   let filePath =
                     res.productImages.length > 0
                       ? res.productImages[0].filePath
-                      : "../assets/images/products/noimage.jpg";   
+                      : "../assets/images/products/noimage.jpg";      
                   let minPrice = `${res.currencyCode}${res.minPrice}`;
                   let maxPrice =
                     res.minPrice === res.maxPrice ? "" : ` - ${res.currencyCode}${res.maxPrice}`;
                   let priceText = minPrice + maxPrice;
-                  let pathLocation = `product/${res.productId}`;
+                  let pathLocation = `${res.productId}`;
                   return (
                     <Grid
                       item

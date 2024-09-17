@@ -141,39 +141,6 @@ public class CartsService {
     // เพิ่มมา
     public List<OrderHistoryDTO> findByCustomerId(Integer customerId, String companyCode) {
         return orderHistoryRepositoryJdbc.findByCustomerId(customerId,companyCode);
-    // public List<OrderHistoryDTO> findByCustomerId(Integer customerId) {
-    //     return orderHistoryRepositoryJdbc.findByCustomerId(customerId);
-        // List<Carts> carts = cartsRepository.findCartsByCustomerIdAndFlagDel(customerId, "0");
-        // List<OrderHistoryDTO> orderHistory = new ArrayList<>();
-
-        // for (Carts cart : carts) {
-        //     for (Product product : cart.getProducts()) {
-        //         for (ProductDetail detail : product.getProductDetails()) {
-        //             for (CartItem item : detail.getItems()) {
-        //                 OrderHistoryDTO dto = new OrderHistoryDTO();
-        //                 dto.setCustId(cart.getCustomerId().toString());
-        //                 dto.setOrderNo(cart.getOrderNo());
-        //                 dto.setCreatedDate(cart.getCreateDate());
-        //                 dto.setProductName(product.getProductName());
-        //                 dto.setReqQty(item.getReqQty());
-
-        //                 // Convert Double to BigDecimal for price
-        //                 BigDecimal priceBigDecimal = BigDecimal.valueOf(item.getPrice());
-        //                 dto.setPrice(priceBigDecimal);
-
-        //                 // Calculate amount
-        //                 BigDecimal amount = priceBigDecimal.multiply(BigDecimal.valueOf(item.getReqQty()));
-        //                 dto.setAmount(amount);
-
-        //                 dto.setStepId(cart.getStepId());
-
-        //                 orderHistory.add(dto);
-        //             }
-        //         }
-        //     }
-        // }
-
-        // return orderHistory;
     }
 
     public Carts addItem(Integer customerId, BigInteger productId, String color, List<ItemRequest> itemRequests) {
