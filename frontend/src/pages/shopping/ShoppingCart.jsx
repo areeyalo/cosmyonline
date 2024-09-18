@@ -66,6 +66,7 @@ const ShoppingCart = () => {
     const handleCloseShippingAddress = () => setOpen(false);
     const handleOpenNewAddress = () => setOpenNewAddress(true);
     const handleCloseNewAddress = () => {
+        setIsSubmitted(false);
         setOpenNewAddress(false)
         setShipNo('');
         setShipAddress('');
@@ -421,7 +422,7 @@ const ShoppingCart = () => {
                                             error={isSubmitted && !shipAddress}
                                             helperText={isSubmitted && !shipAddress ? "กรุณากรอก ที่อยู่" : ""}
                                             onChange={(e) => setShipAddress(e.target.value)}
-                                            inputProps={{ maxLength: 100 }} 
+                                            inputProps={{ maxLength: 200 }} 
                                         />
                                         <FormHelperText sx={{ color: '#254151' }}>Example: 132 ซอย เจริญราษฎร์ 7 แขวงบางโคล่</FormHelperText>
                                         <br></br>
@@ -435,7 +436,7 @@ const ShoppingCart = () => {
                                             error={isSubmitted && !shipDistrict}
                                             helperText={isSubmitted && !shipDistrict ? "กรุณากรอก เขต" : ""}
                                             onChange={(e) => setShipDistrict(e.target.value)}
-                                            inputProps={{ maxLength: 50 }} 
+                                            inputProps={{ maxLength: 200 }} 
                                         />
                                         <FormHelperText sx={{ color: '#254151' }}>Example: เขตบางคอแหลม</FormHelperText>
                                         <br></br>
@@ -449,7 +450,7 @@ const ShoppingCart = () => {
                                             error={isSubmitted && !shipProvince}
                                             helperText={isSubmitted && !shipProvince ? "กรุณากรอก จังหวัด" : ""}
                                             onChange={(e) => setShipProvince(e.target.value)}
-                                            inputProps={{ maxLength: 50 }} 
+                                            inputProps={{ maxLength: 200 }} 
                                         />
                                         <FormHelperText sx={{ color: '#254151' }}>Example: กรุงเทพมหานคร</FormHelperText>
                                         <br></br>
@@ -481,13 +482,8 @@ const ShoppingCart = () => {
                                             required
                                             error={isSubmitted && !phone}
                                             helperText={isSubmitted && !phone ? "กรุณากรอก เบอร์ติดต่อ" : ""}
-                                            onChange={(e) => {
-                                                const input = e.target.value;
-                                                if (/^\d{0,10}$/.test(input)) {
-                                                  setPhone(input);
-                                                }
-                                              }}
-                                              inputProps={{ maxLength: 10 }} 
+                                            onChange={(e) => setPhone(e.target.value)}
+                                              inputProps={{ maxLength: 20 }} 
                                         />
                                         <FormHelperText sx={{ color: '#254151' }}>Example: 0123456789</FormHelperText>
                                     </Box>
