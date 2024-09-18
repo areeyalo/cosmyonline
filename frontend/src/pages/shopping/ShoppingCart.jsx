@@ -12,7 +12,7 @@ import {
     Divider,
     Card,
     CardContent,
-    Alert
+    FormHelperText
 } from "@mui/material";
 import OrderDetail from "../../components/OrderDetail/OrderDetail";
 import OrderSummary from "../../components/OrderSummary/OrderSummary";
@@ -60,20 +60,24 @@ const ShoppingCart = () => {
     const [carts, setCarts] = useState('');
     const [open, setOpen] = useState(false);
     const [openNewAddress, setOpenNewAddress] = useState(false);
-    const [openExample, setOpenExample] = useState(false);
     const [profile, setProfile] = useState("");
 
     const handleOpenShippingAddress = () => setOpen(true);
     const handleCloseShippingAddress = () => setOpen(false);
     const handleOpenNewAddress = () => setOpenNewAddress(true);
-    const handleCloseNewAddress = () => setOpenNewAddress(false);
-    const handleOpenExample = () => setOpenExample(true);
-    const handleCloseExample = () => setOpenExample(false);
+    const handleCloseNewAddress = () => {
+        setOpenNewAddress(false)
+        setShipNo('');
+        setShipAddress('');
+        setShipDistrict('');
+        setShipProvince('');
+        setShipPostcode('');
+        setPhone('');
+    };
 
     const dispatch = useDispatch();
-    const [selectedOption, setSelectedOption] = useState('');
+    const [selectedOption, setSelectedOption] = useState('companyProfile');
     const [selectedAddress, setSelectedAddress] = useState(null);
-
     const [shippingAddress, setShippingAddress] = useState("");
     const [shipNo, setShipNo] = useState("");
     const [shipAddress, setShipAddress] = useState("");
@@ -81,9 +85,9 @@ const ShoppingCart = () => {
     const [shipProvince, setShipProvince] = useState("");
     const [shipPostcode, setShipPostcode] = useState("");
     const [phone, setPhone] = useState("");
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
     useEffect(() => {
-        console.log(localStorage.getItem("id"));
         setCustomerId(localStorage.getItem("id"));
         setCompanyCode(localStorage.getItem("companyCode"))
     });
@@ -100,7 +104,6 @@ const ShoppingCart = () => {
     }, [companyCode]);
 
     const handleEditAddress = (address) => {
-        setSelectedAddress(address);
         setShipNo(address.shipNo);
         setShipAddress(address.shipAddress);
         setShipDistrict(address.shipDistrict);
@@ -108,7 +111,6 @@ const ShoppingCart = () => {
         setShipPostcode(address.shipPostcode);
         setPhone(address.shipPhone);
         setOpenNewAddress(true);
-        setOpenExample(true);
     };
 
     const handleRadioChange = (event) => {
@@ -161,7 +163,7 @@ const ShoppingCart = () => {
     const getShippingAddressByCompanyCodeAndFlag = async (companyCode) => {
         dispatch(showLoading());
         await ProfileService.getShippingAddressByCompanyCodeAndFlag(
-            companyCode,"0"
+            companyCode, "0"
         ).then((res) => {
             setShippingAddress(res.data);
             console.log(res.data)
@@ -181,9 +183,9 @@ const ShoppingCart = () => {
             confirmButtonText: "Save",
             denyButtonText: `Don't save`,
         }).then(async (result) => {
-            if (result.isConfirmed) { 
+            if (result.isConfirmed) {
                 let shipNo;
-                if(!selectedOption){
+                if (!selectedOption) {
                     Swal.fire({
                         icon: "warning",
                         title: "Warning",
@@ -194,57 +196,64 @@ const ShoppingCart = () => {
                             dispatch(unLoading());
                         }
                     });
-                }else{
-                if (selectedOption === 'other') {
-                    shipNo = selectedAddress.shipNo;
                 } else {
-                    try {
-                        dispatch(showLoading());
-                        const res = await ProfileService.getShippingAddressByCompanyCodeAndFlag(companyCode, "1");
-                        const response = res.data;
-                        shipNo = response[0].shipNo;
-                        dispatch(unLoading());
-                    } catch (err) {
-                        console.error("Error fetching shipping address:", err);
-                        Swal.fire("Failed to fetch shipping address", "", "error");
-                        dispatch(unLoading());
-                        return;
+                    if (selectedOption === 'other') {
+                        shipNo = selectedAddress.shipNo;
+                    } else {
+                        try {
+                            dispatch(showLoading());
+                            const res = await ProfileService.getShippingAddressByCompanyCodeAndFlag(companyCode, "1");
+                            const response = res.data;
+                            shipNo = response[0].shipNo;
+                            dispatch(unLoading());
+                        } catch (err) {
+                            console.error("Error fetching shipping address:", err);
+                            Swal.fire("Failed to fetch shipping address", "", "error");
+                            dispatch(unLoading());
+                            return;
+                        }
+                    }
+
+                    if (shipNo) {
+                        try {
+                            dispatch(showLoading());
+                            const res = await OrderService.createOrder(shipNo, carts);
+                            const order = res.data;
+
+                            await CartsService.updateCart(customerId, carts.orderNo);
+
+                            localStorage.setItem('orderDetails', JSON.stringify(order));
+                            console.log('Order stored in localStorage:', order);
+                            dispatch(unLoading());
+                            window.location.href = `/shoppingcart/confirm/status/${order.status}`;
+                        } catch (err) {
+                            console.error("Error creating order:", err);
+                            Swal.fire("Failed to create order", "", "error");
+                        } finally {
+                            dispatch(unLoading());
+                        }
                     }
                 }
-    
-                if (shipNo) {
-                    try {
-                        dispatch(showLoading());
-                        const res = await OrderService.createOrder(shipNo, carts);
-                        const order = res.data;
-    
-                        await CartsService.updateCart(customerId, carts.orderNo);
-    
-                        localStorage.setItem('orderDetails', JSON.stringify(order));
-                        console.log('Order stored in localStorage:', order);
-                        dispatch(unLoading());
-                        window.location.href = `/shoppingcart/confirm/status/${order.status}`;
-                    } catch (err) {
-                        console.error("Error creating order:", err);
-                        Swal.fire("Failed to create order", "", "error");
-                    } finally {
-                        dispatch(unLoading());
-                    }
-                }
-            }
             } else if (result.isDenied) {
                 Swal.fire("Order was not saved", "", "info");
             }
         });
     };
-    
+
     const handleSelectAddress = (address) => {
         setSelectedAddress(address);
-        setOpen(false);  
+        setOpen(false);
     };
     console.log(selectedAddress)
 
     const handleSaveOrUpdate = async () => {
+
+        setIsSubmitted(true);
+
+        if (!shipAddress || !shipDistrict || !shipProvince || !shipPostcode || !phone) {
+            return;
+        }
+
         setOpenNewAddress(false);
         setOpen(false);
         const confirmation = await Swal.fire({
@@ -266,24 +275,26 @@ const ShoppingCart = () => {
                     shipPhone: phone,
                     companyCode,
                 };
-    
+
                 if (shipNo !== null) {
                     body.shipNo = shipNo;
                 }
-    
+
                 console.log(companyCode);
-    
+
                 await ProfileService.saveOrUpdateShippingAddress(customerId, body).then((res) => {
+                    setSelectedAddress(res.data)
                     dispatch(unLoading());
                 });
-    
+
                 await Swal.fire({
                     title: "Saved!",
                     icon: "success",
                     confirmButtonText: "OK",
                 });
-    
-                window.location.reload();
+
+            await getShippingAddressByCompanyCodeAndFlag(companyCode);
+
             } catch (err) {
                 Swal.fire("Error!", "", "error");
                 console.log(err);
@@ -384,7 +395,6 @@ const ShoppingCart = () => {
                                     <Box sx={{ mt: 5, textAlign: 'center' }}>
                                         <Button onClick={() => {
                                             handleOpenNewAddress();
-                                            handleOpenExample();
                                         }} variant="contained" color="primary" sx={{ width: '600px' }}>
                                             Add New Address
                                         </Button>
@@ -402,54 +412,84 @@ const ShoppingCart = () => {
                                         </Typography>
                                         <br></br>
                                         <TextField
-                                            sx={textFieldStyles.container}
                                             label="Ship Address"
                                             color="secondary"
                                             fullWidth
                                             focused
                                             value={shipAddress}
+                                            required
+                                            error={isSubmitted && !shipAddress}
+                                            helperText={isSubmitted && !shipAddress ? "กรุณากรอก ที่อยู่" : ""}
                                             onChange={(e) => setShipAddress(e.target.value)}
+                                            inputProps={{ maxLength: 100 }} 
                                         />
-
+                                        <FormHelperText sx={{ color: '#254151' }}>Example: 132 ซอย เจริญราษฎร์ 7 แขวงบางโคล่</FormHelperText>
+                                        <br></br>
                                         <TextField
-                                            sx={textFieldStyles.container}
                                             label="District"
                                             color="secondary"
                                             fullWidth
                                             focused
                                             value={shipDistrict}
+                                            required
+                                            error={isSubmitted && !shipDistrict}
+                                            helperText={isSubmitted && !shipDistrict ? "กรุณากรอก เขต" : ""}
                                             onChange={(e) => setShipDistrict(e.target.value)}
+                                            inputProps={{ maxLength: 50 }} 
                                         />
-
+                                        <FormHelperText sx={{ color: '#254151' }}>Example: เขตบางคอแหลม</FormHelperText>
+                                        <br></br>
                                         <TextField
-                                            sx={textFieldStyles.container}
                                             label="Province"
                                             color="secondary"
                                             fullWidth
                                             focused
                                             value={shipProvince}
+                                            required
+                                            error={isSubmitted && !shipProvince}
+                                            helperText={isSubmitted && !shipProvince ? "กรุณากรอก จังหวัด" : ""}
                                             onChange={(e) => setShipProvince(e.target.value)}
+                                            inputProps={{ maxLength: 50 }} 
                                         />
-
+                                        <FormHelperText sx={{ color: '#254151' }}>Example: กรุงเทพมหานคร</FormHelperText>
+                                        <br></br>
                                         <TextField
-                                            sx={textFieldStyles.container}
                                             label="Postcode"
                                             color="secondary"
                                             fullWidth
                                             focused
                                             value={shipPostcode}
-                                            onChange={(e) => setShipPostcode(e.target.value)}
+                                            required
+                                            error={isSubmitted && !shipPostcode}
+                                            helperText={isSubmitted && !shipPostcode ? "กรุณากรอก รหัสไปรษณีย์" : ""}
+                                            onChange={(e) => {
+                                                const input = e.target.value;
+                                                if (/^\d{0,10}$/.test(input)) {
+                                                    setShipPostcode(input);
+                                                  }
+                                            }}
+                                            inputProps={{ maxLength: 5 }} 
                                         />
-
+                                        <FormHelperText sx={{ color: '#254151' }}>Example: 10120</FormHelperText>
+                                        <br></br>
                                         <TextField
-                                            sx={textFieldStyles.container}
                                             label="Phone"
                                             color="secondary"
                                             fullWidth
                                             focused
                                             value={phone}
-                                            onChange={(e) => setPhone(e.target.value)}
+                                            required
+                                            error={isSubmitted && !phone}
+                                            helperText={isSubmitted && !phone ? "กรุณากรอก เบอร์ติดต่อ" : ""}
+                                            onChange={(e) => {
+                                                const input = e.target.value;
+                                                if (/^\d{0,10}$/.test(input)) {
+                                                  setPhone(input);
+                                                }
+                                              }}
+                                              inputProps={{ maxLength: 10 }} 
                                         />
+                                        <FormHelperText sx={{ color: '#254151' }}>Example: 0123456789</FormHelperText>
                                     </Box>
                                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
                                         <Button onClick={handleCloseNewAddress} variant="contained" color="primary" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai' }}>
@@ -458,97 +498,6 @@ const ShoppingCart = () => {
                                         <Button onClick={handleSaveOrUpdate} variant="contained" color="primary" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai' }}>
                                             Save
                                         </Button>
-                                    </Box>
-                                </Box>
-                            </Modal>
-                            <Modal open={openExample} onClose={handleCloseExample}>
-                                <Box sx={modalBoxStyles.container}>
-                                    <Box
-                                        p={4}
-                                        component="form"
-                                    >
-                                        <Box>
-                                            <Alert
-                                                icon={false}
-                                                severity="info"
-                                                sx={{
-                                                    backgroundColor: "#F1F1F1",
-                                                    borderRadius: "15px 15px 15px 15px",
-                                                    display: "flex",
-                                                    justifyContent: "center", //จัดแกน x
-                                                    alignItems: "center", //จัดแกน y
-                                                    mr: 5,
-                                                    ml: 5,
-                                                }}
-                                            >
-                                                <Typography
-                                                    sx={{
-                                                        color: "orange",
-                                                        font: "bold 24px NotoSansThai",
-                                                        mt: 1,
-                                                        padding: "5px"
-
-                                                    }}
-                                                    align="left"
-                                                >
-                                                    NOTE
-                                                    <Typography sx={{
-                                                        color: "#003F51",
-                                                        font: "normal 18px NotoSansThai",
-                                                        padding: "5px"
-
-                                                    }}>Example for Add New Shipping Address</Typography>
-                                                    <TextField
-                                                        sx={textFieldStyles.container}
-                                                        label="Ship Address"
-                                                        color="secondary"
-                                                        fullWidth
-                                                        focused
-                                                        value="132 ซอย เจริญราษฎร์ 7 แขวงบางโคล่"
-                                                    />
-                                                    <TextField
-                                                        sx={textFieldStyles.container}
-                                                        label="District"
-                                                        color="secondary"
-                                                        fullWidth
-                                                        focused
-                                                        value="เขตบางคอแหลม"
-                                                    />
-
-                                                    <TextField
-                                                        sx={textFieldStyles.container}
-                                                        label="Province"
-                                                        color="secondary"
-                                                        fullWidth
-                                                        focused
-                                                        value="กรุงเทพมหานคร"
-                                                    />
-
-                                                    <TextField
-                                                        sx={textFieldStyles.container}
-                                                        label="Postcode"
-                                                        color="secondary"
-                                                        fullWidth
-                                                        focused
-                                                        value="10120"
-                                                    />
-
-                                                    <TextField
-                                                        sx={textFieldStyles.container}
-                                                        label="Phone"
-                                                        color="secondary"
-                                                        fullWidth
-                                                        focused
-                                                        value="0123456789"
-                                                    />
-                                                </Typography>
-                                            </Alert>
-                                        </Box>
-                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
-                                        <Button onClick={handleCloseExample} variant="contained" color="primary" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai' }}>
-                                            Close
-                                        </Button>
-                                    </Box>
                                     </Box>
                                 </Box>
                             </Modal>
