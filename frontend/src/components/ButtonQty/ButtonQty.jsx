@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useCallback } from "react";
-import { ButtonGroup, Button, IconButton, TextField } from "@mui/material";
-import { useSelector, useDispatch, useStore } from "react-redux";
+import React, { useState } from "react";
+import { Button, TextField } from "@mui/material";
+import { useDispatch} from "react-redux";
 
 const ButtonQty = (props) => {
   const dispatch = useDispatch();
@@ -13,12 +13,6 @@ const ButtonQty = (props) => {
 
   const removeQty = () => {
     if (qty > 0) {
-      // if (qty - 1 === 0) {
-      //    const confirmDelete = window.confirm('Do you want to delete this item?');
-      //    if (!confirmDelete) {
-      //     return;
-      //    }
-      // }
       setQty(qty - 1);
       props.onQtyChange(qty - 1);
     }
@@ -27,12 +21,6 @@ const ButtonQty = (props) => {
   const handleQtyChange = (event) => {
     const value = parseInt(event.target.value, 10);
     if (!isNaN(value)) {
-      // if (value === 0) {
-      //   const confirmDelete = window.confirm('Do you want to delete this item?');
-      //    if (!confirmDelete) {
-      //     return;
-      //   }
-      // }
       setQty(value);
       props.onQtyChange(value);
     }

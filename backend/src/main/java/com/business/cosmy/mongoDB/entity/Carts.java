@@ -1,7 +1,6 @@
 package com.business.cosmy.mongoDB.entity;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
 
 import org.springframework.data.annotation.Id;
@@ -40,6 +39,6 @@ public class Carts {
     private List<Product> products;
 
     @NotNull
-    private Integer stepId; //เพิ่มมา
+    private Integer stepId; 
 
 }
