@@ -188,7 +188,12 @@ const HistoryPage = () => {
         const endDate = new Date(searchEndDate);
 
         if (startDate > endDate) {
-            alert("Start date must not be greater than End date.");
+            Swal.fire({
+                title: "Warning!",
+                text: "Start date must not be greater than end date!",
+                icon: "error"
+            });
+            // alert("Start date must not be greater than end date.");
 
         }
     }
@@ -211,9 +216,9 @@ const HistoryPage = () => {
         const matchesStartDate = !startDate || orderDate >= startDate;
         const matchesEndDate = !endDate || orderDate <= endDate;
         const matchesSearchData = searchData === '' ||
-            row.orderNo.includes(searchData) ||
-            row.companyName.includes(searchData) ||
-            row.custNameEn.includes(searchData);
+            row.orderNo.toLowerCase().includes(searchData.toLowerCase()) ||
+            row.companyName.toLowerCase().includes(searchData.toLowerCase()) ||
+            row.custNameEn.toLowerCase().includes(searchData.toLowerCase());
 
         return matchesFilter && matchesStartDate && matchesEndDate && matchesSearchData;
     });
@@ -311,25 +316,26 @@ const HistoryPage = () => {
 
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
-            <Grid item lg={2} mt={5} p={1}>
-                <Box sx={{ display: "flex", margin: "auto", flexDirection: "column" }}>
+            <Grid item lg={2} xs={10} sm={9} md={8.5} mt={5} p={1} sx={{ display: 'flex', justifyContent: 'center' }}>
+                <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}>
                     {profile && ( // Check if profile is not null before rendering
-                        <Box sx={{ position: 'relative' }}>
+                        <Box sx={{ position: 'relative', width: '100%', justifyContent: 'center' }}>
                             <CardMedia
+                                item lg={2}
                                 sx={{
                                     width: '100%',
-                                    maxWidth: 200,
-                                    maxHeight: 200,
-                                    height: 'auto',
+                                    maxWidth: '50%',
 
+                                    height: 'auto',
 
                                     border: '11px solid #003F51',
                                     opacity: 1,
-                                    borderRadius: 50,
+                                    borderRadius: '50%',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
                                     margin: '0 auto', // Center the image horizontally
+                                    objectFit: 'cover',
                                 }}
                                 component="img"
                                 image="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"
@@ -380,95 +386,109 @@ const HistoryPage = () => {
                 </Box>
             </Grid>
             <Divider orientation="vertical" variant="middle" flexItem sx={{ borderColor: '#68939F' }} />
-            <Grid item lg={9.7}>
+
+            
+            <Grid item lg={9.7} xs={12} sm={12} md={12} >
                 {/* ปกติ p=5 แต่ปรับ */}
                 <Box p={1} sx={{ ml: 5, mt: 5 }}>
                     <Typography sx={{ color: '#254151', font: 'normal normal bold 32px NotoSansThai' }}>Order History</Typography>
                 </Box>
 
-                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', ml: 5, mb: 5 }}>
-                    <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                        <Button
-                            variant={filter === 'All' ? 'contained' : 'text'}
-                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2 }}
-                            onClick={() => handleFilterChange('All')}
-                        >
-                            All
-                        </Button>
-                        <Button
-                            variant={filter === 'Pending' ? 'contained' : 'text'}
-                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2 }}
-                            onClick={() => handleFilterChange('Pending')}
-                        >
-                            Pending
-                        </Button>
-                        <Button
-                            variant={filter === 'Received' ? 'contained' : 'text'}
-                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2 }}
-                            onClick={() => handleFilterChange('Received')}
-                        >
-                            Received
-                        </Button>
-                        <Button
-                            variant={filter === 'Approved' ? 'contained' : 'text'}
-                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2 }}
-                            onClick={() => handleFilterChange('Approved')}
-                        >
-                            Approved
-                        </Button>
-                        <Button
-                            variant={filter === 'Canceled' ? 'contained' : 'text'}
-                            sx={{ font: 'normal normal bold 18px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 2 }}
-                            onClick={() => handleFilterChange('Canceled')}
-                        >
-                            Cancelled
-                        </Button>
-                    </Box>
-                    <Box>
-                        <Alert
-                            icon={false}
-                            severity="info"
-                            sx={{
-                                backgroundColor: "#F1F1F1",
-                                borderRadius: "15px 15px 15px 15px",
-                                display: "flex",
-                                justifyContent: "center", //จัดแกน x
-                                alignItems: "center", //จัดแกน y
-                                mr: 5,
-                                ml: 5,
-                            }}
-                        >
-                            <Typography
-                                sx={{
-                                    color: "orange",
-                                    font: "bold 16px NotoSansThai",
-                                    mt: 1,
-                                    padding: "5px"
-
-                                }}
-                                align="left"
+                <Grid container sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-end'}}>
+                <Grid item lg={6} xs={12} sm={12} md={11} >
+            <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', ml: 5, mb: 5 }}>
+                        <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                            <Button
+                                variant={filter === 'All' ? 'contained' : 'text'}
+                                sx={{ font: 'normal normal bold 16px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
+                                onClick={() => handleFilterChange('All')}
                             >
-                                NOTE <br></br>
-
-                                <Typography sx={{
-                                    color: "#003F51",
-                                    font: "normal 14px NotoSansThai",
-                                    padding: "5px"
-
-                                }}>
-                                    1.If you wish to change an order that has already been placed. <br></br>
-                                    When the order is in the "Pending" stage, you must click the "Cancel" button.
-                                    <br></br>
-                                    <br></br>
-                                    2.The order status will change to "Cancelled" and there will be a "Reorder" button. <br></br>
-                                    When you click this button, a new, equivalent order will be created using the order detail data.
-
-                                </Typography>
-                            </Typography>
-                        </Alert>
+                                All
+                            </Button>
+                            <Button
+                                variant={filter === 'Pending' ? 'contained' : 'text'}
+                                sx={{ font: 'normal normal bold 16px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
+                                onClick={() => handleFilterChange('Pending')}
+                            >
+                                Pending
+                            </Button>
+                            <Button
+                                variant={filter === 'Received' ? 'contained' : 'text'}
+                                sx={{ font: 'normal normal bold 16px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
+                                onClick={() => handleFilterChange('Received')}
+                            >
+                                Received
+                            </Button>
+                            <Button
+                                variant={filter === 'Approved' ? 'contained' : 'text'}
+                                sx={{ font: 'normal normal bold 16px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
+                                onClick={() => handleFilterChange('Approved')}
+                            >
+                                Approved
+                            </Button>
+                            <Button
+                                variant={filter === 'Canceled' ? 'contained' : 'text'}
+                                sx={{ font: 'normal normal bold 16px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
+                                onClick={() => handleFilterChange('Canceled')}
+                            >
+                                Cancelled
+                            </Button>
+                        </Box>
                     </Box>
-                </Box>
+            </Grid>
+            <Grid item lg={6} xs={12} sm={12} md={11} >
+            <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', mb: 3 }}>
+                        <Box>
+                            <Alert
+                                icon={false}
+                                severity="info"
+                                sx={{
+                                    backgroundColor: "#F1F1F1",
+                                    borderRadius: "15px 15px 15px 15px",
+                                    display: "flex",
+                                    justifyContent: "center", //จัดแกน x
+                                    alignItems: "center", //จัดแกน y
+                                    mr: 5,
+                                    ml: 5,
+                                }}
+                            >
+                                <Typography
+                                    sx={{
+                                        color: "orange",
+                                        font: "bold 16px NotoSansThai",
+                                        mt: 1,
+                                        padding: "5px"
 
+                                    }}
+                                    align="left"
+                                >
+                                    NOTE <br></br>
+
+                                    <Typography sx={{
+                                        color: "#003F51",
+                                        font: "normal 14px NotoSansThai",
+                                        padding: "5px"
+
+                                    }}>
+                                        1.If you wish to change an order that has already been placed. <br></br>
+                                        When the order is in the "Pending" stage, you must click the "Cancel" button.
+                                        <br></br>
+                                        <br></br>
+                                        2.The order status will change to "Cancelled" and there will be a "Reorder" button. <br></br>
+                                        When you click this button, a new, equivalent order will be created using the order detail data.
+
+                                    </Typography>
+                                </Typography>
+                            </Alert>
+                        </Box>
+
+
+                    </Box>
+            </Grid>
+            </Grid>
+                <Grid item lg={4} wrap="nowrap">
+                </Grid>
+            
                 {/* Search Bar */}
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
                     <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
@@ -507,7 +527,7 @@ const HistoryPage = () => {
                     </Box>
 
                     <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', mr:4 }}>
+                        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', mr: 4 }}>
                             <TextField
                                 label="Search Data"
                                 value={searchData}
@@ -681,7 +701,7 @@ const HistoryPage = () => {
                 </Box>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1, ml: 5 }}>
- 
+
                     <Pagination
                         count={Math.ceil(filteredRows.length / pageSize)}
                         page={pageNo}
