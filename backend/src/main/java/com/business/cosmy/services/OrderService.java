@@ -3,6 +3,7 @@ package com.business.cosmy.services;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.business.cosmy.dto.ProductCupsizeDTO;
 import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
+import com.business.cosmy.entity.Customers;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
 
@@ -18,23 +20,20 @@ import com.business.cosmy.entity.OrderShippingAddress;
 import com.business.cosmy.entity.ProductCupSize;
 import com.business.cosmy.entity.ProductImages;
 import com.business.cosmy.entity.Products;
-import com.business.cosmy.entity.Profile;
 import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.mongoDB.entity.CartItem;
 import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.mongoDB.entity.Product;
 import com.business.cosmy.mongoDB.entity.ProductDetail;
+import com.business.cosmy.repositories.CustomersRepository;
 import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
 import com.business.cosmy.repositories.OrderShippingAddressRepository;
 import com.business.cosmy.repositories.ProductCupSizeRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
-import com.business.cosmy.repositories.ProfileRepository;
 import com.business.cosmy.repositories.ShippingAddressRepository;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
-import com.business.cosmy.repositories.jdbc.OrderHistoryRepositoryJdbc;;
-
 
 @Service
 public class OrderService {
@@ -49,7 +48,7 @@ public class OrderService {
     private OrderDetailRepository orderDetailRepository;
     
     @Autowired
-    private ProfileRepository profileRepository;
+    private CustomersRepository customersRepository;
     
     @Autowired
     private ProductRepository productRepository;
@@ -59,9 +58,6 @@ public class OrderService {
     
     @Autowired
     private ProductRepositoryJdbc productRepositoryJdbc;
-
-    @Autowired
-    private OrderHistoryRepositoryJdbc orderHistoryRepositoryJdbc;
     
     @Autowired
     private ShippingAddressRepository shippingAddressRepository;
@@ -158,12 +154,13 @@ public class OrderService {
     
     public Carts findOrderInCarts(String orderNo) {
         OrderHead orderHead = orderHeadRepository.findByOrderNo(orderNo);
-        Profile profile = profileRepository.findProfileByCustId(orderHead.getCustomerId());
+        Optional<Customers> custOpt = customersRepository.findById(orderHead.getCustomerId());
+        Customers cust = custOpt.orElseThrow(() -> new RuntimeException("Customer not found for ID: " + orderHead.getCustomerId()));
         Carts cart = new Carts();
         cart.setCustomerId(orderHead.getCustomerId());
-        cart.setCompanyCode(profile.getCompanyCodeMember() != null ? profile.getCompanyCodeMember() : profile.getCompanyCode());
-        cart.setCustName(profile.getCustName());
-        cart.setCustSurname(profile.getCustSurname());
+        cart.setCompanyId(cust.getCompanyId());
+        cart.setCustName(cust.getCustName());
+        cart.setCustSurname(cust.getCustSurname());
         cart.setFlagDel("A".equals(orderHead.getStatusId()) ? "0" : "1".equals(orderHead.getStatusId()) ? "1" : null);
         cart.setOrderNo(orderHead.getOrderNo());
         cart.setCreateDate(orderHead.getCreatedDate());

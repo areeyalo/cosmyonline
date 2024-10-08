@@ -1,29 +1,49 @@
 package com.business.cosmy.services;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.business.cosmy.entity.Profile;
+import com.business.cosmy.dto.ProfileDTO;
+import com.business.cosmy.entity.Company;
+import com.business.cosmy.entity.Customers;
 import com.business.cosmy.entity.ShippingAddress;
-import com.business.cosmy.repositories.ProfileRepository;
+import com.business.cosmy.repositories.CompanyRepository;
+import com.business.cosmy.repositories.CustomersRepository;
 import com.business.cosmy.repositories.ShippingAddressRepository;
 @Service
 public class ProfileSerivce {
 	 
 	 @Autowired
-	 private ProfileRepository profileRepository;
+	 private CustomersRepository customersRepository;
 	 
 	 @Autowired
 	 private ShippingAddressRepository shippingAddressRepository;
 	 
+	 @Autowired
+	 private CompanyRepository companyRepository;
 	 
-	 public Profile findProfileByCustomerId(Integer customerId){
-		 return  profileRepository.findProfileByCustId(customerId);
-	 }     
-
+	 public ProfileDTO findProfileByCustomerId(Integer customerId) {
+		    ProfileDTO profile = new ProfileDTO();
+		    Optional<Customers> custOpt = customersRepository.findById(customerId);
+		    
+		    Customers cust = custOpt.orElseThrow(() -> new RuntimeException("Customer not found for ID: " + customerId));
+		    profile.setCustomerId(cust.getId());
+		    profile.setCompanyId(cust.getCompanyId());
+		    profile.setCustName(cust.getCustName());
+		    profile.setCustSurname(cust.getCustSurname());
+		    profile.setEmail(cust.getEmail());
+		    
+		    Company company = companyRepository.findByCompanyId(cust.getCompanyId());
+		    profile.setCompany(company);
+		    ShippingAddress address = shippingAddressRepository.findShippingAddressByCompanyIdAndMainAddress(cust.getCompanyId(), "1");
+		    profile.setShippingAddress(address);
+		    
+		    return profile;
+		}
 	 
 	 @Transactional
 	 public ShippingAddress saveOrUpdateShippingAddress(Integer customerId ,ShippingAddress shippingAddress) {
@@ -36,17 +56,17 @@ public class ProfileSerivce {
 			 updateAddress.setShipProvince(shippingAddress.getShipProvince());
 			 updateAddress.setShipPostcode(shippingAddress.getShipPostcode());
 			 updateAddress.setShipPhone(shippingAddress.getShipPhone());
-			 updateAddress.setCompanyCode(result.getCompanyCode());
-			 shippingAddress.setDefaultAddressFlag("0");
+			 updateAddress.setCompanyId(result.getCompanyId());
+			 shippingAddress.setMainAddress("0");
 			 return shippingAddressRepository.save(updateAddress);
 		 }else {
-			 shippingAddress.setDefaultAddressFlag("0");
+			 shippingAddress.setMainAddress("0");
 			 return shippingAddressRepository.save(shippingAddress);
 		 }
 	 }
 	 
-	 public List<ShippingAddress> findByCompanyCodeAndFlag(String companyCode, String flag){
-		 return shippingAddressRepository.findShippingAddressByCompanyCodeAndDefaultAddressFlag(companyCode,flag);
+	 public List<ShippingAddress> findByCompanyIdAndFlag(Integer companyId, String mainAddress){
+		 return shippingAddressRepository.findAllShippingAddressByCompanyIdAndMainAddress(companyId, mainAddress);
 	 } 
 	 
 }

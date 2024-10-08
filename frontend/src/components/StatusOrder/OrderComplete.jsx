@@ -46,6 +46,8 @@ const OrderComplete = (props) => {
 
   let orderTotalAmount = 0;
 
+  let orderTotalQty = 0;
+
   const formatPhoneNumber = (phoneNumber) => {
     const cleaned = ("" + phoneNumber).replace(/\D/g, "");
     const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
@@ -136,7 +138,7 @@ const OrderComplete = (props) => {
                       productTotalAmount += item.price * item.reqQty;
                     });
                   });
-
+                  orderTotalQty += productTotalQty;
                   orderTotalAmount += productTotalAmount;
 
                   return product.productDetails.map((details, detailsIdx) => (
@@ -314,39 +316,19 @@ const OrderComplete = (props) => {
                         }}
                         align="left"
                       >
+                        Qty
+                      </Typography>  
+                      <Typography
+                        sx={{
+                          color: "#003F51",
+                          font: "normal bold 16px NotoSansThai",
+                          mt: 2,
+                          mr: 17,
+                        }}
+                        align="left"
+                      >
                         Amount
-                      </Typography>
-                      <Typography
-                        sx={{
-                          color: "#003F51",
-                          font: "normal bold 16px NotoSansThai",
-                          mt: 2,
-                        }}
-                        align="left"
-                      >
-                        Discount
-                      </Typography>
-                      <Typography
-                        sx={{
-                          color: "#003F51",
-                          font: "normal bold 16px NotoSansThai",
-                          mt: 2,
-                        }}
-                        align="left"
-                      >
-                        Net Amount
-                      </Typography>
-                      <Typography
-                        sx={{
-                          color: "#003F51",
-                          font: "normal bold 16px NotoSansThai",
-                          mt: 2,
-                          mb: 1,
-                        }}
-                        align="left"
-                      >
-                        VAT
-                      </Typography>
+                      </Typography>  
                     </Box>
                   </Grid>
                   <Grid item lg={6}>
@@ -359,39 +341,18 @@ const OrderComplete = (props) => {
                         }}
                         align="right"
                       >
+                        {orderTotalQty}
+                      </Typography>
+                      <Typography
+                        sx={{
+                          color: "#003F51",
+                          font: "normal bold 16px NotoSansThai",
+                          mt: 2,
+                        }}
+                        align="right"
+                      >
                         ฿ {orderTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
-                      </Typography>
-                      <Typography
-                        sx={{
-                          color: "#003F51",
-                          font: "normal bold 16px NotoSansThai",
-                          mt: 2,
-                        }}
-                        align="right"
-                      >
-                        -
-                      </Typography>
-                      <Typography
-                        sx={{
-                          color: "#003F51",
-                          font: "normal bold 16px NotoSansThai",
-                          mt: 2,
-                        }}
-                        align="right"
-                      >
-                        -
-                      </Typography>
-                      <Typography
-                        sx={{
-                          color: "#003F51",
-                          font: "normal bold 16px NotoSansThai",
-                          mt: 2,
-                          mb: 1,
-                        }}
-                        align="right"
-                      >
-                       -
-                      </Typography>
+                      </Typography> 
                     </Box>
                   </Grid>
                 </Grid>

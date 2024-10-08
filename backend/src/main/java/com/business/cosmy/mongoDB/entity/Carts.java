@@ -20,7 +20,7 @@ public class Carts {
     private Integer customerId;
     
     @NotNull
-    private String companyCode;
+    private Integer companyId;
 
     @NotNull
     private String custName;
