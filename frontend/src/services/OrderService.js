@@ -8,8 +8,8 @@ const createOrder = (shipNo,body)=>{
     );
 }
 
-const getOrderByOrderNo = (customerId, orderNo) => {
-    return axios.get(`${baseURL}/api/order/${orderNo}?customerId=${customerId}`);
+const getOrderByOrderNo = (orderNo) => {
+    return axios.get(`${baseURL}/api/order/${orderNo}`);
 }
 
 const flagDelete = (orderNo) => {

@@ -50,9 +50,8 @@ public class OrderController {
     }
 	
 	@GetMapping("/{orderNo}")
-	public ResponseEntity<Carts> getOrderInCarts(@RequestParam Integer customerId, 
-			@PathVariable("orderNo") String orderNo) {
-		Carts response = orderService.findOrderInCarts(customerId,orderNo);
+	public ResponseEntity<Carts> getOrderInCarts(@PathVariable("orderNo") String orderNo) {
+		Carts response = orderService.findOrderInCarts(orderNo);
         if (response != null) {
             return new ResponseEntity<>(response, HttpStatus.OK);
         } else {
