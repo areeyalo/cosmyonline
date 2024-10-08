@@ -52,18 +52,11 @@ public class AuthenController {
         if (passwordHash.equals(passwordDb)) // validate
         {
             String jwt2 = jwtUtil.generateJwtTokenMember(user);
-            Profile product = profileSerivce.findProfileByCustomerId(user.getId());
-            if(product.getCompanyCodeMember() != null) {
-            JwtResponse response = new JwtResponse(jwt2, username, user.getEmail(), product.getCompanyMember().getCompanyCode(),
-                    user.getId());
-            return ResponseEntity.ok(response);
-            }else {
-            	JwtResponse response = new JwtResponse(jwt2, username, user.getEmail(), user.getCompanyCode(),
+            	JwtResponse response = new JwtResponse(jwt2, username, user.getEmail(), user.getCompanyId(),
                         user.getId());
             	return ResponseEntity.ok(response);
-            }
         } else {
-            JwtResponse response = new JwtResponse("", username, "", "", 0);
+            JwtResponse response = new JwtResponse("", username, "", 0 , 0);
             return ResponseEntity.ok(response);
         }
 
