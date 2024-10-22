@@ -15,7 +15,7 @@ public class OrderHistoryService {
     @Autowired
     private OrderHistoryRepositoryJdbc orderHistoryRepositoryjdbc;
 
-    public List<OrderHistoryDTO> findByCustomerId(Integer custId, String companyCode) { //แก้ตรงนี้ไป จาก sting-> integer
-        return orderHistoryRepositoryjdbc.findByCustomerId(custId,companyCode);
+    public List<OrderHistoryDTO> findByCustomerId(Integer custId, Integer companyId) { //แก้ตรงนี้ไป จาก sting-> integer
+        return orderHistoryRepositoryjdbc.findByCustomerId(custId, companyId);
     }
 }

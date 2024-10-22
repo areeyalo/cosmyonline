@@ -1,4 +1,3 @@
-//สำรอง
 import React, { useEffect, useState } from "react";
 import {
     Box,
@@ -48,7 +47,7 @@ import CartsService from "../../services/CartsService";
 import { useDispatch, useSelector } from "react-redux";
 import { unLoading, showLoading } from "../../redux/action/loadingAction";
 import { updateOrderCount } from "../../redux/action/updateOrder";
-
+import moment from 'moment';
 const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
     const [rows, setRows] = useState([]);
@@ -60,8 +59,10 @@ const HistoryPage = () => {
     const [pageNo, setPageNo] = useState(1);
     const [totalCount, setTotalCount] = useState(0);
     const [pageSize, setPageSize] = useState(5);
-    const [searchStartDate, setSearchStartDate] = useState('');
-    const [searchEndDate, setSearchEndDate] = useState('');
+    // const [searchStartDate, setSearchStartDate] = useState('');
+    // const [searchEndDate, setSearchEndDate] = useState('');
+    const [searchStartDate, setSearchStartDate] = useState(new Date());  // ค่าที่ถูกต้องเป็น Date object
+const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
     const [searchData, setSearchData] = useState('');
     const cartQuantity = useSelector((state) => state.cart.quantity);
     const dispatch = useDispatch();
@@ -197,6 +198,17 @@ const HistoryPage = () => {
 
         }
     }
+    
+    useEffect(() => {
+        // Set default date range when component is mounted
+        const today = new Date();
+        const oneMonthAgo = new Date();
+        oneMonthAgo.setMonth(today.getMonth() - 1);
+
+        // Set start and end date to 1 month range
+        setSearchStartDate(oneMonthAgo);
+        setSearchEndDate(today);
+    }, []);
 
     const filteredRows = rows.filter(row => {
         const matchesFilter = filter === 'All' ||
@@ -497,15 +509,18 @@ const HistoryPage = () => {
                                 label="Start Date"
                                 value={searchStartDate}
                                 onChange={(newDate) => setSearchStartDate(newDate)}
-                                renderInput={(params) => <TextField {...params} />}
+                                inputFormat="dd/MM/yyyy"
+                                renderInput={(params) => <TextField {...params} fullWidth />}
                                 sx={{ marginRight: '16px' }}
                             />
                             <DatePicker
                                 label="End Date"
                                 value={searchEndDate}
                                 onChange={(newDate) => setSearchEndDate(newDate)}
-                                renderInput={(params) => <TextField {...params} />}
+                                inputFormat="dd/MM/yyyy"
+                                renderInput={(params) => <TextField {...params} fullWidth />}
                             />
+                            
                         </LocalizationProvider>
                     </Box>
                 </Box>
@@ -601,7 +616,7 @@ const HistoryPage = () => {
                                                     </StyledTableCell>
                                                     <StyledTableCell align="left">{row.orderNo}</StyledTableCell>
                                                     <StyledTableCell align="left">{row.companyName}</StyledTableCell>
-                                                    <StyledTableCell align="left">{row.custNameEn}</StyledTableCell>
+                                                    <StyledTableCell align="left">{row.custName}</StyledTableCell>
                                                     <StyledTableCell align="left">{formatDate(row.createdDate)}</StyledTableCell>
                                                     <StyledTableCell align="right">{formatCurrency(row.amount)}</StyledTableCell>
                                                     <StyledTableCell align="right">{row.totalQTY}</StyledTableCell>

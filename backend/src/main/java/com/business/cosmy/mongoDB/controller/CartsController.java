@@ -91,8 +91,8 @@ public class CartsController {
     }
 
     @GetMapping("/orderHistory/{customerId}")
-    public ResponseEntity<List<OrderHistoryDTO>> findByCustomerId(@PathVariable("customerId") Integer customerId, String companyCode) {
-        List<OrderHistoryDTO> customers = orderHistoryService.findByCustomerId(customerId, companyCode); //ใช้ service ให้ถูก
+    public ResponseEntity<List<OrderHistoryDTO>> findByCustomerId(@PathVariable("customerId") Integer customerId, Integer companyId) {
+        List<OrderHistoryDTO> customers = orderHistoryService.findByCustomerId(customerId, companyId); //ใช้ service ให้ถูก
         return ResponseEntity.ok(customers);
     }
     
