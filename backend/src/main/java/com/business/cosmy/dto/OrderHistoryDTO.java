@@ -9,6 +9,7 @@ public class OrderHistoryDTO {
     private String orderNo;
     private String companyName;
     private String custNameEn;
+    private String custName;
     private String createdDate;
     private BigDecimal amount;
     private Integer totalQTY;

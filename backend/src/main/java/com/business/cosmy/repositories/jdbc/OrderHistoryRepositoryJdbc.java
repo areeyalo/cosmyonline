@@ -4,6 +4,6 @@ import java.util.List;
 import com.business.cosmy.dto.OrderHistoryDTO;
 
 public interface OrderHistoryRepositoryJdbc {
-    List<OrderHistoryDTO> findByCustomerId(Integer customerId, String companyCode);
+    List<OrderHistoryDTO> findByCustomerId(Integer customerId, Integer companyId);
 }
 
