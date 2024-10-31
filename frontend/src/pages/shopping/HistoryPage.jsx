@@ -381,7 +381,7 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
                                     </Box>
                                 </Box>
                                 <Box sx={{ my: 5 }}>
-                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} >{`${profile.custName}`} {`${profile.custSurname}`}</Typography>
+                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} >{`${profile.custName}`} {`${profile.custSurname}`} </Typography>
                                 </Box>
                                 <Box sx={{ my: 3 }}>
                                     <Typography sx={{ color: '#254151', font: 'normal normal 16px NotoSansThai' }}>{profile.location}</Typography>
