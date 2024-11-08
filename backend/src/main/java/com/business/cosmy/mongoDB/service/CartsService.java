@@ -12,10 +12,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.stereotype.Service;
 
+import com.business.cosmy.entity.Customers;
 import com.business.cosmy.entity.ProductCupSize;
 import com.business.cosmy.entity.ProductImages;
 import com.business.cosmy.entity.Products;
-import com.business.cosmy.entity.Profile;
 import com.business.cosmy.entity.RunningOrder;
 import com.business.cosmy.mongoDB.dto.payload.request.ItemRequest;
 import com.business.cosmy.mongoDB.dto.payload.request.ProductDetailRequest;
@@ -25,10 +25,10 @@ import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.mongoDB.entity.Product;
 import com.business.cosmy.mongoDB.entity.ProductDetail;
 import com.business.cosmy.mongoDB.repository.CartsRepository;
+import com.business.cosmy.repositories.CustomersRepository;
 import com.business.cosmy.repositories.ProductCupSizeRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
-import com.business.cosmy.repositories.ProfileRepository;
 import com.business.cosmy.repositories.RunningOrderRepository;
 import com.business.cosmy.repositories.jdbc.OrderHistoryRepositoryJdbc;
 import com.business.cosmy.dto.OrderHistoryDTO;
@@ -42,7 +42,7 @@ public class CartsService {
     private CartsRepository cartsRepository;
 
     @Autowired
-    private ProfileRepository profileRepository;
+    private CustomersRepository customersRepository;
 
     @Autowired
     private ProductImageRepository productImageRepository;
@@ -63,16 +63,14 @@ public class CartsService {
     @Transactional
     public Carts createCustomer(Integer customerId, List<ProductRequest> requests) {
 
-        Profile profile = profileRepository.findProfileByCustId(customerId);
-        if (profile == null) {
-            throw new RuntimeException("Profile not found for customerId: " + customerId);
-        }
+        Optional<Customers> custOpt = customersRepository.findById(customerId);
+        Customers cust = custOpt.orElseThrow(() -> new RuntimeException("Customer not found for ID: " + customerId));
 
         Carts cart = new Carts();
         cart.setCustomerId(customerId);
-        cart.setCompanyCode(profile.getCompanyCodeMember() != null ? profile.getCompanyCodeMember() : profile.getCompanyCode());
-        cart.setCustName(profile.getCustName());
-        cart.setCustSurname(profile.getCustSurname());
+        cart.setCompanyId(cust.getCompanyId());
+        cart.setCustName(cust.getCustName());
+        cart.setCustSurname(cust.getCustSurname());
         cart.setFlagDel("0");
         String newOrderNo = generateOrderNo();
         cart.setOrderNo(newOrderNo);
@@ -131,8 +129,6 @@ public class CartsService {
 
         return cartsRepository.save(cart);
     }
-
-
 
     public Carts getCartByCustomerId(Integer customerId) {
     	return cartsRepository.findCartsByCustomerIdAndFlagDel(customerId, "0");
@@ -372,15 +368,13 @@ public class CartsService {
     
     @Transactional
     public Carts reOrder(Integer customerId,Carts carts) {
-    	 Profile profile = profileRepository.findProfileByCustId(customerId);
-         if (profile == null) {
-             throw new RuntimeException("Profile not found for customerId: " + customerId);
-         } 
+        Optional<Customers> custOpt = customersRepository.findById(customerId);
+        Customers cust = custOpt.orElseThrow(() -> new RuntimeException("Customer not found for ID: " + customerId));
          try {
          carts.setCustomerId(customerId);
-         carts.setCompanyCode(profile.getCompanyCode());
-         carts.setCustName(profile.getCustName());
-         carts.setCustSurname(profile.getCustSurname());
+         carts.setCompanyId(cust.getCompanyId());
+         carts.setCustName(cust.getCustName());
+         carts.setCustSurname(cust.getCustSurname());
          carts.setFlagDel("0");
     	 String newOrderNo = generateOrderNo();
     	 carts.setOrderNo(newOrderNo);

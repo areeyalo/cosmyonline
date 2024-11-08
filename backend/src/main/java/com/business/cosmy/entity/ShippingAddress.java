@@ -33,9 +33,9 @@ public class ShippingAddress {
 	@Column(name="SHIP_PHONE")
 	private String shipPhone;
 	
-	@Column(name="COMPANY_CODE")
-	private String companyCode;
+	@Column(name="COMPANY_ID")
+	private Integer companyId;
 	
-	@Column(name="DEFAULT_ADDRESS_FLAG")
-	private String defaultAddressFlag;
+	@Column(name="MAIN_ADDRESS")
+	private String mainAddress;
 }

@@ -10,7 +10,6 @@ import ProductDetail from "../pages/shopping/ProductDetail";
 import HistoryDetail from "../pages/shopping/HistoryDetail";
 import AppContent from "../layout/AppContent";
 import { Outlet } from "react-router-dom";
-import Testy from "../pages/shopping/Testy";
 import ConfirmOrder from "../pages/shopping/ConfirmOrder";
 import NotFound from "../pages/error/NotFound";
 import { useRouteError } from "react-router-dom";
@@ -62,13 +61,7 @@ const MainRoutes = {
     {
       path: "shoppingcart/confirm/status/:status" ,
       element: <ConfirmOrder />,
-    },
-    {
-      path: "testy",
-      element: <Testy />,
-      errorElement: <ErrorPage />,
-    },
-    
+    }
   ],
 };
 

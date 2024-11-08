@@ -8,5 +8,6 @@ import com.business.cosmy.entity.ShippingAddress;
 public interface ShippingAddressRepository extends JpaRepository<ShippingAddress, Integer>{
 	
 	ShippingAddress findShippingAddressByShipNo(Integer shipNo);
-	List<ShippingAddress> findShippingAddressByCompanyCodeAndDefaultAddressFlag(String companyCode, String defaultAddressFlag);
+	List<ShippingAddress> findAllShippingAddressByCompanyIdAndMainAddress(Integer companyId, String mainAddress);	
+	ShippingAddress findShippingAddressByCompanyIdAndMainAddress(Integer companyId, String mainAddress);
 }

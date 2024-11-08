@@ -1,6 +1,5 @@
 package com.business.cosmy.controller;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,12 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.LoginDTO;
 import com.business.cosmy.entity.Customers;
-import com.business.cosmy.entity.Profile;
-import com.business.cosmy.entity.Users;
 import com.business.cosmy.responses.JwtResponse;
 import com.business.cosmy.services.AuthenService;
 import com.business.cosmy.services.HashingService;
-import com.business.cosmy.services.ProfileSerivce;
 import com.business.cosmy.utils.JwtUtil;
 
 @RestController
@@ -31,9 +27,6 @@ public class AuthenController {
 
     @Autowired
     HashingService hashingService;
-    
-    @Autowired
-    ProfileSerivce profileSerivce;
 
     @Autowired
     JwtUtil jwtUtil;

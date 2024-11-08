@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.business.cosmy.entity.Profile;
+import com.business.cosmy.dto.ProfileDTO;
 import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.exception.ResourceNotFoundException;
 import com.business.cosmy.services.ProfileSerivce;
@@ -28,19 +28,19 @@ public class ProfileController {
 	ProfileSerivce profileSerivce;
 	
     @GetMapping("/get/{customerId}")
-    public ResponseEntity<Profile> getProfileByCustomerId(@PathVariable Integer customerId)throws ResourceNotFoundException {
-    	Profile product = profileSerivce.findProfileByCustomerId(customerId);
-        if (product != null)
-            return ResponseEntity.ok(product);
+    public ResponseEntity<ProfileDTO> getProfileByCustomerId(@PathVariable Integer customerId)throws ResourceNotFoundException {
+    	ProfileDTO profile = profileSerivce.findProfileByCustomerId(customerId);
+        if (profile != null)
+            return ResponseEntity.ok(profile);
         else
             throw new ResourceNotFoundException("Profile Not Found", HttpStatus.NO_CONTENT);
 
     }
     
-    @GetMapping("/shippingAddress/companyCode/{companyCode}/flag/{flag}")
-    public ResponseEntity<List<ShippingAddress>> getShippingAddressByCompanyCode(@PathVariable String companyCode
-    		,@PathVariable String flag)throws ResourceNotFoundException {
-    	List<ShippingAddress> shippingAddress = profileSerivce.findByCompanyCodeAndFlag(companyCode,flag);
+    @GetMapping("/shippingAddress/companyId/{companyId}/mainAddress/{mainAddress}")
+    public ResponseEntity<List<ShippingAddress>> getShippingAddressByCompanyId(@PathVariable Integer companyId
+    		,@PathVariable String mainAddress)throws ResourceNotFoundException {
+    	List<ShippingAddress> shippingAddress = profileSerivce.findByCompanyIdAndFlag(companyId, mainAddress);
         if (shippingAddress != null)
             return ResponseEntity.ok(shippingAddress);
         else

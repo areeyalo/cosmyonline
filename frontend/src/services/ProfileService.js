@@ -5,8 +5,8 @@ const getProfileByCustomerId = (customerId) => {
     return axios.get(`${baseURL}/api/profile/get/${customerId}`);
 }
 
-const getShippingAddressByCompanyCodeAndFlag = (companyCode,flag) => {
-    return axios.get(`${baseURL}/api/profile/shippingAddress/companyCode/${companyCode}/flag/${flag}`);
+const getShippingAddressByCompanyIdAndMainAddress = (companyId,mainAddress) => {
+    return axios.get(`${baseURL}/api/profile/shippingAddress/companyId/${companyId}/mainAddress/${mainAddress}`);
 }
 
 const saveOrUpdateShippingAddress = (customerId,body) => {
@@ -16,7 +16,7 @@ const saveOrUpdateShippingAddress = (customerId,body) => {
 
 const ProfileService = {
     getProfileByCustomerId,
-    getShippingAddressByCompanyCodeAndFlag,
+    getShippingAddressByCompanyIdAndMainAddress,
     saveOrUpdateShippingAddress
   
 }
