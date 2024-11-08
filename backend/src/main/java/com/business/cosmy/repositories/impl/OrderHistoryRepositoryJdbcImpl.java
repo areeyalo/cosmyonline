@@ -71,15 +71,17 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
             queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, " +
                     "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.CREATED_DATE AS createdDate, " +
                     "SUM(D.REQ_QTY * cz.PRICE) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
-                    "H.STEP_ID AS stepId, mc.PARENT_COMPANY, mc.CUSTOMER_SAP " +
+                    "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, mc.CUSTOMER_SAP " +
                     "FROM CMY_DEMAND_ORDER_H H " +
+                    "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID " + 
+                    "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP " +
                     "INNER JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID " +
                     "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " +
                     "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
                     "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
                     "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE "
                     +
-                    "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE "
+                    "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP "
                     +
                     "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC ";
         //ver p'som change list-> string
@@ -110,15 +112,17 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
             queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, " +
                        "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.CREATED_DATE AS createdDate, " +
                        "SUM(D.REQ_QTY * cz.PRICE) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
-                       "H.STEP_ID AS stepId, mc.PARENT_COMPANY, mc.CUSTOMER_SAP " +
+                       "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, mc.CUSTOMER_SAP " +
                        "FROM CMY_DEMAND_ORDER_H H " +
+                       "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID " +
+                       "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP " +
                        "INNER JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID " +
                        "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " +
                        "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
                        "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
                        "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " +
                        "WHERE C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ") " +  
-                       "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE " +
+                       "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP " +
                        "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC";
             
             // Add companyId to params
@@ -130,8 +134,10 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
             queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, " +
                     "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.CREATED_DATE AS createdDate, " +
                     "SUM(D.REQ_QTY * cz.PRICE) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
-                    "H.STEP_ID AS stepId, mc.PARENT_COMPANY, mc.CUSTOMER_SAP " +
+                    "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, mc.CUSTOMER_SAP " +
                     "FROM CMY_DEMAND_ORDER_H H " +
+                    "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID " + 
+                    "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP " +
                     "INNER JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID " +
                     "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " +
                     "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
@@ -139,7 +145,7 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
                     "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE "
                     +
                     "WHERE C.COMPANY_ID = ? " +
-                    "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE "
+                    "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP "
                     +
                     "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC ";
             params.add(customerCompanyId);

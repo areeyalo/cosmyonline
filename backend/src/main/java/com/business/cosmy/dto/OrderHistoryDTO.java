@@ -14,5 +14,6 @@ public class OrderHistoryDTO {
     private BigDecimal amount;
     private Integer totalQTY;
     private Integer stepId;
+    private Integer stepId_group;
 
 }
