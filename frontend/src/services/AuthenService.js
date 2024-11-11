@@ -15,7 +15,7 @@ const login = async (username, password) => {
     password,
   };
   return await axios
-    .post(`${baseURL}/api/auth/signin`, datas, { headers: headers })
+    .post(`${baseURL}/api/auth/signin`, datas)
     .then((response) => {
       if (response.data.accessToken) {
         TokenService.setUser(response.data);

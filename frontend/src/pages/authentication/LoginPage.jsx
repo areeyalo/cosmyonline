@@ -28,6 +28,8 @@ import EventBus from "../../common/EventBus";
 import logo from "../../assets/images/logos/wacoal_logo.png";
 import logoPath from "../../assets/images/logos/logo.jpg";
 import TokenService from "../../services/TokenService";
+import AlertService from "../../services/AlertService";
+
 const LinkStyled = styled(Link)(() => ({
   height: "70px",
   width: "180px",
@@ -78,12 +80,24 @@ export default function LoginPage(props) {
 
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    let username = data.get("username");
-    let password = data.get("password");
+    let username = data.get("username").trim();
+    let password = data.get("password").trim();
+
+    if (username.length <= 0) {
+      dispatch(unLoading());
+      AlertService.showMessageError("Please fill Username");
+      return;
+    }
+    if (password.length <= 0) {
+      dispatch(unLoading());
+      AlertService.showMessageError("Please fill Password");
+      return;
+    }
 
     let result = await authendService
       .login(username, password)
       .catch((error) => {
+        dispatch(unLoading());
         handleErrorResponse(error);
       });
     if (result) {
@@ -112,22 +126,23 @@ export default function LoginPage(props) {
     }
   };
   function handleErrorResponse(error) {
-    if (error.response) {
-      const errorMessage = error.response.data.message;
-      dispatch(unLoading());
-      Swal.fire({
-        title: "Error!",
-        text: "Username or Password is not corrected. Please try again.",
-        icon: "error",
-        confirmButtonText: "OK",
-      }).then((result) => {
-        if (result.isConfirmed) {
-        }
-      });
-    } else if (error.response.status === 401) {
-      EventBus.dispatch("User Is Not Permission");
-    } else if (error.response.status === 403) {
-      EventBus.dispatch("logout");
+    console.log(error);
+    if (error) {
+      if (error.response.status === 404) {
+        AlertService.showMessageError(
+          "Username does not exist. Please Try again."
+        );
+      } else {
+        let errorMessage = error.message;
+        AlertService.showMessageError(errorMessage);
+      }
+      // } else if (error.response.status === 401) {
+      //   EventBus.dispatch("User Is Not Permission");
+      // } else if (error.response.status === 403) {
+      //   EventBus.dispatch("logout");
+      // }
+    } else {
+      AlertService.showMessageError("Cannot Login. Please Try again.");
     }
   }
   return (
@@ -205,7 +220,6 @@ export default function LoginPage(props) {
               variant="standard"
               autoComplete="current-password"
             />
-
             <Button
               type="submit"
               fullWidth
@@ -214,7 +228,6 @@ export default function LoginPage(props) {
             >
               Log In
             </Button>
-
             {/* <Copyright sx={{ mt: 5 }} /> */}
             <Link
               href="/forgotpassword"
@@ -224,7 +237,7 @@ export default function LoginPage(props) {
               Forget Password
             </Link>
             <br />
-            <br />   <br />
+            <br /> <br />
             <Typography
               variant="body1"
               sx={{

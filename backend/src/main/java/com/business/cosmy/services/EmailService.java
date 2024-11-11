@@ -1,17 +1,14 @@
 package com.business.cosmy.services;
 
-import java.io.InputStream;
+import java.security.SecureRandom;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
-import java.util.List;
 import java.util.Properties;
 import java.util.Random;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -24,7 +21,6 @@ import com.business.cosmy.entity.Customers;
 import com.business.cosmy.entity.ResetPassword;
 import com.business.cosmy.exception.ResourceNotFoundException;
 import com.business.cosmy.repositories.AuthenRepository;
-import com.business.cosmy.repositories.ResetPasswordRepository;
 
 import jakarta.mail.internet.MimeMessage;
 
@@ -34,6 +30,7 @@ public class EmailService {
     private TemplateEngine templateEngine;
 
     private JavaMailSender javaMailSender;
+    private SecureRandom random = new SecureRandom();
 
     @Autowired
     AuthenRepository authenRepository;
@@ -107,7 +104,8 @@ public class EmailService {
     // Mail server properties
     public JavaMailSender getJavaMailSender() {
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
-        mailSender.setHost("10.11.9.213");
+        String springMailHost = System.getenv("spring.mail.host");
+        mailSender.setHost(springMailHost);
         mailSender.setPort(25);
 
         mailSender.setUsername("b2bsupport@wacoal.co.th");
@@ -125,8 +123,9 @@ public class EmailService {
     public String getRandomNumberString() {
         // It will generate 6 digit random Number.
         // from 0 to 999999
-        Random rnd = new Random();
-        int number = rnd.nextInt(999999);
+        // Random rnd = new Random();
+        //SecureRandom rnd = new SecureRandom(); // Compliant for security-sensitive use cases
+        int number = random.nextInt(999999);
 
         // this will convert any number sequence into 6 character.
         return String.format("%06d", number);
