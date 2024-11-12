@@ -135,8 +135,8 @@ public class CartsService {
     }
 
     // เพิ่มมา
-    public List<OrderHistoryDTO> findByCustomerId(Integer customerId, String companyCode) {
-        return orderHistoryRepositoryJdbc.findByCustomerId(customerId,companyCode);
+    public List<OrderHistoryDTO> findByCustomerId(Integer customerId, Integer companyId) {
+        return orderHistoryRepositoryJdbc.findByCustomerId(customerId, companyId);
     }
 
     public Carts addItem(Integer customerId, BigInteger productId, String color, List<ItemRequest> itemRequests) {

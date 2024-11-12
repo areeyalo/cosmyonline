@@ -15,6 +15,8 @@ import com.business.cosmy.repositories.jdbc.OrderHistoryRepositoryJdbc;
 
 import jakarta.transaction.Transactional;
 
+import java.util.Collections;
+
 @Transactional
 @Repository
 public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdbc {
@@ -28,109 +30,141 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
     }
 
     @Override
-public List<OrderHistoryDTO> findByCustomerId(Integer cust_id, String companyCode) {
+    public List<OrderHistoryDTO> findByCustomerId(Integer cust_id, Integer companyId) {
 
-    String roleQuery = "SELECT ROLE FROM CM_MAS_CUSTOMERS WHERE CUSTOMER_ID = ?";
-    String customerCompanyCodeQuery = "SELECT COMPANY_CODE FROM CM_MAS_CUSTOMERS WHERE CUSTOMER_ID = ?";
-    String customerCompanyCodeMemberQuery = "SELECT COMPANY_CODE_MEMBER FROM CM_MAS_CUSTOMER_PROFILES WHERE CUST_ID = ?";
-    String role = "";
-    String customerCompanyCode = "";
-    String customerCompanyCodeMember = "";
-
-    try {
-        role = jdbcTemplate.queryForObject(roleQuery, new SingleColumnRowMapper<>(String.class), cust_id);
-        System.out.println("Role: " + role); // Debug log
-    } catch (DataAccessException e) {
-        System.out.println("Failed to fetch Role: " + e.getMessage());
-    }
-    
-    try {
-        customerCompanyCode = jdbcTemplate.queryForObject(customerCompanyCodeQuery, new SingleColumnRowMapper<>(String.class), cust_id);
-        System.out.println("Customer Company Code: " + customerCompanyCode); // Debug log
-    } catch (DataAccessException e) {
-        System.out.println("Failed to fetch Customer Company Code: " + e.getMessage());
-    }
-    
-    try {
-        customerCompanyCodeMember = jdbcTemplate.queryForObject(customerCompanyCodeMemberQuery, new SingleColumnRowMapper<>(String.class), cust_id);
-        System.out.println("Customer Company Code Member: " + customerCompanyCodeMember); // Debug log
-    } catch (DataAccessException e) {
-        System.out.println("Failed to fetch Customer Company Code Member: " + e.getMessage());
-    }
-
-    String queryStr;
-    List<Object> params = new ArrayList<>();
-
-    if ("Administrator".equals(role)) {
-        // If the role is Administrator, retrieve all records (no companyCode restriction)
-        queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, H.CREATED_DATE AS createdDate, " +
-                "STRING_AGG(prod.PRODUCT_NAME, ', ') AS productName, " +
-                "SUM(D.REQ_QTY * cz.PRICE) AS amount, " +  // Sum of amount
-                "SUM(D.REQ_QTY) AS totalQTY, " +
-                "H.STEP_ID AS stepId, " +
-                "mc.COMPANY_NAME AS companyName, " +
-                "cp.CUST_NAME_EN AS custNameEn " +
-                "FROM CMY_DEMAND_ORDER_H H " +
-                "INNER JOIN CM_MAS_CUSTOMER_PROFILES cp ON cp.CUST_ID = H.CUSTOMER_ID " +
-                "INNER JOIN CM_MAS_COMPANY mc ON mc.COMPANY_CODE = cp.COMPANY_CODE_MEMBER " +
-                "INNER JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
-                "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
-                "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " +
-                "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, mc.COMPANY_NAME, cp.CUST_NAME_EN " +
-                "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC";
-    } else if ("Moderator".equals(role)) {
-        // If the role is Moderator, retrieve records for the same companyCode
-        queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, H.CREATED_DATE AS createdDate, " +
-                "STRING_AGG(prod.PRODUCT_NAME, ', ') AS productName, " +
-                "SUM(D.REQ_QTY * cz.PRICE) AS amount, " +  // Sum of amount
-                "SUM(D.REQ_QTY) AS totalQTY, " +
-                "H.STEP_ID AS stepId, " +
-                "mc.COMPANY_NAME AS companyName, " +
-                "cp.CUST_NAME_EN AS custNameEn " +
-                "FROM CMY_DEMAND_ORDER_H H " +
-                "INNER JOIN CM_MAS_CUSTOMER_PROFILES cp ON cp.CUST_ID = H.CUSTOMER_ID " +
-                "INNER JOIN CM_MAS_COMPANY mc ON mc.COMPANY_CODE = cp.COMPANY_CODE_MEMBER " +
-                "INNER JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
-                "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
-                "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " +
-                "WHERE cp.COMPANY_CODE = ? " +
-                "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, mc.COMPANY_NAME, cp.CUST_NAME_EN " +
-                "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC";
-        params.add(customerCompanyCode);
-    } else if ("Member".equals(role)) {
-        // If the role is Member, retrieve only records for the specific customer_id
-        queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, H.CREATED_DATE AS createdDate, " +
-                "STRING_AGG(prod.PRODUCT_NAME, ', ') AS productName, " +
-                "SUM(D.REQ_QTY * cz.PRICE) AS amount, " +  // Sum of amount
-                "SUM(D.REQ_QTY) AS totalQTY, " +
-                "H.STEP_ID AS stepId, " +
-                "mc.COMPANY_NAME AS companyName, " +
-                "cp.CUST_NAME_EN AS custNameEn " +
-                "FROM CMY_DEMAND_ORDER_H H " +
-                "INNER JOIN CM_MAS_CUSTOMER_PROFILES cp ON cp.CUST_ID = H.CUSTOMER_ID " +
-                "INNER JOIN CM_MAS_COMPANY mc ON mc.COMPANY_CODE = cp.COMPANY_CODE_MEMBER " +
-                "INNER JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
-                "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
-                "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " +
-                "WHERE cp.COMPANY_CODE_MEMBER = ? " +
-                "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, mc.COMPANY_NAME, cp.CUST_NAME_EN " +
-                "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC";
-        //params.add(cust_id);
-        params.add(customerCompanyCodeMember);
+        String roleQuery = "SELECT ROLE FROM CM_MAS_CUSTOMERS WHERE CUSTOMER_ID = ?";
+        String customerCompanyIdQuery = "SELECT COMPANY_ID FROM CM_MAS_CUSTOMERS WHERE CUSTOMER_ID = ?";
+        String parentCompanyQuery = "SELECT COMPANY_ID FROM CM_MAS_COMPANY WHERE PARENT_COMPANY = ?";
+        String role = "";
+        String customerCompanyId = "";
         
-    } else {
-        // Handle case where role is not found or unknown role
-        return new ArrayList<>();
-    }
+        List<String> parentCompanyList = new ArrayList<>();
 
-    List<OrderHistoryDTO> orderHistoryList = new ArrayList<>();
-    try {
-        orderHistoryList = jdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(OrderHistoryDTO.class), params.toArray());
-    } catch (DataAccessException e) {
-        System.out.println(e);
-    }
+        try {
+            role = jdbcTemplate.queryForObject(roleQuery, new SingleColumnRowMapper<>(String.class), cust_id);
+            System.out.println("Role: " + role); // Debug log
+        } catch (DataAccessException e) {
+            System.out.println("Failed to fetch Role: " + e.getMessage());
+        }
 
-    return orderHistoryList;
-}
+        try {
+            customerCompanyId = jdbcTemplate.queryForObject(customerCompanyIdQuery,
+                    new SingleColumnRowMapper<>(String.class), cust_id);
+            System.out.println("Customer Company Id: " + customerCompanyId); // Debug log
+        } catch (DataAccessException e) {
+            System.out.println("Failed to fetch Customer Company Id: " + e.getMessage());
+        }
+
+        try {
+            parentCompanyList = jdbcTemplate.query(parentCompanyQuery, new SingleColumnRowMapper<>(String.class),
+                    customerCompanyId);
+            System.out.println("Parent Company List: " + parentCompanyList); // Debug log
+        } catch (DataAccessException e) {
+            System.out.println("Failed to fetch Parent Company List: " + e.getMessage());
+        }
+
+       
+        String queryStr;
+        List<Object> params = new ArrayList<>();
+        
+        if ("Administrator".equals(role)) {
+            queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, " +
+                    "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.CREATED_DATE AS createdDate, " +
+                    "SUM(D.REQ_QTY * cz.PRICE) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
+                    "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, mc.CUSTOMER_SAP " +
+                    "FROM CMY_DEMAND_ORDER_H H " +
+                    "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID " + 
+                    "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP " +
+                    "INNER JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID " +
+                    "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " +
+                    "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
+                    "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
+                    "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE "
+                    +
+                    "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP "
+                    +
+                    "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC ";
+        //ver p'som change list-> string
+        // } else if ("Moderator".equals(role)) {
+        //     queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, " +
+        //             "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.CREATED_DATE AS createdDate, " +
+        //             "SUM(D.REQ_QTY * cz.PRICE) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
+        //             "H.STEP_ID AS stepId, mc.PARENT_COMPANY, mc.CUSTOMER_SAP " +
+        //             "FROM CMY_DEMAND_ORDER_H H " +
+        //             "INNER JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID " +
+        //             "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " +
+        //             "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
+        //             "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
+        //             "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE "
+        //             +
+        //             "WHERE C.COMPANY_ID = ? OR C.COMPANY_ID IN ('?') " +
+        //             "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE "
+        //             +
+        //             "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC ";
+        //     params.add(customerCompanyId);
+        //     String company_str = String.join("','", parentCompanyList);
+        //     params.add(company_str); 
+            
+        }else if ("Moderator".equals(role)) {
+            // Generate a dynamic number of placeholders based on the size of parentCompanyList
+            String inClause = String.join(",", Collections.nCopies(parentCompanyList.size(), "?"));
+            
+            queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, " +
+                       "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.CREATED_DATE AS createdDate, " +
+                       "SUM(D.REQ_QTY * cz.PRICE) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
+                       "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, mc.CUSTOMER_SAP " +
+                       "FROM CMY_DEMAND_ORDER_H H " +
+                       "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID " +
+                       "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP " +
+                       "INNER JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID " +
+                       "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " +
+                       "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
+                       "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
+                       "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " +
+                       "WHERE C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ") " +  
+                       "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP " +
+                       "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC";
+            
+            // Add companyId to params
+            params.add(customerCompanyId);
+            // Add each element of parentCompanyList as a separate parameter
+            params.addAll(parentCompanyList);
+        
+        } else if ("Member".equals(role)) {
+            queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, " +
+                    "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.CREATED_DATE AS createdDate, " +
+                    "SUM(D.REQ_QTY * cz.PRICE) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
+                    "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, mc.CUSTOMER_SAP " +
+                    "FROM CMY_DEMAND_ORDER_H H " +
+                    "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID " + 
+                    "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP " +
+                    "INNER JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID " +
+                    "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " +
+                    "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
+                    "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
+                    "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE "
+                    +
+                    "WHERE C.COMPANY_ID = ? " +
+                    "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP "
+                    +
+                    "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC ";
+            params.add(customerCompanyId);
+
+        } else {
+            // Handle case where role is not found or unknown role
+            return new ArrayList<>();
+        }
+
+        
+        List<OrderHistoryDTO> orderHistoryList = new ArrayList<>();
+        try {
+            orderHistoryList = jdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(OrderHistoryDTO.class),
+                    params.toArray());
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+
+        return orderHistoryList;
+    }
 
 }
