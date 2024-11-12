@@ -28,11 +28,11 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
         fontFamily: "NotoSansThai",
-        fontSize: "16px",
+        fontSize: "14px",
         borderBottom: 'none',
     },
     [`&.${tableCellClasses.body}`]: {
-        font: "bold 16px NotoSansThai",
+        font: "bold 14px NotoSansThai",
         color: '#003F51',
         borderBottom: 'none',
     },
@@ -55,11 +55,11 @@ const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
         fontFamily: "NotoSansThai",
-        fontSize: "16px",
+        fontSize: "14px",
         borderBottom: 'none',
     },
     [`&.${tableCellClasses.body}`]: {
-        font: "bold 16px NotoSansThai",
+        font: "bold 14px NotoSansThai",
         color: '#003F51',
         borderBottom: '3px solid #68939F',
     },
@@ -106,10 +106,10 @@ const HistoryDetail = () => {
         await ProfileService.getProfileByCustomerId(
             customerId
         ).then((res) => {
-            if (res.data.companyMember != null) {
-                setCompanyData(res.data.companyMember)
+            if (res.data.parentCompany != null) {
+                setCompanyData(res.data.parentCompany)
             } else {
-                setCompanyData(res.data.companyHead)
+                setCompanyData(res.data.company)
             }
         }).catch((err) => {
             setCompanyData([]);
@@ -214,7 +214,7 @@ const HistoryDetail = () => {
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
             <Grid item lg={8}>
-                <Box p={3}>
+                <Box p={1}>
                     <Grid item lg={12}>
                         <TableContainer component={Card} sx={{ height: 'calc(100vh - 150px)', overflowY: 'auto', position: "relative" }}>
                             <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
@@ -277,14 +277,14 @@ const HistoryDetail = () => {
                                                                 <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                     <StyledTableCell colSpan={4} />
                                                                     <StyledTableCell>
-                                                                        <Typography align='right' sx={{ color: '#254151', font: 'bold 16px NotoSansThai' }}>QTY</Typography>
+                                                                        <Typography align='right' sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>QTY</Typography>
                                                                     </StyledTableCell>
                                                                     <StyledTableCell align='center'>{productTotalQty}</StyledTableCell>
                                                                 </StyledTableRow>
                                                                 <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
                                                                     <StyledTableCell colSpan={4} />
                                                                     <StyledTableCell>
-                                                                        <Typography align='right' sx={{ color: '#254151', font: 'bold 16px NotoSansThai' }}>Amount</Typography>
+                                                                        <Typography align='right' sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Amount</Typography>
                                                                     </StyledTableCell>
                                                                     <StyledTableCell align='center'>฿ {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                                                                 </StyledTableRow>
@@ -303,7 +303,7 @@ const HistoryDetail = () => {
                 </Box>
             </Grid>
             <Grid item lg={4} sx={{ borderLeft: '3px solid #68939F' }}>
-                <Grid container spacing={2} p={3} alignItems="center">
+                <Grid container spacing={2} p={2} alignItems="center">
                     <Grid item lg={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Box>
                             <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Order ID : {orderId}</Typography>
@@ -328,15 +328,14 @@ const HistoryDetail = () => {
                         )}
                     </Grid>
                     <Box p={2}>
-                    <Typography fontSize={20} color="primary.main" fontWeight={600}>{companyData.companyName} ({companyData.companyDesc})</Typography>
-                    <Typography fontSize={18} color="primary.main" fontWeight={600} mt={1}>{carts.custName} {carts.custSurname}</Typography>
-                    <Typography fontSize={16} color="primary.main" mt={2}>{addressData.shipAddress} {addressData.shipDistrict}</Typography>
-                    <Typography fontSize={16} color="primary.main" mt={1}>{addressData.shipProvince} {addressData.shipPostcode}</Typography>
-                    <Typography fontSize={16} color="primary.main" fontWeight={600} mt={2}>{formatPhoneNumber(addressData.shipPhone)}</Typography>
+                    <Typography fontSize={16} color="primary.main" fontWeight={600}>{companyData.companyName} ({companyData.companyDesc})</Typography>
+                    <Typography fontSize={16} color="primary.main" fontWeight={600} mt={1}>{carts.custName} {carts.custSurname}</Typography>
+                    <Typography fontSize={14} color="primary.main" mt={2}>{addressData.shipAddress} {addressData.shipDistrict}</Typography>
+                    <Typography fontSize={14} color="primary.main" mt={1}>{addressData.shipProvince} {addressData.shipPostcode}</Typography>
+                    <Typography fontSize={14} color="primary.main" fontWeight={600} mt={2}>{formatPhoneNumber(addressData.shipPhone)}</Typography>
                     </Box>
                 </Grid>
-                <Box p={3}>
-                    <Grid item xs={12} md={12} lg={12} xl={12}>
+                    <Grid p={2} item xs={12} md={12} lg={12} xl={12}>
                         <OrderSummary carts={carts} />
                     </Grid>
                     {stepId == '10' && (
@@ -345,7 +344,7 @@ const HistoryDetail = () => {
                                 color="error"
                                 sx={{
                                     font: 'bold 18px NotoSansThai',
-                                    width: '600px',
+                                    width: '450px',
                                     height: '40px',
                                 }}
                                 onClick={() => {
@@ -355,17 +354,16 @@ const HistoryDetail = () => {
                             </Button>
                         </Box>
                     )}
-                    <Box align="center" sx={{ mt: 4 }}>
+                    <Box align="center" sx={{ mt: 1 }}>
                         <Button variant="contained"
                             color="primary"
                             sx={{
                                 font: 'bold 18px NotoSansThai',
-                                width: '600px',
+                                width: '450px',
                                 height: '40px',
                             }}
                             href="/history">Back</Button>
                     </Box>
-                </Box>
             </Grid>
         </Grid>
     )

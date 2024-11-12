@@ -24,10 +24,10 @@ const OrderSummary = (props) => {
             backgroundColor: '#68939F',
             color: theme.palette.common.white,
             fontFamily: "NotoSansThai",
-            fontSize: "16px",
+            fontSize: "14px",
         },
         [`&.${tableCellClasses.body}`]: {
-            font: "bold 16px NotoSansThai",
+            font: "bold 14px NotoSansThai",
             color: '#003F51'
         },
     }));
@@ -89,8 +89,8 @@ const OrderSummary = (props) => {
         </TableContainer>
     
         {/* Add total quantity and total amount section */}
-        <Grid p={2} container spacing={2} sx={{ borderTop: '2px solid #68939F', borderBottom: '2px solid #68939F', mt: 3 }}>
-            <Grid p={2} item lg={6}>
+        <Grid p={2} container sx={{ borderTop: '2px solid #68939F', borderBottom: '2px solid #68939F', mt: 3 }}>
+            <Grid  item lg={6}>
                 <Box sx={{ justifyContent: 'flex-start' }}>
                     <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='left'>
                         Total Qty

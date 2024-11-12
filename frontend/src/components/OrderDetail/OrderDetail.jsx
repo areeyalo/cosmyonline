@@ -27,7 +27,7 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
         fontWeight: "500",
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
-        fontSize: "16px",
+        fontSize: "14px",
         borderBottom: 'none',
     },
     [`&.${tableCellClasses.body}`]: {
@@ -43,11 +43,11 @@ const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
         fontWeight: "500",
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
-        fontSize: "16px",
+        fontSize: "14px",
         borderBottom: 'none',
     },
     [`&.${tableCellClasses.body}`]: {
-        font: "bold 16px NotoSansThai",
+        font: "bold 14px NotoSansThai",
         color: '#003F51',
         borderBottom: '3px solid #68939F',
     },
@@ -295,14 +295,14 @@ const OrderDetail = (props) => {
                                                         <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                             <StyledTableCell colSpan={5} />
                                                             <StyledTableCell>
-                                                                <Typography sx={{ color: '#254151', font: 'bold 16px NotoSansThai' }}>QTY</Typography>
+                                                                <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>QTY</Typography>
                                                             </StyledTableCell>
                                                             <StyledTableCell align='right'>{productTotalQty}</StyledTableCell>
                                                         </StyledTableRow>
                                                         <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
                                                             <StyledTableCell colSpan={5} />
                                                             <StyledTableCell>
-                                                                <Typography sx={{ color: '#254151', font: 'bold 16px NotoSansThai' }}>Amount</Typography>
+                                                                <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Amount</Typography>
                                                             </StyledTableCell>
                                                             <StyledTableCell align='right'>฿ {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                                                         </StyledTableRow>
