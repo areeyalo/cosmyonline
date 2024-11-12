@@ -43,7 +43,7 @@ public class EmailController {
     public ResponseEntity<String> sendForgotPassword(@RequestBody ResetPasswordDTO fPasswordDTO)
             throws ResourceNotFoundException, CustomException {
         String result = emailService.checkForgotPassword(fPasswordDTO.getEmail());
-        if (!result.equals(null)) {
+        if (result != null) {
             return ResponseEntity.ok(result);
         }
         throw new CustomException("Failed to Send Email");
