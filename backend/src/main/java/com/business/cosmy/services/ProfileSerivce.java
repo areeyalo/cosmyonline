@@ -39,7 +39,8 @@ public class ProfileSerivce {
 		    
 		    Company company = companyRepository.findByCompanyId(cust.getCompanyId());
 		    profile.setCompany(company);
-		    ShippingAddress address = shippingAddressRepository.findShippingAddressByCompanyIdAndMainAddress(cust.getCompanyId(), "1");
+		    int companyIdToUse = (company.getParentCompany() != null) ? company.getParentCompany() : company.getCompanyId();
+		    ShippingAddress address = shippingAddressRepository.findShippingAddressByCompanyIdAndMainAddress(companyIdToUse, "1");
 		    profile.setShippingAddress(address);
 		    
 		    return profile;

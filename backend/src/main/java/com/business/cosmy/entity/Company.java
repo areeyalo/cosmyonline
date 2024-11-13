@@ -31,5 +31,5 @@ public class Company {
 	private String flagDel;
 
 	@Column(name = "PARENT_COMPANY")
-	private String parentCompany;
+	private Integer parentCompany;
 }
