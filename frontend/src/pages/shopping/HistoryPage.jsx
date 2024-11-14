@@ -113,8 +113,8 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
             console.log("Fetched data:", response); // เพิ่มการ log ข้อมูลที่ได้
             setRows(response);
             setTotalCount(response.length);
-            dispatch(updateOrderCount(response.length));  // เก็บข้อมูลใน Redux
-            console.log(response.length);
+            // dispatch(updateOrderCount(response.length));  // เก็บข้อมูลใน Redux
+            // console.log(response.length);
         } catch (error) {
             console.error("Error fetching data:", error);
         } finally {

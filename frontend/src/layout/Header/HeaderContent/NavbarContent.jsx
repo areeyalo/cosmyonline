@@ -54,12 +54,13 @@ import OrderHistoryService from "../../../services/OrderHistoryService";
 const NavbarContent = (props) => {
   const dispatch = useDispatch();
   const [customerId, setCustomerId] = useState("");
+  const [orderCount, setOrderCount] = useState("");
   const [open, setOpen] = React.useState(false);
   const drawerWidth = 240;
   const quantity = useSelector((state) => state.cart.quantity);
   console.log("Quantity : ", quantity);
-  const orderCount = useSelector((state) => state.order.orderCount); // ใช้ Redux เพื่อเก็บจำนวนออเดอร์
-  console.log("Order Count from Redux:", orderCount)
+  // const orderCount = useSelector((state) => state.order.orderCount); // ใช้ Redux เพื่อเก็บจำนวนออเดอร์
+  // console.log("Order Count from Redux:", orderCount)
 
   useEffect(() => {
     setCustomerId(localStorage.getItem("id"));
@@ -74,10 +75,12 @@ const NavbarContent = (props) => {
 
   const fetchData = async (customerId) => {
     try {
-        const response = await OrderHistoryService.findByCustomerId(customerId);
-        console.log("Fetched data:", response); // เพิ่มการ log ข้อมูลที่ได้
-        dispatch(updateOrderCount(response.length));  // เก็บข้อมูลใน Redux
-        console.log(response.length);
+        const response = await OrderHistoryService.getOrderCount(customerId);
+        console.log("Fetched data orderCount:", response); // เพิ่มการ log ข้อมูลที่ได้
+        //dispatch(updateOrderCount(response.length));  // เก็บข้อมูลใน Redux
+        //console.log(response.length);
+
+        setOrderCount(response);
     } catch (error) {
         console.error("Error fetching data:", error);
     } finally {

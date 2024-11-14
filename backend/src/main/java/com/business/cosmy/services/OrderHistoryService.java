@@ -18,4 +18,8 @@ public class OrderHistoryService {
     public List<OrderHistoryDTO> findByCustomerId(Integer custId, Integer companyId) { //แก้ตรงนี้ไป จาก sting-> integer
         return orderHistoryRepositoryjdbc.findByCustomerId(custId, companyId);
     }
+
+    public int getOrderCount(Integer custId, Integer companyId) { 
+        return orderHistoryRepositoryjdbc.getOrderCount(custId, companyId);
+    }
 }

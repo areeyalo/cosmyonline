@@ -95,6 +95,12 @@ public class CartsController {
         List<OrderHistoryDTO> customers = orderHistoryService.findByCustomerId(customerId, companyId); //ใช้ service ให้ถูก
         return ResponseEntity.ok(customers);
     }
+
+    @GetMapping("/orderHistoryCount/{customerId}")
+    public ResponseEntity<Integer> getOrderCount(@PathVariable("customerId") Integer customerId, Integer companyId) {
+        Integer customers = orderHistoryService.getOrderCount(customerId, companyId);
+        return ResponseEntity.ok(customers);
+    }
     
     @PostMapping("/reorder")
     public ResponseEntity<Carts> reOrder(@RequestParam Integer customerId,@RequestBody Carts carts) {

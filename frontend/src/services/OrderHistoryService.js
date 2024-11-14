@@ -14,8 +14,22 @@ const findByCustomerId = async (custId) => {
     }
 }
 
+const getOrderCount = async (custId) => {
+    const url = `${baseURL}/api/carts/orderHistoryCount/${custId}`; 
+    console.log("API URL:", url);  
+
+    try {
+        const response = await axios.get(url);
+        return response.data;
+    } catch (error) {
+        console.error("Error fetching order history count:", error);
+        throw error;
+    }
+}
+
 const OrderHistoryService = {
-    findByCustomerId
+    findByCustomerId,
+    getOrderCount
 };
 
 export default OrderHistoryService;
