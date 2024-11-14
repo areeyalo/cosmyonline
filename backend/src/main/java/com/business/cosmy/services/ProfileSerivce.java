@@ -67,7 +67,9 @@ public class ProfileSerivce {
 	 }
 	 
 	 public List<ShippingAddress> findByCompanyIdAndFlag(Integer companyId, String mainAddress){
-		 return shippingAddressRepository.findAllShippingAddressByCompanyIdAndMainAddress(companyId, mainAddress);
+		 Company company = companyRepository.findByCompanyId(companyId);
+		 int companyIdToUse = (company.getParentCompany() != null) ? company.getParentCompany() : company.getCompanyId();
+		 return shippingAddressRepository.findAllShippingAddressByCompanyIdAndMainAddress(companyIdToUse, mainAddress);
 	 } 
 	 
 }
