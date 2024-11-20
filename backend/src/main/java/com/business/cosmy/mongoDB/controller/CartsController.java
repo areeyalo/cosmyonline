@@ -4,6 +4,8 @@ import java.math.BigInteger;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -18,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.OrderHistoryDTO;
+import com.business.cosmy.dto.OrderHistoryResponse;
+import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.mongoDB.dto.payload.request.ItemRequest;
 import com.business.cosmy.mongoDB.dto.payload.request.ProductRequest;
 import com.business.cosmy.mongoDB.entity.Carts;
@@ -90,17 +94,50 @@ public class CartsController {
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 
-    @GetMapping("/orderHistory/{customerId}")
-    public ResponseEntity<List<OrderHistoryDTO>> findByCustomerId(@PathVariable("customerId") Integer customerId, Integer companyId) {
-        List<OrderHistoryDTO> customers = orderHistoryService.findByCustomerId(customerId, companyId); //ใช้ service ให้ถูก
-        return ResponseEntity.ok(customers);
-    }
+    // @GetMapping("/orderHistory/{customerId}")
+    // public ResponseEntity<List<OrderHistoryDTO>> findByCustomerId(@PathVariable("customerId") Integer customerId, Integer companyId) {
+    //     List<OrderHistoryDTO> customers = orderHistoryService.findByCustomerId(customerId, companyId); //ใช้ service ให้ถูก
+    //     return ResponseEntity.ok(customers);
+    // }
 
+    @GetMapping("/orderHistory/{customerId}/{companyId}")
+    public ResponseEntity<OrderHistoryResponse> findByCustomerId(
+            @RequestParam(defaultValue = "0") Integer pageNo,
+            @RequestParam(defaultValue = "5") Integer pageSize,
+            @RequestParam(defaultValue = "companyName") String sortBy,
+            @RequestParam(required = false, defaultValue = "") String search,
+            @PathVariable("customerId") Integer customerId, 
+            @PathVariable("companyId") Integer companyId) throws CustomException{
+
+   try {
+	        Page<OrderHistoryDTO> response = orderHistoryService.findByCustomerId(pageNo, pageSize, sortBy, search, customerId, companyId);
+	        List<OrderHistoryDTO> listOrderHistory = response.getContent();
+	        OrderHistoryResponse result = new OrderHistoryResponse();
+	        result.setTotal(response.getTotalElements());
+	        result.setOrdeHistoryList(listOrderHistory);
+	        return new ResponseEntity<>(result, HttpStatus.OK);
+	    } catch (Exception e) {
+	        throw new CustomException("Cannot Get Customer Data: " + e.getMessage());
+	    }
+    }
     @GetMapping("/orderHistoryCount/{customerId}")
     public ResponseEntity<Integer> getOrderCount(@PathVariable("customerId") Integer customerId, Integer companyId) {
         Integer customers = orderHistoryService.getOrderCount(customerId, companyId);
         return ResponseEntity.ok(customers);
     }
+
+    // @GetMapping("/orderHistoryPageAndSearch")
+    // public ResponseEntity<Page<OrderHistoryDTO>> findAll(
+    //         @RequestParam(defaultValue = "0") Integer pageNo,
+    //         @RequestParam(defaultValue = "5") Integer pageSize,
+    //         @RequestParam(defaultValue = "customerId") String sortBy,
+    //         @RequestParam(required = false, defaultValue = "") String search ) {
+    //     Page<OrderHistoryDTO> customers = orderHistoryService.findAll(pageNo, pageSize, sortBy, search);
+    //     return ResponseEntity.ok(customers);
+    // }
+
+
+
     
     @PostMapping("/reorder")
     public ResponseEntity<Carts> reOrder(@RequestParam Integer customerId,@RequestBody Carts carts) {
