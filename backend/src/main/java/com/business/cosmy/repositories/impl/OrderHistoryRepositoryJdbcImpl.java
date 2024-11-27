@@ -35,13 +35,14 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
     }
 
     @Override
-    public Page<OrderHistoryDTO> findByCustomerId(Pageable pageable, String search, Integer cust_id, Integer companyId) {
+    public Page<OrderHistoryDTO> findByCustomerId(Pageable pageable, String search, Integer cust_id, Integer companyId, String startDate, String endDate) {
 
         String roleQuery = "SELECT ROLE FROM CM_MAS_CUSTOMERS WHERE CUSTOMER_ID = ?";
         String customerCompanyIdQuery = "SELECT COMPANY_ID FROM CM_MAS_CUSTOMERS WHERE CUSTOMER_ID = ?";
         String parentCompanyQuery = "SELECT COMPANY_ID FROM CM_MAS_COMPANY WHERE PARENT_COMPANY = ?";
         String role = "";
         String customerCompanyId = "";
+    
         
         List<String> parentCompanyList = new ArrayList<>();
 
@@ -88,40 +89,76 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         } else if ("Moderator".equals(role)) {
             // Generate a dynamic number of placeholders based on the size of parentCompanyList
             String inClause = String.join(",", Collections.nCopies(parentCompanyList.size(), "?"));
-            queryStr += "WHERE C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ") " ;
+            queryStr += "WHERE (C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ")) " ;
 
             // Add companyId to params
             params.add(customerCompanyId);
             // Add each element of parentCompanyList as a separate parameter
             params.addAll(parentCompanyList);
+            System.out.println("All company: " + params);
         
         } else if ("Member".equals(role)) {
             queryStr += "WHERE C.COMPANY_ID = ? " ;
             params.add(customerCompanyId);
-
+            System.out.println("Company: " + params);
         } else {
            
             //return new ArrayList<>();
         }
 
+
+        if (!queryStr.contains("WHERE ")) {
+            queryStr += "WHERE ";
+        } else {
+            queryStr += "AND ";
+        }
+        queryStr += " (H.CREATED_DATE >= ? AND H.CREATED_DATE <= ? ) " ;
+        params.add(startDate);
+        params.add(endDate);
+
+        
+       
+
         if (search != null && !search.trim().isEmpty()) {
-            queryStr += "AND (C.CUST_NAME LIKE ? "
+            if (!queryStr.contains("WHERE ")) {
+                queryStr += "WHERE ";
+            } else {
+                queryStr += "AND ";
+            }
+            queryStr += "(C.CUST_NAME LIKE ? "
                     + "OR H.ORDER_NO LIKE ? "
-                    + "OR mc.COMPANY_NAME LIKE ? "
-                    // + "OR C.CUST_NAME LIKE ? "
-                    + "OR H.CREATED_DATE LIKE ? "
-                    // + "OR H.STEP_ID LIKE ? "
-                    // + "OR SG.STEP_ID_GROUP LIKE ?) ";
-                    + ") ";
+                    + "OR mc.COMPANY_NAME LIKE ? ) ";
+                    //+ "OR H.CREATED_DATE LIKE ? ) ";
             String searchPattern = "%" + search + "%";
             params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
-            params.add(searchPattern);
-            // params.add(searchPattern);
-            // params.add(searchPattern);
-            // params.add(searchPattern);
+            //params.add(searchPattern);
+        
+            System.out.println("Params search: " + params);
+            //System.out.println("Query: " + queryStr);
         }
+
+        
+        // if (startDate != null) {
+        //     if (!queryStr.contains("WHERE")) {
+        //         queryStr += "WHERE";
+        //     } else {
+        //         queryStr += "AND";
+        //     }
+        //     queryStr += " H.CREATED_DATE >= ? ";
+        //     params.add(startDate); // ค่าของ startDate ที่ส่งจาก Frontend
+        // }
+        
+        // if (endDate != null) {
+        //     if (!queryStr.contains("WHERE")) {
+        //         queryStr += "WHERE";
+        //     } else {
+        //         queryStr += "AND";
+        //     }
+        //     queryStr += " H.CREATED_DATE <= ? ";
+        //     params.add(endDate); // ค่าของ endDate ที่ส่งจาก Frontend
+        // }
     
         String sortClause = pageable.getSort().isSorted() ? pageable.getSort().stream()
                 .map(order -> {
@@ -130,21 +167,15 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
                             return "C.CUST_NAME " + order.getDirection().name();
                         case "orderNo":
                             return "H.ORDER_NO " + order.getDirection().name();
-                        // case "customerId":
-                        //     return "C.CUSTOMER_ID " + order.getDirection().name();
-                        // case "orderNo":
-                        //     return "H.ORDER_NO " + order.getDirection().name();
                         case "companyName":
                             return "mc.COMPANY_NAME " + order.getDirection().name();
                         case "createdDate":
                             return "H.CREATED_DATE" + order.getDirection().name();
-                        // case "stepId_group":
-                        //     return "SG.STEP_ID_GROUP " + order.getDirection().name();
                         default:
                             throw new IllegalArgumentException("Invalid sort field: " + order.getProperty());
                     }
                 }).collect(Collectors.joining(", "))
-                : "H.STEP_ID ASC";
+                : "H.STEP_ID ASC ";
     
         queryStr += "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP ";
                     
@@ -154,7 +185,7 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
     
         params.add(pageable.getPageNumber() * pageable.getPageSize());
         params.add(pageable.getPageSize());
-    
+        System.out.println("Params search + Page No. + Page size: " +params);
         List<OrderHistoryDTO> historyList = new ArrayList<>();
         try {
             historyList = jdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(OrderHistoryDTO.class), params.toArray());
@@ -175,43 +206,80 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
                 + "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE "
                 + "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " ;
 
+        List<Object> params2 = new ArrayList<>();
+
         if ("Administrator".equals(role)) {
     
         }else if ("Moderator".equals(role)) {
             // Generate a dynamic number of placeholders based on the size of parentCompanyList
             String inClause = String.join(",", Collections.nCopies(parentCompanyList.size(), "?"));
-            sql += "WHERE C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ") ";
+            sql += "WHERE (C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ")) ";
         
-            params.add(customerCompanyId);
-            params.addAll(parentCompanyList);
+            params2.add(customerCompanyId);
+            params2.addAll(parentCompanyList);
+            System.out.println("All company of count and search: " + params2);
         } else if ("Member".equals(role)) {
             sql += "WHERE C.COMPANY_ID = ? " ;
                
-            params.add(customerCompanyId);
+            params2.add(customerCompanyId);
+            System.out.println("Company of count and search: " + params2);
         } else {
             // return 0;
         }
 
-        if (search != null && !search.trim().isEmpty()) {
-            queryStr += "AND (C.CUST_NAME LIKE ? "
-                    + "OR H.ORDER_NO LIKE ? "
-                    + "OR mc.COMPANY_NAME LIKE ? "
-                    // + "OR C.CUST_NAME LIKE ? "
-                    + "OR H.CREATED_DATE LIKE ? "
-                    // + "OR H.STEP_ID LIKE ? "
-                    // + "OR SG.STEP_ID_GROUP LIKE ?) ";
-                    + ") ";
-            // params.add(searchPattern);
-            // params.add(searchPattern);
-            // params.add(searchPattern);
+
+        if (!sql.contains("WHERE ")) {
+            sql += "WHERE ";
+        } else {
+            sql += "AND ";
         }
+        sql += " (H.CREATED_DATE >= ? AND H.CREATED_DATE <= ?) " ;
+        params2.add(startDate);
+        params2.add(endDate);
+
+        if (search != null && !search.trim().isEmpty()) {
+            if (!sql.contains("WHERE ")) {
+                sql += "WHERE ";
+            } else {
+                sql += "AND ";
+            }
+            sql += "(C.CUST_NAME LIKE ? "
+                    + "OR H.ORDER_NO LIKE ? "
+                    + "OR mc.COMPANY_NAME LIKE ? ) ";
+                    // + "OR H.CREATED_DATE LIKE ? ) ";
+            String searchPattern = "%" + search + "%";
+            params2.add(searchPattern);
+            params2.add(searchPattern);
+            params2.add(searchPattern);
+            //params2.add(searchPattern);
+        }
+
+
+        // if (startDate != null) {
+        //     if (!queryStr.contains("WHERE")) {
+        //         queryStr += "WHERE";
+        //     } else {
+        //         queryStr += "AND";
+        //     }
+        //     queryStr += " H.CREATED_DATE >= ? ";
+        //     params.add(startDate); // ค่าของ startDate ที่ส่งจาก Frontend
+        // }
+        
+        // if (endDate != null) {
+        //     if (!queryStr.contains("WHERE")) {
+        //         queryStr += "WHERE";
+        //     } else {
+        //         queryStr += "AND";
+        //     }
+        //     queryStr += " H.CREATED_DATE <= ? ";
+        //     params.add(endDate); // ค่าของ endDate ที่ส่งจาก Frontend
+        // }
     
     
         sql += "GROUP BY H.ORDER_NO "
                 + ") AS A ";
                     
-                int total = jdbcTemplate.queryForObject(sql, Integer.class,
-                params.subList(0, params.size() - 2).toArray());
+                int total =  jdbcTemplate.queryForObject(sql, Integer.class, params2.toArray());
 
         return new PageImpl<>(historyList, pageable, total);
     }

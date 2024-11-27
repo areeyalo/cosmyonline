@@ -8,5 +8,5 @@ import lombok.Data;
 public class OrderHistoryResponse {
 
 	    public long  total;
-	    public List<OrderHistoryDTO> ordeHistoryList;
+	    public List<OrderHistoryDTO> orderHistoryList;
 }

@@ -106,15 +106,23 @@ public class CartsController {
             @RequestParam(defaultValue = "5") Integer pageSize,
             @RequestParam(defaultValue = "companyName") String sortBy,
             @RequestParam(required = false, defaultValue = "") String search,
+            @RequestParam(required = false, defaultValue ="startDate") String startDate, 
+            @RequestParam(required = false, defaultValue ="endDate") String endDate, 
             @PathVariable("customerId") Integer customerId, 
             @PathVariable("companyId") Integer companyId) throws CustomException{
 
+                System.out.println("Customer ID: " + customerId);
+                System.out.println("Company ID: " + companyId);
+                System.out.println("Page No: " + pageNo + ", Page Size: " + pageSize + ", Search: " + search);
+
    try {
-	        Page<OrderHistoryDTO> response = orderHistoryService.findByCustomerId(pageNo, pageSize, sortBy, search, customerId, companyId);
+	        Page<OrderHistoryDTO> response = orderHistoryService.findByCustomerId(pageNo, pageSize, sortBy, search, customerId, companyId, startDate, endDate);
 	        List<OrderHistoryDTO> listOrderHistory = response.getContent();
+                System.out.println("Fetched Order History: " + listOrderHistory);
+
 	        OrderHistoryResponse result = new OrderHistoryResponse();
 	        result.setTotal(response.getTotalElements());
-	        result.setOrdeHistoryList(listOrderHistory);
+	        result.setOrderHistoryList(listOrderHistory);
 	        return new ResponseEntity<>(result, HttpStatus.OK);
 	    } catch (Exception e) {
 	        throw new CustomException("Cannot Get Customer Data: " + e.getMessage());

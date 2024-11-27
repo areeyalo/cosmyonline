@@ -23,10 +23,15 @@ public class OrderHistoryService {
     //     return orderHistoryRepositoryjdbc.findByCustomerId(custId, companyId);
     // }
 
-    public Page<OrderHistoryDTO> findByCustomerId(Integer pageNo, Integer pageSize, String sortBy, String search, Integer custId, Integer companyId) { //แก้ตรงนี้ไป จาก sting-> integer
+    public Page<OrderHistoryDTO> findByCustomerId(Integer pageNo, Integer pageSize, String sortBy, String search, Integer custId, Integer companyId, String startDate, String endDate) { //แก้ตรงนี้ไป จาก sting-> integer
+        System.out.println("Query Params - customerId: " + custId + ", companyId: " + companyId + ", Search: " + search);
         Sort sort = Sort.by(Sort.Direction.ASC, "companyName");
 	    Pageable paging = PageRequest.of(pageNo, pageSize, sort);
-        return orderHistoryRepositoryjdbc.findByCustomerId(paging, search, custId, companyId);
+        
+        //return orderHistoryRepositoryjdbc.findByCustomerId(paging, search, custId, companyId);
+        Page<OrderHistoryDTO> result = orderHistoryRepositoryjdbc.findByCustomerId(paging, search, custId, companyId, startDate, endDate);
+    System.out.println("Query Result: " + result.getContent());
+    return result;
     }
 
     public int getOrderCount(Integer custId, Integer companyId) { 

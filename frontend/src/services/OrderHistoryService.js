@@ -21,20 +21,39 @@ const headers = {
 //     }
 // }
 
-const findByCustomerId = async (pageNo, pageSize, search, custId) => {
+const findByCustomerId = async (pageNo, pageSize, search, custId, companyId, startDate, endDate ) => {
+    const url = `${baseURL}/api/carts/orderHistory/${custId}/${companyId}`; // ตรวจสอบ companyId ด้วย
+    console.log("API URL:", url);
+
     return await axios
-    .get(`${baseURL}/api/arts/orderHistory/${custId}`, { 
-      params: { pageNo, pageSize, sortBy: 'companyId', search}, 
-      headers: headers 
-    })
-    .then((response) => {
-      return response.data;
-    })
-    .catch((error) => {
-      console.log(error.response);
-      return Promise.reject(error.response.data);
-    });
+        .get(url, {
+            params: { pageNo, pageSize, sortBy: 'companyName', search, startDate, endDate},
+            headers: headers,
+        })
+        .then((response) => {
+            console.log("API Response:", response.data); // ตรวจสอบ Response
+            return response.data;
+        })
+        .catch((error) => {
+            console.error("API Error:", error.response || error.message); // Log Error Response
+            return Promise.reject(error.response?.data || error.message);
+        });
 };
+
+// const findByCustomerId = async (pageNo, pageSize, search, custId, companyId) => {
+//     return await axios
+//     .get(`${baseURL}/api/carts/orderHistory/${custId}/${companyId}`, { 
+//       params: { pageNo, pageSize, sortBy: 'companyName', search}, 
+//       headers: headers 
+//     })
+//     .then((response) => {
+//       return response.data;
+//     })
+//     .catch((error) => {
+//       console.log(error.response);
+//       return Promise.reject(error.response.data);
+//     });
+// };
     
 
 const getOrderCount = async (custId) => {
