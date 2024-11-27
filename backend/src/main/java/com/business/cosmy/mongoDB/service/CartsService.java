@@ -9,7 +9,10 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.entity.Customers;
@@ -135,9 +138,17 @@ public class CartsService {
     }
 
     // เพิ่มมา
-    public List<OrderHistoryDTO> findByCustomerId(Integer customerId, Integer companyId) {
-        return orderHistoryRepositoryJdbc.findByCustomerId(customerId, companyId);
+    // public List<OrderHistoryDTO> findByCustomerId(Integer customerId, Integer companyId) {
+    //     return orderHistoryRepositoryJdbc.findByCustomerId(customerId, companyId);
+    // }
+
+    public Page<OrderHistoryDTO> findByCustomerId(Integer pageNo, Integer pageSize, String sortBy, String search, Integer custId, Integer companyId, String startDate, String endDate) { //แก้ตรงนี้ไป จาก sting-> integer
+        Sort sort = Sort.by(Sort.Direction.ASC, "companyName");
+	    Pageable paging = PageRequest.of(pageNo, pageSize, sort);
+        return orderHistoryRepositoryJdbc.findByCustomerId(paging, search, custId, companyId, startDate, endDate);
     }
+
+
 
     public Carts addItem(Integer customerId, BigInteger productId, String color, List<ItemRequest> itemRequests) {
         Optional<Carts> optionalCarts = cartsRepository.findByCustomerIdAndFlagDel(customerId, "0");

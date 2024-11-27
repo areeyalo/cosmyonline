@@ -56,41 +56,88 @@ const HistoryPage = () => {
     const customerId = localStorage.getItem("id");
     console.log("customerId:", customerId);
 
+    const companyId = localStorage.getItem("companyId")
+    console.log("companyId :", companyId);
+    //const [companyId, setCompanyId] = useState('');
     const [profile, setProfile] = useState([]);
-    const [pageNo, setPageNo] = useState(1);
-    const [totalCount, setTotalCount] = useState(0);
+
+    const [pageNo, setPageNo] = useState(0);
+    //const [pageSize, setPageSize] = useState(5);
+    const [total, setTotal] = useState(0);
+    const [search, setSearch] = useState("");
+    // const [pageNo, setPageNo] = useState(1);
+    // const [totalCount, setTotalCount] = useState(0);
     const [pageSize, setPageSize] = useState(5);
     // const [searchStartDate, setSearchStartDate] = useState('');
     // const [searchEndDate, setSearchEndDate] = useState('');
     const [searchStartDate, setSearchStartDate] = useState(new Date());  // ค่าที่ถูกต้องเป็น Date object
-const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
+    const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
+    let today = new Date();
+    let oneMonthAgo = new Date();
+    oneMonthAgo.setMonth(today.getMonth() - 1);
+    const [startDate, setStartDate] = useState(oneMonthAgo);
+    const [endDate, setEndDate] = useState(today);
 
-    const [startDate, setStartDate] = useState(null);
-    const [endDate, setEndDate] = useState(null);
-
-    const [searchData, setSearchData] = useState('');
+    //const [search, setSearch] = useState('');
     const cartQuantity = useSelector((state) => state.cart.quantity);
     const dispatch = useDispatch();
 
     const handleFilterChange = (status) => {
         setFilter(status);
-        setPageNo(1); // รีเซ็ตหน้าเป็นหน้าแรกเมื่อเปลี่ยนฟิลเตอร์
+        setPageNo(0); // รีเซ็ตหน้าเป็นหน้าแรกเมื่อเปลี่ยนฟิลเตอร์
     };
 
     const handlePageChange = (event, value) => {
-        setPageNo(value);
+        setPageNo(value - 1);
     }
 
     const handlePageSizeChange = (event) => {
         setPageSize(event.target.value);
-        setPageNo(1);
+        setPageNo(0);
     }
 
-    useEffect(() => {
-        console.log("Customer ID2:", customerId); // ตรวจสอบค่าของ customerId
-        fetchData2();
-    }, [customerId]);
+    const handleSearch = (searchValue) => {
+        setSearch(searchValue);
+        setPageNo(0); // รีเซ็ตไปที่หน้าแรก
+    };
 
+    const totalPages = Math.ceil(total / pageSize);
+    console.log("Total pages:", totalPages);
+
+    useEffect(() => {
+       
+        console.log("Customer ID1:", customerId); // ตรวจสอบค่าของ customerId
+        console.log("Company Id: ", companyId);
+        fetchData(pageNo, pageSize, search, startDate, endDate);
+        fetchData2();
+        console.log("startDate, endDate", startDate, endDate);
+        console.log("Fetching data for page:", pageNo, "pageSize:", pageSize);
+        //setPageNo(0); // รีเซ็ตให้แสดงหน้าแรก
+        
+    }, [pageNo, pageSize, search, startDate, endDate]);
+
+    // useEffect(() => {
+
+    // }, [search]);
+    // useEffect(() => {
+    //     console.log("Customer ID2:", customerId); // ตรวจสอบค่าของ customerId
+    //     fetchData2();
+    // }, [customerId]);
+
+    // useEffect(() => {
+    //     // Set default date range when component is mounted
+
+    // }, []);
+
+    // const setDate = async () => {
+    //     let today = new Date();
+    //     let oneMonthAgo = new Date();
+    //     oneMonthAgo.setMonth(today.getMonth() - 1);
+
+    //     // Set start and end date to 1 month range
+    //     setStartDate(oneMonthAgo);
+    //     setEndDate(today);
+    // }
     const fetchData2 = async () => {
         try {
             const response = await ProfileService.getProfileByCustomerId(customerId);
@@ -107,25 +154,33 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
         }
     };
 
-    const fetchData = async () => {
+    
+    const fetchData = async (pageNo, pageSize, search, startDate, endDate) => {
+        console.log("Fetching Data for Customer ID:", customerId, "Company ID:", companyId);
+
+        if (!customerId || !companyId) {
+            console.error("Missing customerId or companyId!");
+            return;
+        }
+
         try {
-            const response = await OrderHistoryService.findByCustomerId(customerId);
-            console.log("Fetched data:", response); // เพิ่มการ log ข้อมูลที่ได้
-            setRows(response);
-            setTotalCount(response.length);
-            dispatch(updateOrderCount(response.length));  // เก็บข้อมูลใน Redux
-            console.log(response.length);
+            let response = await OrderHistoryService.findByCustomerId(pageNo, pageSize, search, customerId, companyId, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD')).catch((err) => {
+
+                console.log(err);
+            });
+
+            console.log("Fetched data:", response);
+            setRows(response?.orderHistoryList || []); // แก้ตรงนี้
+            setTotal(response?.total || 0);
+            console.log("total= ", total);
+            console.log("Rows updated:", rows);
+            console.log("Updated rows:", response?.orderHistoryList);
         } catch (error) {
             console.error("Error fetching data:", error);
         } finally {
             setLoading(false);
         }
     };
-
-    useEffect(() => {
-        console.log("Customer ID1:", customerId); // ตรวจสอบค่าของ customerId
-        fetchData();
-    }, [customerId, filter, pageNo, pageSize]);
 
     const flagDelete = async (orderNo) => {
         try {
@@ -209,6 +264,9 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
 
     console.log("format start date:", moment(startDate).format('YYYY-MM-DD'));
     console.log("formatt end date:", formattedEndDate);
+
+    console.log("Start date:", startDate);
+    console.log("End date:", endDate);
     if (formattedStartDate && formattedEndDate) {
         const startDate = new Date(formattedStartDate);
         const endDate = new Date(formattedEndDate);
@@ -223,7 +281,7 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
 
         }
     }
-    
+
     // useEffect(() => {
     //     // Set default date range when component is mounted
     //     const today = new Date();
@@ -235,31 +293,31 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
     //     setSearchEndDate(today);
     // }, []);
 
-    useEffect(() => {
-        // Set default date range when component is mounted
-        const today = new Date();
-        const oneMonthAgo = new Date();
-        oneMonthAgo.setMonth(today.getMonth() - 1);
+    // useEffect(() => {
+    //     // Set default date range when component is mounted
+    //     const today = new Date();
+    //     const oneMonthAgo = new Date();
+    //     oneMonthAgo.setMonth(today.getMonth() - 1);
 
-        // Set start and end date to 1 month range
-        setStartDate(oneMonthAgo);
-        setEndDate(today);
-    }, []);
+    //     // Set start and end date to 1 month range
+    //     setStartDate(oneMonthAgo);
+    //     setEndDate(today);
+    // }, [startDate, endDate]);
 
     const filteredRows = rows.filter(row => {
         const matchesFilter = filter == 'All' ||
             (filter == 'Pending' && row.stepId_group == 10) ||
             (filter == 'Received' && row.stepId_group == 20) ||
-            (filter =='Approved' && row.stepId_group == 50) ||
+            (filter == 'Approved' && row.stepId_group == 50) ||
             (filter == 'Canceled' && row.stepId_group == 99);
 
-            //orig
-            // (filter === 'Pending' && row.stepId === 10) ||
-            // (filter === 'Received' && row.stepId === 20) ||
-            // (filter === 'Approved' && row.stepId === 50) ||
-            // (filter === 'Canceled' && row.stepId === 99);
+        //orig
+        // (filter === 'Pending' && row.stepId === 10) ||
+        // (filter === 'Received' && row.stepId === 20) ||
+        // (filter === 'Approved' && row.stepId === 50) ||
+        // (filter === 'Canceled' && row.stepId === 99);
 
-        
+
 
         // แปลง orderDate เป็นรูปแบบ YYYY-MM-DD
         const [year, month, day] = row.createdDate.split(' ')[0].split('-');
@@ -273,18 +331,23 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
         // const matchesEndDate = moment(!endDate).format('YYYY-MM-DD') || moment(row.orderDate).format('YYYY-MM-DD') <= moment(endDate).format('YYYY-MM-DD');
         const matchesStartDate = moment(row.createdDate).format('YYYY-MM-DD') >= moment(startDate).format('YYYY-MM-DD');
         const matchesEndDate = moment(row.createdDate).format('YYYY-MM-DD') <= moment(endDate).format('YYYY-MM-DD');
-        const matchesSearchData = searchData.trim() === '' ||
-    row.orderNo?.toLowerCase().includes(searchData.trim().toLowerCase()) ||
-    row.companyName?.toLowerCase().includes(searchData.trim().toLowerCase()) ||
-    row.custNameEn?.toLowerCase().includes(searchData.trim().toLowerCase());
+        const matchesSearchData = search.trim() === '' ||
+            row.orderNo?.toLowerCase().includes(search.trim().toLowerCase()) ||
+            row.companyName?.toLowerCase().includes(search.trim().toLowerCase()) ||
+            row.custName?.toLowerCase().includes(search.trim().toLowerCase());
+        if (matchesFilter && matchesStartDate && matchesEndDate && matchesSearchData) {
+            return rows;//matchesFilter && matchesStartDate && matchesEndDate && matchesSearchData;
+        } else return null;
 
-        return matchesFilter && matchesStartDate && matchesEndDate && matchesSearchData;
     });
 
 
-    const paginatedRows = filteredRows.slice((pageNo - 1) * pageSize, pageNo * pageSize);
 
-    console.log("Rows data:", rows);
+    // const paginatedRows = filteredRows.slice(pageNo * pageSize, (pageNo * pageSize) + pageSize);
+    // console.log("filteredRows: ", filteredRows.length);
+
+
+    // console.log("Rows data:", filteredRows);
 
     const formatDate = (dateString) => {
         const [year, month, day] = dateString.split(' ')[0].split('-');
@@ -447,108 +510,108 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
             </Grid>
             <Divider orientation="vertical" variant="middle" flexItem sx={{ borderColor: '#68939F' }} />
 
-            
+
             <Grid item lg={9.7} xs={12} sm={12} md={12} >
                 {/* ปกติ p=5 แต่ปรับ */}
                 <Box p={1} sx={{ ml: 5, mt: 5 }}>
                     <Typography sx={{ color: '#254151', font: 'normal normal bold 32px NotoSansThai' }}>Order History</Typography>
                 </Box>
 
-                <Grid container sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-end'}}>
+                <Grid container sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-end' }}>
 
-                <Grid item lg={12} xs={12} sm={12} md={11} >
-            <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', mb: 2 }}>
-                        <Box>
-                            <Alert
-                                icon={false}
-                                severity="info"
-                                sx={{
-                                    backgroundColor: "#F1F1F1",
-                                    borderRadius: "15px 15px 15px 15px",
-                                    display: "flex",
-                                    justifyContent: "center", //จัดแกน x
-                                    alignItems: "center", //จัดแกน y
-                                    mr: 5,
-                                    ml: 5,
-                                }}
-                            >
-                                <Typography
+                    <Grid item lg={12} xs={12} sm={12} md={11} >
+                        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', mb: 2 }}>
+                            <Box>
+                                <Alert
+                                    icon={false}
+                                    severity="info"
                                     sx={{
-                                        color: "orange",
-                                        font: "bold 14px NotoSansThai",
-                                        mt: 1,
-                                        padding: "5px"
-
+                                        backgroundColor: "#F1F1F1",
+                                        borderRadius: "15px 15px 15px 15px",
+                                        display: "flex",
+                                        justifyContent: "center", //จัดแกน x
+                                        alignItems: "center", //จัดแกน y
+                                        mr: 5,
+                                        ml: 5,
                                     }}
-                                    align="left"
                                 >
-                                    NOTE <br></br>
+                                    <Typography
+                                        sx={{
+                                            color: "orange",
+                                            font: "bold 14px NotoSansThai",
+                                            mt: 1,
+                                            padding: "5px"
 
-                                    <Typography sx={{
-                                        color: "#003F51",
-                                        font: "normal 14px NotoSansThai",
-                                        padding: "5px"
+                                        }}
+                                        align="left"
+                                    >
+                                        NOTE <br></br>
 
-                                    }}>
-                                        1.If you wish to change an order that has already been placed.
-                                        When the order is in the "Pending" stage, you must click the "Cancel" button.
-                                        <br></br>
-                                        <br></br>
-                                        2.The order status will change to "Cancelled" and there will be a "Reorder" button.
-                                        When you click this button, a new, equivalent order will be created using the order detail data.
+                                        <Typography sx={{
+                                            color: "#003F51",
+                                            font: "normal 14px NotoSansThai",
+                                            padding: "5px"
 
+                                        }}>
+                                            1.If you wish to change an order that has already been placed.
+                                            When the order is in the "Pending" stage, you must click the "Cancel" button.
+                                            <br></br>
+                                            <br></br>
+                                            2.The order status will change to "Cancelled" and there will be a "Reorder" button.
+                                            When you click this button, a new, equivalent order will be created using the order detail data.
+
+                                        </Typography>
                                     </Typography>
-                                </Typography>
-                            </Alert>
+                                </Alert>
+                            </Box>
+
+
                         </Box>
+                    </Grid>
 
-
-                    </Box>
-            </Grid>
-
-                <Grid item lg={6} xs={12} sm={12} md={11} >
-            <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', ml: 5, mb: 2 }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                            <Button
-                                variant={filter === 'All' ? 'contained' : 'text'}
-                                sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
-                                onClick={() => handleFilterChange('All')}
-                            >
-                                All
-                            </Button>
-                            <Button
-                                variant={filter === 'Pending' ? 'contained' : 'text'}
-                                sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
-                                onClick={() => handleFilterChange('Pending')}
-                            >
-                                Pending
-                            </Button>
-                            <Button
-                                variant={filter === 'Received' ? 'contained' : 'text'}
-                                sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
-                                onClick={() => handleFilterChange('Received')}
-                            >
-                                Received
-                            </Button>
-                            <Button
-                                variant={filter === 'Approved' ? 'contained' : 'text'}
-                                sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
-                                onClick={() => handleFilterChange('Approved')}
-                            >
-                                Approved
-                            </Button>
-                            <Button
-                                variant={filter === 'Canceled' ? 'contained' : 'text'}
-                                sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
-                                onClick={() => handleFilterChange('Canceled')}
-                            >
-                                Cancelled
-                            </Button>
+                    <Grid item lg={6} xs={12} sm={12} md={11} >
+                        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', ml: 5, mb: 2 }}>
+                            <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <Button
+                                    variant={filter === 'All' ? 'contained' : 'text'}
+                                    sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
+                                    onClick={() => handleFilterChange('All')}
+                                >
+                                    All
+                                </Button>
+                                <Button
+                                    variant={filter === 'Pending' ? 'contained' : 'text'}
+                                    sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
+                                    onClick={() => handleFilterChange('Pending')}
+                                >
+                                    Pending
+                                </Button>
+                                <Button
+                                    variant={filter === 'Received' ? 'contained' : 'text'}
+                                    sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
+                                    onClick={() => handleFilterChange('Received')}
+                                >
+                                    Received
+                                </Button>
+                                <Button
+                                    variant={filter === 'Approved' ? 'contained' : 'text'}
+                                    sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
+                                    onClick={() => handleFilterChange('Approved')}
+                                >
+                                    Approved
+                                </Button>
+                                <Button
+                                    variant={filter === 'Canceled' ? 'contained' : 'text'}
+                                    sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
+                                    onClick={() => handleFilterChange('Canceled')}
+                                >
+                                    Cancelled
+                                </Button>
+                            </Box>
                         </Box>
-                    </Box>
-            </Grid>
+                    </Grid>
 
-            </Grid>
+                </Grid>
 
 
                 {/*Orig */}
@@ -646,34 +709,34 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
             </Grid> */}
                 <Grid item lg={4} wrap="nowrap">
                 </Grid>
-            
+
                 {/* Search Bar */}
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
                     <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
-                    <FormGroup>
-                                    <InputLabel id="label-select-date" variant="subtitle1">Start Date</InputLabel>
-                                    <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
-                                        <DatePicker
-                                            value={startDate}
-                                            onChange={(newDate) => setStartDate(newDate)}
-                                            renderInput={(params) => <TextField {...params} fullWidth />}
-                                            sx={{ marginRight: '16px' }}
-                                        />
-                                    </LocalizationProvider>
-                                </FormGroup>
-                                <FormGroup>
-                                    <InputLabel id="label-select-date" variant="subtitle1">End Date</InputLabel>
-                                    <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
-                                        <DatePicker
-                                            value={endDate}
-                                            onChange={(newDate) => setEndDate(newDate)}
-                                            renderInput={(params) => <TextField {...params} fullWidth />}
-                                            
-                                        />
-                                    </LocalizationProvider>
-                                </FormGroup>
+                        <FormGroup>
+                            <InputLabel id="label-select-date" variant="subtitle1">Start Date</InputLabel>
+                            <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
+                                <DatePicker
+                                    value={startDate}
+                                    onChange={(newDate) => setStartDate(newDate)}
+                                    renderInput={(params) => <TextField {...params} fullWidth />}
+                                    sx={{ marginRight: '16px' }}
+                                />
+                            </LocalizationProvider>
+                        </FormGroup>
+                        <FormGroup>
+                            <InputLabel id="label-select-date" variant="subtitle1">End Date</InputLabel>
+                            <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
+                                <DatePicker
+                                    value={endDate}
+                                    onChange={(newDate) => setEndDate(newDate)}
+                                    renderInput={(params) => <TextField {...params} fullWidth />}
 
-                            {/* <DatePicker
+                                />
+                            </LocalizationProvider>
+                        </FormGroup>
+
+                        {/* <DatePicker
                                 label="Start Date"
                                 value={searchStartDate}
                                 onChange={(newDate) => setSearchStartDate(newDate)}
@@ -688,8 +751,8 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
                                 inputFormat="dd/MM/yyyy"
                                 renderInput={(params) => <TextField {...params} fullWidth />}
                             /> */}
-                            
-                        
+
+
                     </Box>
                 </Box>
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
@@ -713,8 +776,8 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
                         <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', mr: 4 }}>
                             <TextField
                                 label="Search Data"
-                                value={searchData}
-                                onChange={(e) => setSearchData(e.target.value)}
+                                value={search}
+                                onChange={(e) => handleSearch(e.target.value)}
                                 variant="outlined"
                             />
 
@@ -722,10 +785,15 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
                     </Box>
                 </Box>
 
+                {/* <Box>
+                    {filteredRows.length > 0 ? (<Typography>Filter Row = {filteredRows.length}</Typography>) : (<Typography>Filter Row = 0</Typography>)}
+                </Box><Box>
+                    {paginatedRows.length > 0 ? (<Typography>Pagination Row = {paginatedRows.length}</Typography>) : (<Typography>Pagination Row = 0</Typography>)}
+                </Box> */}
                 <Box p={2}>
-                    {loading ? (
+                    {/* {loading ? (
                         <LinearProgress /> //ต้องแก้เป็น show loading
-                    ) : (
+                    ) : ( */}
                         <TableContainer component={Paper}>
                             <Table sx={{ minWidth: 700 }} aria-label="customized table">
                                 <TableHead>
@@ -743,8 +811,8 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
-                                    {filteredRows.length > 0 ? (
-                                        paginatedRows.map((row, index) => {
+                                    {filteredRows.length > 0 ?(
+                                        filteredRows.map((row, index) => {
                                             let statusText = "";
                                             let statusColorClass = "";
                                             let buttonColor = "primary";
@@ -776,32 +844,32 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
                                                     buttonColor = "#68939F";
                                                     color = "#68939F";
 
-                                            //orig
-                                            // switch (row.stepId) { // ใช้ stepId ในการ map สถานะ
-                                            //     case 10:
-                                            //         statusText = "Pending";
-                                            //         buttonColor = "#68939F";
-                                            //         color = "#A4A4A4";
-                                            //         break;
-                                            //     case 20:
-                                            //         statusText = "Received";
-                                            //         buttonColor = "#68939F";
-                                            //         color = "#E6B100";
-                                            //         break;
-                                            //     case 50:
-                                            //         statusText = "Approved";
-                                            //         buttonColor = "success";
-                                            //         color = "success.main";
-                                            //         break;
-                                            //     case 99:
-                                            //         statusText = "Cancelled";
-                                            //         buttonColor = "error";
-                                            //         color = "error.main";
-                                            //         break;
-                                            //     default:
-                                            //         statusText = "Unknown";
-                                            //         buttonColor = "#68939F";
-                                            //         color = "#68939F";
+                                                //orig
+                                                // switch (row.stepId) { // ใช้ stepId ในการ map สถานะ
+                                                //     case 10:
+                                                //         statusText = "Pending";
+                                                //         buttonColor = "#68939F";
+                                                //         color = "#A4A4A4";
+                                                //         break;
+                                                //     case 20:
+                                                //         statusText = "Received";
+                                                //         buttonColor = "#68939F";
+                                                //         color = "#E6B100";
+                                                //         break;
+                                                //     case 50:
+                                                //         statusText = "Approved";
+                                                //         buttonColor = "success";
+                                                //         color = "success.main";
+                                                //         break;
+                                                //     case 99:
+                                                //         statusText = "Cancelled";
+                                                //         buttonColor = "error";
+                                                //         color = "error.main";
+                                                //         break;
+                                                //     default:
+                                                //         statusText = "Unknown";
+                                                //         buttonColor = "#68939F";
+                                                //         color = "#68939F";
                                             }
 
                                             return (
@@ -908,14 +976,14 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
                                 </TableBody>
                             </Table>
                         </TableContainer>
-                    )}
+                    {/* )} */}
                 </Box>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1, ml: 5 }}>
 
                     <Pagination
-                        count={Math.ceil(filteredRows.length / pageSize)}
-                        page={pageNo}
+                        count={totalPages}
+                        page={pageNo + 1}
                         onChange={handlePageChange}
                         color="primary"
                         sx={{ mr: 3 }}
@@ -930,7 +998,7 @@ const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
                             font: 'normal normal bold 14px NotoSansThai',
                             width: '490px',
                             height: '38px',
-                            mb:1,
+                            mb: 1,
                         }} href="/main">New Order</Button>
                 </Box>
             </Grid>
