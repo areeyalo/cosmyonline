@@ -72,11 +72,13 @@ const HistoryPage = () => {
     // const [searchEndDate, setSearchEndDate] = useState('');
     const [searchStartDate, setSearchStartDate] = useState(new Date());  // ค่าที่ถูกต้องเป็น Date object
     const [searchEndDate, setSearchEndDate] = useState(new Date());  // Date object
+    let today = new Date();
+    let oneMonthAgo = new Date();
+    oneMonthAgo.setMonth(today.getMonth() - 1);
+    const [startDate, setStartDate] = useState(oneMonthAgo);
+    const [endDate, setEndDate] = useState(today);
 
-    const [startDate, setStartDate] = useState(null);
-    const [endDate, setEndDate] = useState(null);
-
-    const [searchData, setSearchData] = useState('');
+    //const [search, setSearch] = useState('');
     const cartQuantity = useSelector((state) => state.cart.quantity);
     const dispatch = useDispatch();
 
@@ -95,7 +97,7 @@ const HistoryPage = () => {
     }
 
     const handleSearch = (searchValue) => {
-        setSearchData(searchValue);
+        setSearch(searchValue);
         setPageNo(0); // รีเซ็ตไปที่หน้าแรก
     };
 
@@ -103,20 +105,20 @@ const HistoryPage = () => {
     console.log("Total pages:", totalPages);
 
     useEffect(() => {
-        setDate();
+       
         console.log("Customer ID1:", customerId); // ตรวจสอบค่าของ customerId
         console.log("Company Id: ", companyId);
         fetchData(pageNo, pageSize, search, startDate, endDate);
         fetchData2();
         console.log("startDate, endDate", startDate, endDate);
         console.log("Fetching data for page:", pageNo, "pageSize:", pageSize);
-        setPageNo(0); // รีเซ็ตให้แสดงหน้าแรก
+        //setPageNo(0); // รีเซ็ตให้แสดงหน้าแรก
         
-    }, []);
+    }, [pageNo, pageSize, search, startDate, endDate]);
 
     // useEffect(() => {
 
-    // }, [searchData]);
+    // }, [search]);
     // useEffect(() => {
     //     console.log("Customer ID2:", customerId); // ตรวจสอบค่าของ customerId
     //     fetchData2();
@@ -127,15 +129,15 @@ const HistoryPage = () => {
 
     // }, []);
 
-    const setDate = async () => {
-        let today = new Date();
-        let oneMonthAgo = new Date();
-        oneMonthAgo.setMonth(today.getMonth() - 1);
+    // const setDate = async () => {
+    //     let today = new Date();
+    //     let oneMonthAgo = new Date();
+    //     oneMonthAgo.setMonth(today.getMonth() - 1);
 
-        // Set start and end date to 1 month range
-        setStartDate(oneMonthAgo);
-        setEndDate(today);
-    }
+    //     // Set start and end date to 1 month range
+    //     setStartDate(oneMonthAgo);
+    //     setEndDate(today);
+    // }
     const fetchData2 = async () => {
         try {
             const response = await ProfileService.getProfileByCustomerId(customerId);
@@ -329,10 +331,10 @@ const HistoryPage = () => {
         // const matchesEndDate = moment(!endDate).format('YYYY-MM-DD') || moment(row.orderDate).format('YYYY-MM-DD') <= moment(endDate).format('YYYY-MM-DD');
         const matchesStartDate = moment(row.createdDate).format('YYYY-MM-DD') >= moment(startDate).format('YYYY-MM-DD');
         const matchesEndDate = moment(row.createdDate).format('YYYY-MM-DD') <= moment(endDate).format('YYYY-MM-DD');
-        const matchesSearchData = searchData.trim() === '' ||
-            row.orderNo?.toLowerCase().includes(searchData.trim().toLowerCase()) ||
-            row.companyName?.toLowerCase().includes(searchData.trim().toLowerCase()) ||
-            row.custName?.toLowerCase().includes(searchData.trim().toLowerCase());
+        const matchesSearchData = search.trim() === '' ||
+            row.orderNo?.toLowerCase().includes(search.trim().toLowerCase()) ||
+            row.companyName?.toLowerCase().includes(search.trim().toLowerCase()) ||
+            row.custName?.toLowerCase().includes(search.trim().toLowerCase());
         if (matchesFilter && matchesStartDate && matchesEndDate && matchesSearchData) {
             return rows;//matchesFilter && matchesStartDate && matchesEndDate && matchesSearchData;
         } else return null;
@@ -774,7 +776,7 @@ const HistoryPage = () => {
                         <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', mr: 4 }}>
                             <TextField
                                 label="Search Data"
-                                value={searchData}
+                                value={search}
                                 onChange={(e) => handleSearch(e.target.value)}
                                 variant="outlined"
                             />
