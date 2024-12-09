@@ -7,7 +7,6 @@ import {
   Divider,
   Drawer,
   Fab,
-  FormControlLabel,
   FormGroup,
   IconButton,
   Link,
@@ -19,11 +18,9 @@ import {
   Menu,
   MenuItem,
   Toolbar,
-  Typography,
   styled,
 } from "@mui/material";
 import CartsService from "../../../services/CartsService";
-import MenuIcon from "@mui/icons-material/Menu";
 import PersonIcon from "@mui/icons-material/Person";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -36,7 +33,6 @@ import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import { Outlet } from "react-router-dom";
 import logoPath from "../../../assets/images/logos/logo.jpg";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
-import SearchIcon from "@mui/icons-material/Search";
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import MailIcon from "@mui/icons-material/Mail";
 import NotificationsIcon from "@mui/icons-material/Notifications";
@@ -47,7 +43,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import TokenService from "../../../services/TokenService";
 import { updateCartQuantity, updateCartSeqNo } from "../../../redux/action/updateCart";
-import { updateOrderCount } from "../../../redux/action/updateOrder"; // Import action เพื่ออัปเดตจำนวนออเดอร์
 import OrderHistoryService from "../../../services/OrderHistoryService";
 
 
@@ -58,14 +53,11 @@ const NavbarContent = (props) => {
   const [open, setOpen] = React.useState(false);
   const drawerWidth = 240;
   const quantity = useSelector((state) => state.cart.quantity);
-  console.log("Quantity : ", quantity);
-  // const orderCount = useSelector((state) => state.order.orderCount); // ใช้ Redux เพื่อเก็บจำนวนออเดอร์
-  // console.log("Order Count from Redux:", orderCount)
+ 
 
   useEffect(() => {
     setCustomerId(localStorage.getItem("id"));
     let customer_id = localStorage.getItem("id");
-    console.log(customer_id);
     if(customer_id){
       getProductList(customer_id);
       fetchData(customer_id);
@@ -76,10 +68,6 @@ const NavbarContent = (props) => {
   const fetchData = async (customerId) => {
     try {
         const response = await OrderHistoryService.getOrderCount(customerId);
-        console.log("Fetched data orderCount:", response); // เพิ่มการ log ข้อมูลที่ได้
-        //dispatch(updateOrderCount(response.length));  // เก็บข้อมูลใน Redux
-        //console.log(response.length);
-
         setOrderCount(response);
     } catch (error) {
         console.error("Error fetching data:", error);
@@ -106,8 +94,6 @@ const NavbarContent = (props) => {
         });
       dispatch(updateCartQuantity(totalQty));
       dispatch(updateCartSeqNo(maxSeqNo));
-      console.log(`Total Quantity: ${totalQty}`);
-      console.log(`Total SeqNo:${maxSeqNo}`);
       dispatch(unLoading());
     }).catch((err) => {
       dispatch(updateCartQuantity(0));
@@ -126,12 +112,10 @@ const NavbarContent = (props) => {
 
   const handleLogout = () => {
     dispatch(showLoading());
-    // clear all local storage
     TokenService.clearLocalStorage();
     dispatch(unLoading());
     window.location.href = "/";
   };
-  //Setting Park
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [mobileMoreAnchorEl, setMobileMoreAnchorEl] = React.useState(null);
 
@@ -176,16 +160,12 @@ const NavbarContent = (props) => {
     display: "flex",
     alignItems: "center",
     padding: theme.spacing(0, 1),
-    // necessary for content to be below app bar
     ...theme.mixins.toolbar,
     justifyContent: "flex-end",
   }));
 
   function ScrollTop(props) {
     const { children, window } = props;
-    // Note that you normally won't need to set the window ref as useScrollTrigger
-    // will default to window.
-    // This is only being set here because the demo is in an iframe.
     const trigger = useScrollTrigger({
       target: window ? window() : undefined,
       disableHysteresis: true,
@@ -264,16 +244,6 @@ const NavbarContent = (props) => {
         sx={{ boxShadow: 2, background: "none" }}
       >
         <Toolbar>
-          {/* <IconButton
-            size="large"
-            edge="start"
-            color="inherit"
-            aria-label="menu"
-            onClick={handleDrawerOpen}
-            sx={{ mr: 2 }}
-          >
-            <MenuIcon />
-          </IconButton> */}
           <Link href="/main">
             <img
               src={logoPath}
@@ -284,7 +254,6 @@ const NavbarContent = (props) => {
 
           <Box sx={{ flexGrow: 1 }} />
           <Box sx={{ display: { xs: "none", md: "flex" } }}>
-            {/* Add to Card */}
             <IconButton
               id="cartIcon"
               size="large"
@@ -303,7 +272,6 @@ const NavbarContent = (props) => {
                 <ShoppingCartIcon sx={{ color: "primary.main" }} />
               </Badge>
             </IconButton>
-            {/* Order History */}
             <IconButton
               size="large"
               aria-label="History"
@@ -321,8 +289,6 @@ const NavbarContent = (props) => {
                 <DescriptionIcon sx={{ color: "primary.main" }} />
               </Badge>
             </IconButton>
-
-            {/* Notification */}
             <IconButton
               size="large"
               aria-label="show 17 new notifications"
@@ -341,12 +307,9 @@ const NavbarContent = (props) => {
               </Badge>
             </IconButton>
 
-            {/* Profile */}
             <ButtonBase onClick={handleClick} sx={{ marginLeft: "6px" }}>
               <Avatar size="sm"></Avatar>
             </ButtonBase>
-            {/* End: Profile */}
-            {/* Menu Tab */}
             <Menu
               anchorEl={anchorEl}
               open={isOpen}
@@ -357,21 +320,11 @@ const NavbarContent = (props) => {
             >
               <MenuItem>
                 <FormGroup>
-                  {/* <Button>Profile</Button>
-                  <Divider /> */}
                   <Button onClick={handleLogout}>Log Out</Button>
                 </FormGroup>
               </MenuItem>
             </Menu>
-            {/* End: Menu Tab */}
           </Box>
-
-          {/* Setting Part */}
-          {/* <IconButton href="#">
-            <ShoppingCartIcon sx={{ color: "primary.main" }} />
-          </IconButton> */}
-
-          {/* End: Setting Part    */}
 
           <Box sx={{ display: { xs: "flex", md: "none" } }}>
             <IconButton
@@ -387,18 +340,15 @@ const NavbarContent = (props) => {
           </Box>
         </Toolbar>
 
-        {/* Scroll To Top */}
         <ScrollTop {...props}>
           <Fab size="small" aria-label="scroll back to top">
             <KeyboardArrowUpIcon />
           </Fab>
         </ScrollTop>
 
-        {/* End: Scroll to Top */}
       </AppBar>
 
       {renderMobileMenu}
-      {/* sidebar */}
       <Drawer
         sx={{
           width: drawerWidth,

@@ -94,12 +94,6 @@ public class CartsController {
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 
-    // @GetMapping("/orderHistory/{customerId}")
-    // public ResponseEntity<List<OrderHistoryDTO>> findByCustomerId(@PathVariable("customerId") Integer customerId, Integer companyId) {
-    //     List<OrderHistoryDTO> customers = orderHistoryService.findByCustomerId(customerId, companyId); //ใช้ service ให้ถูก
-    //     return ResponseEntity.ok(customers);
-    // }
-
     @GetMapping("/orderHistory/{customerId}/{companyId}")
     public ResponseEntity<OrderHistoryResponse> findByCustomerId(
             @RequestParam(defaultValue = "0") Integer pageNo,
@@ -111,15 +105,10 @@ public class CartsController {
             @PathVariable("customerId") Integer customerId, 
             @PathVariable("companyId") Integer companyId) throws CustomException{
 
-                System.out.println("Customer ID: " + customerId);
-                System.out.println("Company ID: " + companyId);
-                System.out.println("Page No: " + pageNo + ", Page Size: " + pageSize + ", Search: " + search);
-
    try {
 	        Page<OrderHistoryDTO> response = orderHistoryService.findByCustomerId(pageNo, pageSize, sortBy, search, customerId, companyId, startDate, endDate);
 	        List<OrderHistoryDTO> listOrderHistory = response.getContent();
-                System.out.println("Fetched Order History: " + listOrderHistory);
-
+            
 	        OrderHistoryResponse result = new OrderHistoryResponse();
 	        result.setTotal(response.getTotalElements());
 	        result.setOrderHistoryList(listOrderHistory);
@@ -129,24 +118,11 @@ public class CartsController {
 	    }
     }
     @GetMapping("/orderHistoryCount/{customerId}")
-    public ResponseEntity<Integer> getOrderCount(@PathVariable("customerId") Integer customerId, Integer companyId) {
-        Integer customers = orderHistoryService.getOrderCount(customerId, companyId);
+    public ResponseEntity<Integer> getOrderCount(@PathVariable("customerId") Integer customerId) {
+        Integer customers = orderHistoryService.getOrderCount(customerId);
         return ResponseEntity.ok(customers);
     }
 
-    // @GetMapping("/orderHistoryPageAndSearch")
-    // public ResponseEntity<Page<OrderHistoryDTO>> findAll(
-    //         @RequestParam(defaultValue = "0") Integer pageNo,
-    //         @RequestParam(defaultValue = "5") Integer pageSize,
-    //         @RequestParam(defaultValue = "customerId") String sortBy,
-    //         @RequestParam(required = false, defaultValue = "") String search ) {
-    //     Page<OrderHistoryDTO> customers = orderHistoryService.findAll(pageNo, pageSize, sortBy, search);
-    //     return ResponseEntity.ok(customers);
-    // }
-
-
-
-    
     @PostMapping("/reorder")
     public ResponseEntity<Carts> reOrder(@RequestParam Integer customerId,@RequestBody Carts carts) {
         Carts cart = cartsService.reOrder(customerId, carts);
