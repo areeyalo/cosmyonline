@@ -12,7 +12,7 @@ public interface CartsRepository extends MongoRepository<Carts, String> {
     
     Carts findCartsByCustomerIdAndFlagDel(Integer customerId, String flagDel);
 
-    List<OrderHistoryDTO> findByCustomerId(Integer customerId);   //เพิ่มตรงนี้มา
+    List<OrderHistoryDTO> findByCustomerId(Integer customerId); 
 
     Optional<Carts> findByCustomerIdAndFlagDel(Integer customerId, String flagDel);
     

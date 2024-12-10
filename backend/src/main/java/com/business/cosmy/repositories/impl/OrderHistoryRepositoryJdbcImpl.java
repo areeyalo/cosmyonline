@@ -48,7 +48,6 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
 
         try {
             role = jdbcTemplate.queryForObject(roleQuery, new SingleColumnRowMapper<>(String.class), cust_id);
-            System.out.println("Role: " + role); // Debug log
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Role: " + e.getMessage());
         }
@@ -56,7 +55,6 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         try {
             customerCompanyId = jdbcTemplate.queryForObject(customerCompanyIdQuery,
                     new SingleColumnRowMapper<>(String.class), cust_id);
-            System.out.println("Customer Company Id: " + customerCompanyId); // Debug log
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Customer Company Id: " + e.getMessage());
         }
@@ -64,11 +62,9 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         try {
             parentCompanyList = jdbcTemplate.query(parentCompanyQuery, new SingleColumnRowMapper<>(String.class),
                     customerCompanyId);
-            System.out.println("Parent Company List: " + parentCompanyList); // Debug log
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Parent Company List: " + e.getMessage());
         }
-
        
         String queryStr ="SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, " +
                     "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.CREATED_DATE AS createdDate, " +
@@ -87,37 +83,31 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         if ("Administrator".equals(role)) {
             
         } else if ("Moderator".equals(role)) {
-            // Generate a dynamic number of placeholders based on the size of parentCompanyList
-            String inClause = String.join(",", Collections.nCopies(parentCompanyList.size(), "?"));
-            queryStr += "WHERE (C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ")) " ;
-
-            // Add companyId to params
-            params.add(customerCompanyId);
-            // Add each element of parentCompanyList as a separate parameter
-            params.addAll(parentCompanyList);
-            System.out.println("All company: " + params);
+            if (parentCompanyList == null || parentCompanyList.isEmpty()) {
+                queryStr += "WHERE C.COMPANY_ID = ? ";
+                params.add(customerCompanyId);
+            } else {
+                String inClause = String.join(",", Collections.nCopies(parentCompanyList.size(), "?"));
+                queryStr += "WHERE (C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ")) ";
+                params.add(customerCompanyId);
+                params.addAll(parentCompanyList);
+            }
         
         } else if ("Member".equals(role)) {
             queryStr += "WHERE C.COMPANY_ID = ? " ;
             params.add(customerCompanyId);
-            System.out.println("Company: " + params);
         } else {
            
-            //return new ArrayList<>();
         }
-
 
         if (!queryStr.contains("WHERE ")) {
             queryStr += "WHERE ";
         } else {
             queryStr += "AND ";
         }
-        queryStr += " (H.CREATED_DATE >= ? AND H.CREATED_DATE <= ? ) " ;
+        queryStr += " (CONVERT(DATE, H.CREATED_DATE, 107) >= ? AND CONVERT(DATE, H.CREATED_DATE, 107) <= ? ) " ;
         params.add(startDate);
         params.add(endDate);
-
-        
-       
 
         if (search != null && !search.trim().isEmpty()) {
             if (!queryStr.contains("WHERE ")) {
@@ -128,37 +118,13 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
             queryStr += "(C.CUST_NAME LIKE ? "
                     + "OR H.ORDER_NO LIKE ? "
                     + "OR mc.COMPANY_NAME LIKE ? ) ";
-                    //+ "OR H.CREATED_DATE LIKE ? ) ";
             String searchPattern = "%" + search + "%";
             params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
-            //params.add(searchPattern);
-        
-            System.out.println("Params search: " + params);
-            //System.out.println("Query: " + queryStr);
+           
         }
 
-        
-        // if (startDate != null) {
-        //     if (!queryStr.contains("WHERE")) {
-        //         queryStr += "WHERE";
-        //     } else {
-        //         queryStr += "AND";
-        //     }
-        //     queryStr += " H.CREATED_DATE >= ? ";
-        //     params.add(startDate); // ค่าของ startDate ที่ส่งจาก Frontend
-        // }
-        
-        // if (endDate != null) {
-        //     if (!queryStr.contains("WHERE")) {
-        //         queryStr += "WHERE";
-        //     } else {
-        //         queryStr += "AND";
-        //     }
-        //     queryStr += " H.CREATED_DATE <= ? ";
-        //     params.add(endDate); // ค่าของ endDate ที่ส่งจาก Frontend
-        // }
     
         String sortClause = pageable.getSort().isSorted() ? pageable.getSort().stream()
                 .map(order -> {
@@ -178,14 +144,11 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
                 : "H.STEP_ID ASC ";
     
         queryStr += "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP ";
-                    
-        //queryStr += "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC ";
         
         queryStr += " ORDER BY " + sortClause + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
     
         params.add(pageable.getPageNumber() * pageable.getPageSize());
         params.add(pageable.getPageSize());
-        System.out.println("Params search + Page No. + Page size: " +params);
         List<OrderHistoryDTO> historyList = new ArrayList<>();
         try {
             historyList = jdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(OrderHistoryDTO.class), params.toArray());
@@ -193,8 +156,6 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
             System.out.println(e);
         }
 
-
-        //Count and search
         String sql = "SELECT COUNT(ORDER_NO) AS ORDER_COUNT FROM ( "
                 + "SELECT DISTINCT H.ORDER_NO "
                 + "FROM CMY_DEMAND_ORDER_H H "
@@ -211,29 +172,30 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         if ("Administrator".equals(role)) {
     
         }else if ("Moderator".equals(role)) {
-            // Generate a dynamic number of placeholders based on the size of parentCompanyList
-            String inClause = String.join(",", Collections.nCopies(parentCompanyList.size(), "?"));
-            sql += "WHERE (C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ")) ";
+            if (parentCompanyList == null || parentCompanyList.isEmpty()) {
+                sql += "WHERE C.COMPANY_ID = ? ";
+                params2.add(customerCompanyId);
+            } else {
+                String inClause = String.join(",", Collections.nCopies(parentCompanyList.size(), "?"));
+                sql += "WHERE (C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ")) ";
         
-            params2.add(customerCompanyId);
-            params2.addAll(parentCompanyList);
-            System.out.println("All company of count and search: " + params2);
+                params2.add(customerCompanyId);
+                params2.addAll(parentCompanyList);
+            } 
         } else if ("Member".equals(role)) {
             sql += "WHERE C.COMPANY_ID = ? " ;
                
             params2.add(customerCompanyId);
-            System.out.println("Company of count and search: " + params2);
         } else {
-            // return 0;
+           
         }
-
 
         if (!sql.contains("WHERE ")) {
             sql += "WHERE ";
         } else {
             sql += "AND ";
         }
-        sql += " (H.CREATED_DATE >= ? AND H.CREATED_DATE <= ?) " ;
+        sql += " (CONVERT(DATE, H.CREATED_DATE, 107) >= ? AND CONVERT(DATE, H.CREATED_DATE, 107) <= ? ) " ;
         params2.add(startDate);
         params2.add(endDate);
 
@@ -246,36 +208,12 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
             sql += "(C.CUST_NAME LIKE ? "
                     + "OR H.ORDER_NO LIKE ? "
                     + "OR mc.COMPANY_NAME LIKE ? ) ";
-                    // + "OR H.CREATED_DATE LIKE ? ) ";
             String searchPattern = "%" + search + "%";
             params2.add(searchPattern);
             params2.add(searchPattern);
             params2.add(searchPattern);
-            //params2.add(searchPattern);
         }
 
-
-        // if (startDate != null) {
-        //     if (!queryStr.contains("WHERE")) {
-        //         queryStr += "WHERE";
-        //     } else {
-        //         queryStr += "AND";
-        //     }
-        //     queryStr += " H.CREATED_DATE >= ? ";
-        //     params.add(startDate); // ค่าของ startDate ที่ส่งจาก Frontend
-        // }
-        
-        // if (endDate != null) {
-        //     if (!queryStr.contains("WHERE")) {
-        //         queryStr += "WHERE";
-        //     } else {
-        //         queryStr += "AND";
-        //     }
-        //     queryStr += " H.CREATED_DATE <= ? ";
-        //     params.add(endDate); // ค่าของ endDate ที่ส่งจาก Frontend
-        // }
-    
-    
         sql += "GROUP BY H.ORDER_NO "
                 + ") AS A ";
                     
@@ -286,7 +224,7 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         
 
 
-    public int getOrderCount(Integer cust_id, Integer companyId) {
+    public int getOrderCount(Integer cust_id) {
         String roleQuery = "SELECT ROLE FROM CM_MAS_CUSTOMERS WHERE CUSTOMER_ID = ?";
         String customerCompanyIdQuery = "SELECT COMPANY_ID FROM CM_MAS_CUSTOMERS WHERE CUSTOMER_ID = ?";
         String parentCompanyQuery = "SELECT COMPANY_ID FROM CM_MAS_COMPANY WHERE PARENT_COMPANY = ?";
@@ -297,7 +235,6 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
 
         try {
             role = jdbcTemplate.queryForObject(roleQuery, new SingleColumnRowMapper<>(String.class), cust_id);
-            System.out.println("Role: " + role); // Debug log
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Role: " + e.getMessage());
         }
@@ -305,7 +242,6 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         try {
             customerCompanyId = jdbcTemplate.queryForObject(customerCompanyIdQuery,
                     new SingleColumnRowMapper<>(String.class), cust_id);
-            System.out.println("Customer Company Id: " + customerCompanyId); // Debug log
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Customer Company Id: " + e.getMessage());
         }
@@ -313,7 +249,6 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         try {
             parentCompanyList = jdbcTemplate.query(parentCompanyQuery, new SingleColumnRowMapper<>(String.class),
                     customerCompanyId);
-            System.out.println("Parent Company List: " + parentCompanyList); // Debug log
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Parent Company List: " + e.getMessage());
         }
@@ -334,10 +269,16 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         if ("Administrator".equals(role)) {
             
         } else if ("Moderator".equals(role)) {
-            String inClause = String.join(",", Collections.nCopies(parentCompanyList.size(), "?"));
-            sql += "WHERE C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ") ";
-            params.add(customerCompanyId);
-            params.addAll(parentCompanyList);
+            if (parentCompanyList == null || parentCompanyList.isEmpty()) {
+                sql += "WHERE C.COMPANY_ID = ? ";
+                params.add(customerCompanyId);
+            } else {
+                String inClause = String.join(",", Collections.nCopies(parentCompanyList.size(), "?"));
+                sql += "WHERE (C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ")) ";
+        
+                params.add(customerCompanyId);
+                params.addAll(parentCompanyList);
+            }
 
         } else if ("Member".equals(role)) {
             sql += "WHERE C.COMPANY_ID = ? ";

@@ -137,12 +137,7 @@ public class CartsService {
     	return cartsRepository.findCartsByCustomerIdAndFlagDel(customerId, "0");
     }
 
-    // เพิ่มมา
-    // public List<OrderHistoryDTO> findByCustomerId(Integer customerId, Integer companyId) {
-    //     return orderHistoryRepositoryJdbc.findByCustomerId(customerId, companyId);
-    // }
-
-    public Page<OrderHistoryDTO> findByCustomerId(Integer pageNo, Integer pageSize, String sortBy, String search, Integer custId, Integer companyId, String startDate, String endDate) { //แก้ตรงนี้ไป จาก sting-> integer
+    public Page<OrderHistoryDTO> findByCustomerId(Integer pageNo, Integer pageSize, String sortBy, String search, Integer custId, Integer companyId, String startDate, String endDate) { 
         Sort sort = Sort.by(Sort.Direction.ASC, "companyName");
 	    Pageable paging = PageRequest.of(pageNo, pageSize, sort);
         return orderHistoryRepositoryJdbc.findByCustomerId(paging, search, custId, companyId, startDate, endDate);
