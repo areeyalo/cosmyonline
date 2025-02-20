@@ -32,6 +32,7 @@ import DiscountIcon from '@mui/icons-material/Discount';
 import OrderHistoryService from "../../services/OrderHistoryService";
 import CloseIcon from '@mui/icons-material/Close';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
+import DateRangeIcon from '@mui/icons-material/DateRange';
 import OrderService from "../../services/OrderService";
 import ProfileService from "../../services/ProfileService";
 import Swal from "sweetalert2";
@@ -57,6 +58,7 @@ const HistoryPage = () => {
     const [total, setTotal] = useState(0);
     const [search, setSearch] = useState("");
     const [pageSize, setPageSize] = useState(5);
+    const [progress, setProgress] = useState({});
     
     let today = new Date();
     let oneMonthAgo = new Date();
@@ -93,12 +95,14 @@ const HistoryPage = () => {
         fetchData2();
     }, [pageNo, pageSize, search, startDate, endDate]);
 
+
     const fetchData2 = async () => {
         try {
             const response = await ProfileService.getProfileByCustomerId(customerId);
             if (response) {
                 setProfile(response.data); 
                 setAddressData(response.data.shippingAddress);
+                assignProgressData(response.data.companyId);       
             } else {
                 
             }
@@ -109,6 +113,12 @@ const HistoryPage = () => {
         }
     };
 
+    const assignProgressData= async(companyId)=>{
+        let progress = await ProfileService.getProgressData(companyId).catch((error)=>{
+            console.log(error);
+        })
+        if(progress != null) setProgress(progress.data);
+    }
     const fetchData = async (pageNo, pageSize, search, startDate, endDate) => {
         
         if (!customerId || !companyId) {
@@ -160,37 +170,7 @@ const HistoryPage = () => {
         }
     };
 
-    const pharse = [
-        { id: '1', point: 20000, disCount: 40, pointStat: 1, setPoint: 1 },
-        { id: '2', point: 25000, disCount: 50, pointStat: 20000, setPoint: 1 },
-        { id: '3', point: 20000, disCount: 40, pointStat: 1, setPoint: 2 },
-        { id: '4', point: 25000, disCount: 50, pointStat: 20000, setPoint: 2 },
-    ];
-    const value = 20001;
 
-    const getSortPointStat = (pharse, value) => {
-        const items = pharse
-            .filter(item => item.pointStat < value)
-            .sort((a, b) => b.pointStat - a.pointStat);
-
-        return items.length > 0 ? items[0] : null;
-    };
-
-    const item = getSortPointStat(pharse, value);
-    const totPoint = item.point;
-    const totDisCount = item.disCount;
-
-    const valuePoint = parseInt(value, 10);
-    const valueMaxPoint = parseInt(totPoint, 10);
-
-    let percenPoint = 0;
-
-    if (valueMaxPoint !== 0) {
-        percenPoint = (valuePoint / valueMaxPoint) * 100;
-    } if (valuePoint > valueMaxPoint) {
-        percenPoint = 100;
-    }
-    const percentagePoint = percenPoint;
 
     const formattedStartDate = startDate ? moment(startDate).format('YYYY-MM-DD') : null;
     const formattedEndDate = endDate ? moment(endDate).format('YYYY-MM-DD') : null;
@@ -352,15 +332,22 @@ const HistoryPage = () => {
                                 image="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"
                             />
                             <CardContent sx={{ my: 1 }}>
+                            <Box>
+                                        <Typography sx={{fontWeight:"700", color:"primary.main",padding:"5px", alignItems:"center", display:"flex",flexWrap:"wrap"}}><DateRangeIcon sx={{paddingRight:"5px", fontSize:"20px"}}/> Contract Period</Typography>
+                                        <Typography sx={{color:"secondary.main", background:"#ededed", borderRadius:"18px", padding:"3px",textAlign:"center"}}>{progress.contractStart == null ? "" : progress.contractStart} - {progress.contractEnd == null ? "" : progress.contractEnd}</Typography>
+                                    </Box>
                                 <Box sx={{ my: 1 }}>
-                                    <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} ><CardGiftcardIcon /> {value} / {totPoint}</Typography>
-                                    <Typography sx={{ color: 'red', font: 'normal normal bold 18px NotoSansThai' }} ><DiscountIcon /> Discount {totDisCount} %</Typography>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-                                        <Box sx={{ my: 2, width: '100%', mr: 1, position: 'relative' }}>
+                                <Typography sx={{fontWeight:"700", color:"primary.main",padding:"5px", alignItems:"center", display:"flex",flexWrap:"wrap", color:"red", marginTop:"12px" }} ><DiscountIcon sx={{paddingRight:"5px", fontSize:"20px"}}/> Discount {progress.currentDiscountrate == null ? 0 : progress.currentDiscountrate}%</Typography>
+                                  
+                                    <Typography sx={{fontWeight:"700", color:"primary.main",padding:"5px", alignItems:"center", display:"flex",flexWrap:"wrap" }} ><CardGiftcardIcon sx={{paddingRight:"5px", fontSize:"20px"}}/> Total Qty</Typography>
+                                    <Typography sx={{color:"orange",fontWeight:"700", borderRadius:"18px", padding:"3px",textAlign:"center"}}>{progress.currentQty == null ? 0 : progress.currentQty} / {progress.totalQty == null ? 0 : progress.totalQty}</Typography>
+                                    
+                                   <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                        <Box sx={{ my: 1, width: '100%', position: 'relative' }}>
                                             <LinearProgress
                                                 variant="determinate"
-                                                value={percentagePoint}
-                                                sx={{ height: '20px', borderRadius: 50 }}
+                                                value={progress.currentDiscountpercent == null ? 0 : progress.currentDiscountpercent}
+                                                sx={{ height: '30px', borderRadius: 50 }}
                                             />
                                             <Box
                                                 sx={{
@@ -374,11 +361,17 @@ const HistoryPage = () => {
                                                     justifyContent: 'center',
                                                 }}
                                             >
-                                                <Typography variant="body2" sx={{ color: 'white', font: 'normal normal bold 16px NotoSansThai' }} >{`${percentagePoint.toFixed(0)}%`}</Typography>
+                                                <Typography variant="body2" sx={{ color: 'white', font: 'normal normal bold 16px NotoSansThai' }} >{`${progress.currentDiscountpercent == null ? 0 : progress.currentDiscountpercent}%`}</Typography>
+                                              
                                             </Box>
+                                          
                                         </Box>
+                                      
                                     </Box>
+                                   
                                 </Box>
+                                <br></br>
+                                <hr></hr>
                                 <Box sx={{ my: 2 }}>
                                     <Typography sx={{ color: '#254151', font: 'normal normal bold 18px NotoSansThai' }} >{`${profile.custName}`} {`${profile.custSurname}`} </Typography>
                                 </Box>
