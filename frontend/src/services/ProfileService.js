@@ -13,11 +13,14 @@ const saveOrUpdateShippingAddress = (customerId,body) => {
     return axios.post(`${baseURL}/api/profile/shippingAddress/saveOrUpdate?customerId=${customerId}`, body);
 }
 
-
+const getProgressData = (companyId)=>{
+    return axios.get(`${baseURL}/api/profile/discount/progress?companyId=${companyId}`);
+}
 const ProfileService = {
     getProfileByCustomerId,
     getShippingAddressByCompanyIdAndMainAddress,
-    saveOrUpdateShippingAddress
+    saveOrUpdateShippingAddress,
+    getProgressData
   
 }
 

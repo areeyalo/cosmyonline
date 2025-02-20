@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.business.cosmy.dto.DiscountProgressDTO;
 import com.business.cosmy.dto.ProfileDTO;
 import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.Customers;
@@ -14,6 +15,7 @@ import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.repositories.CompanyRepository;
 import com.business.cosmy.repositories.CustomersRepository;
 import com.business.cosmy.repositories.ShippingAddressRepository;
+import com.business.cosmy.repositories.jdbc.ProfileRepositoryJdbc;
 @Service
 public class ProfileSerivce {
 	 
@@ -25,6 +27,7 @@ public class ProfileSerivce {
 	 
 	 @Autowired
 	 private CompanyRepository companyRepository;
+
 	 
 	 public ProfileDTO findProfileByCustomerId(Integer customerId) {
 		    ProfileDTO profile = new ProfileDTO();
@@ -71,6 +74,10 @@ public class ProfileSerivce {
 		 int companyIdToUse = (company.getParentCompany() != null) ? company.getParentCompany() : company.getCompanyId();
 		 return shippingAddressRepository.findAllShippingAddressByCompanyIdAndMainAddress(companyIdToUse, mainAddress);
 	 } 
+
+	//  public DiscountProgressDTO findDiscountProgress(Integer contractId){
+	// 	return profileRepositoryJdbc.getDiscountProgress(contractId);
+	//  }
 	 
 }
 	 
