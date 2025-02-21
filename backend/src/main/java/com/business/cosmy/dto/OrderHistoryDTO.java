@@ -10,10 +10,13 @@ public class OrderHistoryDTO {
     private String companyName;
     private String custNameEn;
     private String custName;
-    private String createdDate;
+    //private String createdDate;
+    private String orderDate;
     private BigDecimal amount;
     private Integer totalQTY;
     private Integer stepId;
     private Integer stepId_group;
+    private String stepId_group_name;
+    private Integer show_stepId_group;
 
 }

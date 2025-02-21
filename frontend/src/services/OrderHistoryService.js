@@ -8,11 +8,11 @@ const headers = {
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT, DELETE",
   };
 
-const findByCustomerId = async (pageNo, pageSize, search, custId, companyId, startDate, endDate ) => {
+const findByCustomerId = async (pageNo, pageSize, search, custId, companyId, startDate, endDate, filterId_group ) => {
     const url = `${baseURL}/api/carts/orderHistory/${custId}/${companyId}`; 
     return await axios
         .get(url, {
-            params: { pageNo, pageSize, sortBy: 'companyName', search, startDate, endDate},
+            params: { pageNo, pageSize, sortBy: 'companyName', search, startDate, endDate, filterId_group},
             headers: headers,
         })
         .then((response) => {
@@ -35,9 +35,21 @@ const getOrderCount = async (custId) => {
     }
 }
 
+const getStepIdGroup = async () => {
+    const url = `${baseURL}/api/carts/stepIdGroup`; 
+    try {
+        const response = await axios.get(url);
+        return response.data;
+    } catch (error) {
+        console.error("Error fetching stepIdGroup:", error);
+        throw error;
+    }
+}
+
 const OrderHistoryService = {
     findByCustomerId,
-    getOrderCount
+    getOrderCount,
+    getStepIdGroup
 };
 
 export default OrderHistoryService;
