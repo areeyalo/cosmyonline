@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -26,12 +27,11 @@ import java.util.Collections;
 @Repository
 public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdbc {
 
-    @Autowired
-    private final JdbcTemplate jdbcTemplate;
+    private final JdbcTemplate primaryJdbcTemplate;
 
     @Autowired
-    public OrderHistoryRepositoryJdbcImpl(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public OrderHistoryRepositoryJdbcImpl(@Qualifier("primaryJdbcTemplate") JdbcTemplate jdbcTemplate) {
+        this.primaryJdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -47,20 +47,20 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         List<String> parentCompanyList = new ArrayList<>();
 
         try {
-            role = jdbcTemplate.queryForObject(roleQuery, new SingleColumnRowMapper<>(String.class), cust_id);
+            role = primaryJdbcTemplate.queryForObject(roleQuery, new SingleColumnRowMapper<>(String.class), cust_id);
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Role: " + e.getMessage());
         }
 
         try {
-            customerCompanyId = jdbcTemplate.queryForObject(customerCompanyIdQuery,
+            customerCompanyId = primaryJdbcTemplate.queryForObject(customerCompanyIdQuery,
                     new SingleColumnRowMapper<>(String.class), cust_id);
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Customer Company Id: " + e.getMessage());
         }
 
         try {
-            parentCompanyList = jdbcTemplate.query(parentCompanyQuery, new SingleColumnRowMapper<>(String.class),
+            parentCompanyList = primaryJdbcTemplate.query(parentCompanyQuery, new SingleColumnRowMapper<>(String.class),
                     customerCompanyId);
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Parent Company List: " + e.getMessage());
@@ -151,7 +151,7 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         params.add(pageable.getPageSize());
         List<OrderHistoryDTO> historyList = new ArrayList<>();
         try {
-            historyList = jdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(OrderHistoryDTO.class), params.toArray());
+            historyList = primaryJdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(OrderHistoryDTO.class), params.toArray());
         } catch (DataAccessException e) {
             System.out.println(e);
         }
@@ -217,7 +217,7 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         sql += "GROUP BY H.ORDER_NO "
                 + ") AS A ";
                     
-                int total =  jdbcTemplate.queryForObject(sql, Integer.class, params2.toArray());
+                int total =  primaryJdbcTemplate.queryForObject(sql, Integer.class, params2.toArray());
 
         return new PageImpl<>(historyList, pageable, total);
     }
@@ -234,20 +234,20 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         List<String> parentCompanyList = new ArrayList<>();
 
         try {
-            role = jdbcTemplate.queryForObject(roleQuery, new SingleColumnRowMapper<>(String.class), cust_id);
+            role = primaryJdbcTemplate.queryForObject(roleQuery, new SingleColumnRowMapper<>(String.class), cust_id);
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Role: " + e.getMessage());
         }
 
         try {
-            customerCompanyId = jdbcTemplate.queryForObject(customerCompanyIdQuery,
+            customerCompanyId = primaryJdbcTemplate.queryForObject(customerCompanyIdQuery,
                     new SingleColumnRowMapper<>(String.class), cust_id);
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Customer Company Id: " + e.getMessage());
         }
 
         try {
-            parentCompanyList = jdbcTemplate.query(parentCompanyQuery, new SingleColumnRowMapper<>(String.class),
+            parentCompanyList = primaryJdbcTemplate.query(parentCompanyQuery, new SingleColumnRowMapper<>(String.class),
                     customerCompanyId);
         } catch (DataAccessException e) {
             System.out.println("Failed to fetch Parent Company List: " + e.getMessage());
@@ -293,7 +293,7 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
 
         int orderCount = 0;
         try {
-            orderCount = jdbcTemplate.queryForObject(sql, Integer.class, params.toArray());
+            orderCount = primaryJdbcTemplate.queryForObject(sql, Integer.class, params.toArray());
         } catch (DataAccessException e) {
             System.out.println(e);
         }

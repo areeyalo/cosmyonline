@@ -9,7 +9,8 @@ import {
     Box,
     Button,
     Alert,
-    TextField
+    TextField,
+    Card
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
@@ -28,10 +29,13 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
         color: theme.palette.common.white,
         fontFamily: "NotoSansThai",
         fontSize: "16px",
+        padding: "10px"
     },
     [`&.${tableCellClasses.body}`]: {
         font: "bold 16px NotoSansThai",
-        color: '#003F51'
+        color: '#003F51',
+        padding: "5px"
+
     },
 }));
 
@@ -211,21 +215,23 @@ const OrderSelect = (props) => {
 
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
-            <TableContainer>
-                <Table sx={{ minWidth: 650 }} size="small"
-                    cellSpacing="0"
+              <TableContainer component={Card} sx={{ height: 'calc(100vh - 150px)', overflowY: 'auto', position: "relative" }}>
+              <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
+            {/* <TableContainer>
+                <Table sx={{ minWidth: 650 }} size="small" */}
+                    {/* cellSpacing="0"
                     cellPadding="0"
-                >
+                > */}
                     <TableHead>
                         <TableRow
                             sx={{
                                 border: 0,
                             }}
                         >
-                            <StyledTableCell sx={{ width: '25%' }} align="left">
+                            <StyledTableCell sx={{ width: '25%' }} align="center">
                                 Cup / Size
                             </StyledTableCell>
-                            <StyledTableCell sx={{ width: '10%' }} align="right">
+                            <StyledTableCell sx={{ width: '15%' }} align="right">
                                 Price (฿)
                             </StyledTableCell>
                             <StyledTableCell sx={{ width: '25%' }} align="right">
@@ -243,7 +249,7 @@ const OrderSelect = (props) => {
                             productCupsize.map((row) => {
                                 return (
                                     <StyledTableRow key={row.cupSizeId}>
-                                        <StyledTableCell align="left">
+                                        <StyledTableCell align="center">
                                             {row.cup}{row.size}({row.cupSap}{row.sizeSap})
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
@@ -281,7 +287,8 @@ const OrderSelect = (props) => {
                         )}
                     </TableBody>
                 </Table>
-                <Grid item lg={12} sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
+            </TableContainer>
+            <Grid item lg={12} sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         <Button
                             id="addToCartButton"
@@ -296,7 +303,6 @@ const OrderSelect = (props) => {
                         </Button>
                     </Box>
                 </Grid>
-            </TableContainer>
         </Grid>
     );
 };

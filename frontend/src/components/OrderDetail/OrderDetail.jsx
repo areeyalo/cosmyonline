@@ -21,20 +21,23 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import CartsService from "../../services/CartsService";
 import Swal from "sweetalert2";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
+import AlertService from "../../services/AlertService";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
-        fontWeight: "500",
+        fontWeight: "600",
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
         fontSize: "14px",
         borderBottom: 'none',
+        padding: "10px"
     },
     [`&.${tableCellClasses.body}`]: {
         font: "600 14px NotoSansThai",
         color: '#003F51',
         borderBottom: 'none',
-        padding:"6px"
+        padding: "3px"
+        
     },
 }));
 
@@ -45,11 +48,15 @@ const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
         color: theme.palette.common.white,
         fontSize: "14px",
         borderBottom: 'none',
+        padding: "5px",
+        minWidth: 5,
     },
     [`&.${tableCellClasses.body}`]: {
         font: "bold 14px NotoSansThai",
         color: '#003F51',
         borderBottom: '3px solid #68939F',
+        padding: "5px",
+        minWidth: 5,
     },
 }));
 
@@ -69,83 +76,77 @@ const OrderDetail = (props) => {
     const [cartEdit, setCartEdit] = useState([]);
     const [customerId, setCustomerId] = useState("");
     const dispatch = useDispatch();
-
+    const [qtyCheck, setQtyCheck] = useState(null);
     useEffect(() => {
         setCarts(props.carts);
     }, [props.carts]);
 
     useEffect(() => {
         setCustomerId(localStorage.getItem("id"));
-      });
+    });
 
-    const removeProduct = async (productIndex, detailIndex, itemIndex) => {
+    const removeProduct = async (productsIndex, detailIndex, itemIndex) => {
         try {
             const result = await Swal.fire({
-                title: "Do you want to delete item?",
-                showDenyButton: true,
+                icon: "warning",
+                title: "Do you want to remove item?",
                 showCancelButton: true,
+                cancelButtonColor: "#d33",
+                confirmButtonColor: "#3085d6",
                 confirmButtonText: "Delete",
-                denyButtonText: `Don't Delete`
             });
             if (result.isConfirmed) {
                 dispatch(showLoading());
                 setCarts(prevOrder => {
                     const updatedOrder = { ...prevOrder };
                     const product = updatedOrder.products;
-    
-                    if (product[productIndex] && product[productIndex].productDetails[detailIndex]) {
-                        const productDetails = product[productIndex].productDetails;
+
+                    if (product[productsIndex] && product[productsIndex].productDetails[detailIndex]) {
+                        const productDetails = product[productsIndex].productDetails;
                         const items = productDetails[detailIndex].items;
                         if (items[itemIndex]) {
                             CartsService.delItem(
                                 customerId,
-                                product[productIndex].productId,
+                                product[productsIndex].productId,
                                 productDetails[detailIndex].color,
                                 items[itemIndex].cup,
                                 items[itemIndex].size
                             );
-    
+
                             items.splice(itemIndex, 1);
                             if (items.length === 0) {
                                 productDetails.splice(detailIndex, 1);
                             }
                             if (productDetails.length === 0) {
-                                updatedOrder.products.splice(productIndex, 1);
+                                updatedOrder.products.splice(productsIndex, 1);
                             }
-    
-                            Swal.fire("Saved!", "", "success");
-                            window.location.reload();
-                        } else {
-                            Swal.fire("Item not found", "", "error");
-                            window.location.reload();
-                        }
-                    } else {
-                        Swal.fire("Product details not found", "", "error");
-                        window.location.reload();
+                            AlertService.showMessageSuccessAndRedirect("Remove Items Successfully.","/shoppingcart");
+                        } 
                     }
-    
-                    return updatedOrder;       
+                    return updatedOrder;
                 });
                 dispatch(unLoading());
-            } else if (result.isDenied) {
-                Swal.fire("Changes are not saved", "", "info");
-            }
+            } 
         } catch (error) {
+            AlertService.showMessageErrorAndRedirect(error,"/shoppingcart");
             console.error('Error Delete item:', error);
-            Swal.fire('Failed to Delete item', '', 'error');
         }
     };
-    
-    const handleEdit = (productIndex, detailIndex, itemIndex, newQty) => {
+
+    const handleEdit = (productsIndex, detailIndex, itemIndex, newQty) => {
+        setQtyCheck(prev => {
+            const newQtyCheck = { productsIndex, detailIndex, itemIndex };
+            return newQtyCheck;
+        });
         if (newQty === 0) {
-            removeProduct(productIndex, detailIndex, itemIndex);
+            removeProduct(productsIndex, detailIndex, itemIndex);
         } else {
-            const updatedCartData = {...carts};
-            updatedCartData.products[productIndex].productDetails[detailIndex].items[itemIndex].reqQty = newQty;
-            console.log(updatedCartData.products[productIndex].productDetails[detailIndex].items[itemIndex].reqQty);
-    
+            const updatedCartData = { ...carts };
+            updatedCartData.products[productsIndex].productDetails[detailIndex].items[itemIndex].reqQty = newQty;
+            console.log(updatedCartData.products[productsIndex].productDetails[detailIndex].items[itemIndex].reqQty);
+
             setCarts(updatedCartData);
-    
+
             const response = updatedCartData.products.flatMap((product, prodIdx) =>
                 product.productDetails.map((detail, detIdx) => ({
                     productId: product.productId,
@@ -159,7 +160,7 @@ const OrderDetail = (props) => {
                         }))
                 })).filter(detail => detail.items.length > 0)
             );
-    
+
             setCartEdit(response);
         }
     };
@@ -167,11 +168,12 @@ const OrderDetail = (props) => {
     const handleSubmitEdit = async () => {
         try {
             const result = await Swal.fire({
-                title: "Do you want to save the changes?",
-                showDenyButton: true,
+                icon: "warning",
+                title: "Do you want to confirm quantity?",
                 showCancelButton: true,
-                confirmButtonText: "Save",
-                denyButtonText: `Don't save`
+                cancelButtonColor: "#d33",
+                confirmButtonColor: "#3085d6",
+                confirmButtonText: "Confirm",
             });
 
             if (result.isConfirmed) {
@@ -186,13 +188,10 @@ const OrderDetail = (props) => {
                 );
                 dispatch(unLoading());
                 await Promise.all(updatePromises);
-                Swal.fire("Saved!", "", "success");
-                window.location.reload();
-            } else if (result.isDenied) {
-                Swal.fire("Changes are not saved", "", "info");
+                AlertService.showMessageSuccessAndRedirect("Update Quantity Successfully.","/shoppingcart");
             }
         } catch (error) {
-            console.error('Error updating reqQty:', error);
+            console.error('Error updating Quantity:', error);
             Swal.fire('Failed to update', '', 'error');
         }
     };
@@ -209,54 +208,55 @@ const OrderDetail = (props) => {
                             <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Size</StyledTableCell>
                             <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Price(฿)</StyledTableCell>
                             <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>Quantity</StyledTableCell>
-                            <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Actions</StyledTableCell>
+                            <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Actions</StyledTableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
 
-                    {carts && carts.products && carts.products.map((product, productsIndex) => {
+                        {carts && carts.products && carts.products.map((product, productsIndex) => {
 
-                                let productTotalQty = 0;
-                                let productTotalAmount = 0;
+                            let productTotalQty = 0;
+                            let productTotalAmount = 0;
 
-                                product.productDetails.forEach((detail) => {
-                                    detail.items.forEach((item) => {
-                                        productTotalQty += item.reqQty;
-                                        productTotalAmount += item.price * item.reqQty;
-                                    });
+                            product.productDetails.forEach((detail) => {
+                                detail.items.forEach((item) => {
+                                    productTotalQty += item.reqQty;
+                                    productTotalAmount += item.price * item.reqQty;
                                 });
+                            });
 
-                                return (
-                                    <React.Fragment key={`${productsIndex}`}>
-                                        {product.productDetails.map((detail, detailIndex) => (
-                                            <React.Fragment key={`${productsIndex}-${detailIndex}`}>
-                                                {detail.items.map((item, itemIndex) => (
-                                                    <TableRow key={`${productsIndex}-${detailIndex}-${itemIndex}`} sx={{ borderBottom: 'none' }}>
-                                                        {itemIndex === 0 && (
+                            return (
+                                <React.Fragment key={`${productsIndex}`}>
+                                    {product.productDetails.map((detail, detailIndex) => (
+                                        <React.Fragment key={`${productsIndex}-${detailIndex}`}>
+                                            {detail.items.map((item, itemIndex) => (
+                                                <TableRow key={`${productsIndex}-${detailIndex}-${itemIndex}`} sx={{ borderBottom: 'none' }}>
+                                                    {itemIndex === 0 && (
+                                                        <StyledTableCell rowSpan={detail.items.length} sx={{ width: '15%', textAlign: 'center' }}>
+                                                            <CardMedia
+                                                                sx={{ width: 60, height: 60, margin: 'auto' }}
+                                                                component="img"
+                                                                image={detail.filePath && detail.filePath.trim() !== "" ? detail.filePath : "../assets/images/products/noimage.jpg"}
+                                                            />
+                                                        </StyledTableCell>
+                                                    )}
+                                                    {itemIndex === 0 && (
+                                                        <>
                                                             <StyledTableCell rowSpan={detail.items.length} sx={{ width: '15%', textAlign: 'center' }}>
-                                                                <CardMedia
-                                                                    sx={{ width: 100, height: 100, margin: 'auto' }}
-                                                                    component="img"
-                                                                    image={detail.filePath && detail.filePath.trim() !== "" ? detail.filePath : "../assets/images/products/noimage.jpg"}
-                                                                />
+                                                                {product.productName}
                                                             </StyledTableCell>
-                                                        )}
-                                                        {itemIndex === 0 && (
-                                                            <>
-                                                                <StyledTableCell rowSpan={detail.items.length} sx={{ width: '15%', textAlign: 'center' }}>
-                                                                    {product.productName}
-                                                                </StyledTableCell>
-                                                                <StyledTableCell rowSpan={detail.items.length} sx={{ width: '10%', textAlign: 'center' }}>
-                                                                    {detail.color}
-                                                                </StyledTableCell>
-                                                            </>
-                                                        )}
-                                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</StyledTableCell>
-                                                        <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
-                                                        <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>
-                                                            <ButtonQty product={item.reqQty} onQtyChange={(newQty) => handleEdit(productsIndex, detailIndex, itemIndex, newQty)} />
-                                                        </StyledTableCell> 
-                                                         <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>
+                                                            <StyledTableCell rowSpan={detail.items.length} sx={{ width: '10%', textAlign: 'center' }}>
+                                                                {detail.color}
+                                                            </StyledTableCell>
+                                                        </>
+                                                    )}
+                                                    <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</StyledTableCell>
+                                                    <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                    <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>
+                                                        <ButtonQty product={item.reqQty} onQtyChange={(newQty) => handleEdit(productsIndex, detailIndex, itemIndex, newQty)} />
+                                                    </StyledTableCell>
+                                                    {(qtyCheck === null || (qtyCheck.productsIndex !== productsIndex || qtyCheck.detailIndex !== detailIndex || qtyCheck.itemIndex !== itemIndex)) && (
+                                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>
                                                             <IconButton
                                                                 className="font-01-14"
                                                                 aria-label="remove"
@@ -267,53 +267,59 @@ const OrderDetail = (props) => {
                                                                 <DeleteIcon />
                                                             </IconButton>
                                                         </StyledTableCell>
-                                                    </TableRow>
-                                                ))}
-                                                <StyledTableRow align='center'>
-                                                    <StyledTableCell colSpan={6} />
-                                                    <Button
-                                                        variant="contained"
-                                                        sx={{
-                                                            backgroundColor: '#254151',
-                                                            color: '#FFFFFF',
-                                                            '&:hover': {
-                                                                backgroundColor: '#4F7D8C',
-                                                            },
-                                                            minWidth: '100px',
-                                                            height: '30px',
-                                                            font: 'bold 16px NotoSansThai',
-                                                        }}
-                                                        onClick={handleSubmitEdit}
-                                                    >
-                                                        Edit
-                                                    </Button>
-                                                </StyledTableRow>
-                                                <StyledTableCell2 colSpan={7} />
-                                                {detailIndex === product.productDetails.length - 1 && (
-                                                    <>
-                                                        <StyledTableCell colSpan={5} />
-                                                        <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                            <StyledTableCell colSpan={5} />
-                                                            <StyledTableCell>
-                                                                <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>QTY</Typography>
-                                                            </StyledTableCell>
-                                                            <StyledTableCell align='right'>{productTotalQty}</StyledTableCell>
-                                                        </StyledTableRow>
-                                                        <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
-                                                            <StyledTableCell colSpan={5} />
-                                                            <StyledTableCell>
-                                                                <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Amount</Typography>
-                                                            </StyledTableCell>
-                                                            <StyledTableCell align='right'>฿ {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
-                                                        </StyledTableRow>
-                                                    </>
-                                                )}
-                                            </React.Fragment>
-                                        ))}
-                                    </React.Fragment>
-                                );
-                            })
-                        } 
+                                                    )}
+                                                   {qtyCheck !== null && qtyCheck.productsIndex === productsIndex && qtyCheck.detailIndex === detailIndex && qtyCheck.itemIndex === itemIndex && (
+                                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>
+                                                            <Button
+                                                                variant="contained"
+                                                                sx={{
+                                                                    backgroundColor: 'success.main',
+                                                                    color: '#FFFFFF',
+                                                                    '&:hover': {
+                                                                        backgroundColor: 'success.main',
+                                                                    },
+                                                                    minWidth: '100px',
+                                                                    height: '30px',
+                                                                    font: 'bold 14px NotoSansThai',
+                                                                    textTransform: 'none'
+                                                                }}
+                                                                onClick={handleSubmitEdit}
+                                                            >
+                                                                Confirm
+                                                            </Button>
+                                                        </StyledTableCell>
+                                                    )}
+                                                </TableRow>
+                                            ))}
+
+                                            <StyledTableCell2 colSpan={7} />
+                                            {detailIndex === product.productDetails.length - 1 && (
+                                                <>
+                                                    <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                    <StyledTableCell colSpan={4} />
+                                                        <StyledTableCell>
+                                                            <Typography align='right' sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>QTY</Typography>
+                                                        </StyledTableCell>
+                                                        <StyledTableCell colSpan={1} />
+                                                        <StyledTableCell align='right'>{productTotalQty}</StyledTableCell>
+                                                    </StyledTableRow>
+
+                                                    <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
+                                                        <StyledTableCell colSpan={4} />
+                                                        <StyledTableCell>
+                                                            <Typography align='right' sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Amount</Typography>
+                                                        </StyledTableCell>
+                                                        <StyledTableCell colSpan={1} />
+                                                        <StyledTableCell align='right'>฿ {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                    </StyledTableRow>
+                                                </>
+                                            )}
+                                        </React.Fragment>
+                                    ))}
+                                </React.Fragment>
+                            );
+                        })
+                        }
                     </TableBody>
                 </Table>
             </TableContainer>

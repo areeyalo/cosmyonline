@@ -196,8 +196,10 @@ const ShoppingCart = () => {
                             return;
                         }
                     }
-
-                    if (shipNo) {
+                    if(selectedOption === 'noShip')
+                    {
+                        shipNo = "0";
+                    }
                         try {
                             dispatch(showLoading());
                             const res = await OrderService.createOrder(shipNo, carts);
@@ -215,7 +217,6 @@ const ShoppingCart = () => {
                         } finally {
                             dispatch(unLoading());
                         }
-                    }
                 }
             } else if (result.isDenied) {
                 Swal.fire("Order was not saved", "", "info");
@@ -308,12 +309,19 @@ const ShoppingCart = () => {
                 }}>
                     <Typography fontSize={24} color="primary.main" fontWeight={600}>{company.companyName} ({company.companyDesc})</Typography>
                     <Typography fontSize={18} color="primary.main" fontWeight={600} mt={3}>{profile.custName} {profile.custSurname}</Typography>
-                    {selectedOption != 'other' && (
+                    {selectedOption != 'other' && selectedOption != 'noShip' && (
                         <>
                             <Typography fontSize={16} color="primary.main" mt={2}>{addressData.shipAddress} {addressData.shipDistrict}</Typography>
                             <Typography fontSize={16} color="primary.main" mt={1}>{addressData.shipProvince} {addressData.shipPostcode}</Typography>
                             <Typography fontSize={16} color="primary.main" fontWeight={600} mt={2}>{formatPhoneNumber(addressData.shipPhone)}</Typography>
                         </>
+                    )}
+                    {selectedOption === 'noShip' && (
+                        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                            <Typography fontSize={16} fontWeight={600} mt={3} mb={3}color="primary.main" component="h2">
+                               - Not specified - 
+                            </Typography>
+                        </Box>
                     )}
                     <RadioGroup
                         sx={{ mt: 2 }}
@@ -336,6 +344,15 @@ const ShoppingCart = () => {
                             label={
                                 <Typography sx={{ color: '#254151', font: 'bold 16px NotoSansThai' }}>
                                     Shipping Other
+                                </Typography>
+                            }
+                        />
+                        <FormControlLabel
+                            value="noShip"
+                            control={<Radio />}
+                            label={
+                                <Typography sx={{ color: '#254151', font: 'bold 16px NotoSansThai' }}>
+                                    Not specified
                                 </Typography>
                             }
                         />
@@ -498,7 +515,9 @@ const ShoppingCart = () => {
                         <Button variant="contained"
                             color="primary"
                             fontSize={18} fontWeight={600}
-                            sx={{ width: '500px' }}
+                            sx={{ width: '500px',
+                                  textTransform: 'none'
+                             }}
                             onClick={confirmOrder}
                         >
                             Confirm Order</Button>

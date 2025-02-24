@@ -289,24 +289,6 @@ const NavbarContent = (props) => {
                 <DescriptionIcon sx={{ color: "primary.main" }} />
               </Badge>
             </IconButton>
-            <IconButton
-              size="large"
-              aria-label="show 17 new notifications"
-              color="inherit"
-            >
-              <Badge
-                badgeContent={17}
-                color="error"
-                anchorOrigin={{
-                  vertical: "bottom",
-                  horizontal: "right",
-                }}
-                sx={{ fontSize: "10px" }}
-              >
-                <NotificationsIcon sx={{ color: "primary.main" }} />
-              </Badge>
-            </IconButton>
-
             <ButtonBase onClick={handleClick} sx={{ marginLeft: "6px" }}>
               <Avatar size="sm"></Avatar>
             </ButtonBase>

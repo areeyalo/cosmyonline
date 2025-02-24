@@ -12,9 +12,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.entity.ProductColors;
+import com.business.cosmy.entity.ProductCupSize;
 import com.business.cosmy.entity.Products;
 import com.business.cosmy.repositories.ProductColorsRepository;
 import com.business.cosmy.repositories.ProductRepository;
+import com.business.cosmy.secondEntity.TwcMaterialAllDTO;
+import com.business.cosmy.secondRepositories.jdbc.TwcMaterialRepositoryJdbc;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -29,6 +32,9 @@ public class ProductService {
 
     @Autowired
     ProductColorsRepository productColorsRepository;
+    
+    @Autowired
+    private TwcMaterialRepositoryJdbc twcMaterialRepositoryJdbc;
 
     public List<Products> getAllProducts(String flag_del, Integer productGroupId, Integer pageNo, Integer pageSize,
             String sortBy) {
@@ -41,9 +47,21 @@ public class ProductService {
         
         if (productGroupId != null) {
             pagedResult = productRepository.findAllByFlagDelAndProductTypeId(flag_del, productGroupId, paging);
+            for(Products pd :pagedResult) {	  		 
+            	TwcMaterialAllDTO matetial = twcMaterialRepositoryJdbc.findMaterialByItemCode(pd.getProductName());
+            	if(matetial != null) {
+            		pd.setMaterial(matetial);
+            	}else {
+            	pd.setMaterial(null);
+            	}
+            }
         } else {
             pagedResult = productRepository.findAllByFlagDel(flag_del,
                     paging);
+            for(Products pd :pagedResult) {	  		 
+            	TwcMaterialAllDTO matetial = twcMaterialRepositoryJdbc.findMaterialByItemCode(pd.getProductName());
+            	pd.setMaterial(matetial);
+            }
         }
 
         if (pagedResult.size() > 0) {
