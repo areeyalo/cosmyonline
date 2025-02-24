@@ -35,6 +35,8 @@ public class Carts {
     private String orderNo;
     
     private LocalDateTime  createDate;
+
+    private LocalDateTime orderDate;
     
     private List<Product> products;
 
