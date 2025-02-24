@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -20,13 +21,13 @@ import jakarta.transaction.Transactional;
 @Transactional
 @Repository
 public class DiscountRateRepositoryImpl implements DiscountRateRepository {
+	
+    private final JdbcTemplate primaryJdbcTemplate;
+
     @Autowired
-    private final JdbcTemplate jdbcTemplate;
-
-    public DiscountRateRepositoryImpl(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public DiscountRateRepositoryImpl(@Qualifier("primaryJdbcTemplate") JdbcTemplate jdbcTemplate) {
+        this.primaryJdbcTemplate = jdbcTemplate;
     }
-
     @Override
     public List<DiscountRate> getCurrentDiscountRatebyContractId(Integer contractId) {
         List<DiscountRate> response = new ArrayList<>();
@@ -36,7 +37,7 @@ public class DiscountRateRepositoryImpl implements DiscountRateRepository {
                     AND ACTIVE = 1
                     """;
             Object[] objParam = new Object[] { contractId };
-            response = jdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(DiscountRate.class), objParam);
+            response = primaryJdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(DiscountRate.class), objParam);
 
         } catch (DataAccessException e) {
             throw new DatabaseException("Database failed to fetch discount rate data", e);
@@ -53,7 +54,7 @@ public class DiscountRateRepositoryImpl implements DiscountRateRepository {
                     FROM CM_MAS_DISCOUNTRATES 
                     WHERE CONTRACT_ID = ?
                     """;
-            response = jdbcTemplate.queryForObject(queryStr, Integer.class, contractId);
+            response = primaryJdbcTemplate.queryForObject(queryStr, Integer.class, contractId);
         } catch (DataAccessException e) {
             throw new DatabaseException("Database failed to fetch discount rate data", e);
         }

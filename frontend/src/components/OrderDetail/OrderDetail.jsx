@@ -37,7 +37,7 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
         color: '#003F51',
         borderBottom: 'none',
         padding: "3px"
-        
+
     },
 }));
 
@@ -76,7 +76,7 @@ const OrderDetail = (props) => {
     const [cartEdit, setCartEdit] = useState([]);
     const [customerId, setCustomerId] = useState("");
     const dispatch = useDispatch();
-    const [qtyCheck, setQtyCheck] = useState(null);
+    const [qtyCheck, setQtyCheck] = useState([]);
     useEffect(() => {
         setCarts(props.carts);
     }, [props.carts]);
@@ -120,51 +120,77 @@ const OrderDetail = (props) => {
                             if (productDetails.length === 0) {
                                 updatedOrder.products.splice(productsIndex, 1);
                             }
-                            AlertService.showMessageSuccessAndRedirect("Remove Items Successfully.","/shoppingcart");
-                        } 
+                            AlertService.showMessageSuccessAndRedirect("Remove Items Successfully.", "/shoppingcart");
+                        }
                     }
                     return updatedOrder;
                 });
                 dispatch(unLoading());
-            } 
+            }
         } catch (error) {
-            AlertService.showMessageErrorAndRedirect(error,"/shoppingcart");
+            AlertService.showMessageErrorAndRedirect(error, "/shoppingcart");
             console.error('Error Delete item:', error);
         }
     };
 
     const handleEdit = (productsIndex, detailIndex, itemIndex, newQty) => {
         setQtyCheck(prev => {
-            const newQtyCheck = { productsIndex, detailIndex, itemIndex };
-            return newQtyCheck;
+            const updatedQtyCheck = prev.map(qty =>
+                (qty.productsIndex === productsIndex &&
+                qty.detailIndex === detailIndex &&
+                qty.itemIndex === itemIndex)
+                    ? { ...qty, reqQty: newQty }  // อัปเดตค่าใหม่
+                    : qty
+            );
+    
+            // ถ้ายังไม่มีค่าเดิม ให้เพิ่มใหม่เข้าไป
+            if (!updatedQtyCheck.some(qty =>
+                qty.productsIndex === productsIndex &&
+                qty.detailIndex === detailIndex &&
+                qty.itemIndex === itemIndex
+            )) {
+                updatedQtyCheck.push({ productsIndex, detailIndex, itemIndex, reqQty: newQty });
+            }
+    
+            return updatedQtyCheck;
         });
+    
+        // ถ้า newQty เป็น 0 ให้ลบสินค้าออก
         if (newQty === 0) {
-            removeProduct(productsIndex, detailIndex, itemIndex);
-        } else {
-            const updatedCartData = { ...carts };
-            updatedCartData.products[productsIndex].productDetails[detailIndex].items[itemIndex].reqQty = newQty;
-            console.log(updatedCartData.products[productsIndex].productDetails[detailIndex].items[itemIndex].reqQty);
-
-            setCarts(updatedCartData);
-
-            const response = updatedCartData.products.flatMap((product, prodIdx) =>
-                product.productDetails.map((detail, detIdx) => ({
+            return removeProduct(productsIndex, detailIndex, itemIndex);
+        }
+    
+        setCarts(prevCarts => {
+            const updatedCarts = { ...prevCarts };
+    
+            // อัปเดตค่าของสินค้าเฉพาะตัวที่ตรงกัน
+            updatedCarts.products = prevCarts.products.map((product, pIndex) => ({
+                ...product,
+                productDetails: product.productDetails.map((detail, dIndex) => ({
+                    ...detail,
+                    items: detail.items.map((item, iIndex) =>
+                        (pIndex === productsIndex && dIndex === detailIndex && iIndex === itemIndex)
+                            ? { ...item, reqQty: newQty }
+                            : item
+                    )
+                }))
+            }));
+    
+            // สร้าง response ที่อัปเดตข้อมูลเฉพาะค่าที่เปลี่ยนแปลง
+            const response = updatedCarts.products.flatMap(product =>
+                product.productDetails.map(detail => ({
                     productId: product.productId,
                     color: detail.color,
-                    items: detail.items
-                        .filter((item, itmIdx) => detIdx === detailIndex && itmIdx === itemIndex)
-                        .map(item => ({
-                            cup: item.cup,
-                            size: item.size,
-                            reqQty: item.reqQty
-                        }))
-                })).filter(detail => detail.items.length > 0)
+                    items: detail.items.map(({ cup, size, reqQty }) => ({ cup, size, reqQty }))
+                }))
             );
-
+    
             setCartEdit(response);
-        }
+            return updatedCarts;
+        });
     };
-
+    
+    
     const handleSubmitEdit = async () => {
         try {
             const result = await Swal.fire({
@@ -178,17 +204,13 @@ const OrderDetail = (props) => {
 
             if (result.isConfirmed) {
                 dispatch(showLoading());
-                const updatePromises = cartEdit.map(detail =>
-                    CartsService.updateReqQty(
+                console.log(cartEdit)
+                  await CartsService.updateReqQty(
                         customerId,
-                        detail.productId,
-                        detail.color,
-                        detail.items
+                        cartEdit
                     )
-                );
                 dispatch(unLoading());
-                await Promise.all(updatePromises);
-                AlertService.showMessageSuccessAndRedirect("Update Quantity Successfully.","/shoppingcart");
+                AlertService.showMessageSuccessAndRedirect("Update Quantity Successfully.", "/shoppingcart");
             }
         } catch (error) {
             console.error('Error updating Quantity:', error);
@@ -255,40 +277,46 @@ const OrderDetail = (props) => {
                                                     <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>
                                                         <ButtonQty product={item.reqQty} onQtyChange={(newQty) => handleEdit(productsIndex, detailIndex, itemIndex, newQty)} />
                                                     </StyledTableCell>
-                                                    {(qtyCheck === null || (qtyCheck.productsIndex !== productsIndex || qtyCheck.detailIndex !== detailIndex || qtyCheck.itemIndex !== itemIndex)) && (
-                                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>
-                                                            <IconButton
-                                                                className="font-01-14"
-                                                                aria-label="remove"
-                                                                size="small"
-                                                                onClick={() => removeProduct(productsIndex, detailIndex, itemIndex)}
-                                                                color="error"
-                                                            >
-                                                                <DeleteIcon />
-                                                            </IconButton>
-                                                        </StyledTableCell>
-                                                    )}
-                                                   {qtyCheck !== null && qtyCheck.productsIndex === productsIndex && qtyCheck.detailIndex === detailIndex && qtyCheck.itemIndex === itemIndex && (
-                                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>
-                                                            <Button
-                                                                variant="contained"
-                                                                sx={{
-                                                                    backgroundColor: 'success.main',
-                                                                    color: '#FFFFFF',
-                                                                    '&:hover': {
+                                                    {!qtyCheck.some(qty =>
+                                                        qty.productsIndex === productsIndex &&
+                                                        qty.detailIndex === detailIndex &&
+                                                        qty.itemIndex === itemIndex
+                                                    ) && (
+                                                            <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>
+                                                                <IconButton
+                                                                    className="font-01-14"
+                                                                    aria-label="remove"
+                                                                    size="small"
+                                                                    onClick={() => removeProduct(productsIndex, detailIndex, itemIndex)}
+                                                                    color="error"
+                                                                >
+                                                                    <DeleteIcon />
+                                                                </IconButton>
+                                                            </StyledTableCell>
+                                                        )}
+                                                    {qtyCheck.length > 0 && qtyCheck[qtyCheck.length - 1].productsIndex === productsIndex &&
+                                                        qtyCheck[qtyCheck.length - 1].detailIndex === detailIndex &&
+                                                        qtyCheck[qtyCheck.length - 1].itemIndex === itemIndex && (
+                                                            <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>
+                                                                <Button
+                                                                    variant="contained"
+                                                                    sx={{
                                                                         backgroundColor: 'success.main',
-                                                                    },
-                                                                    minWidth: '100px',
-                                                                    height: '30px',
-                                                                    font: 'bold 14px NotoSansThai',
-                                                                    textTransform: 'none'
-                                                                }}
-                                                                onClick={handleSubmitEdit}
-                                                            >
-                                                                Confirm
-                                                            </Button>
-                                                        </StyledTableCell>
-                                                    )}
+                                                                        color: '#FFFFFF',
+                                                                        '&:hover': {
+                                                                            backgroundColor: 'success.main',
+                                                                        },
+                                                                        minWidth: '100px',
+                                                                        height: '30px',
+                                                                        font: 'bold 14px NotoSansThai',
+                                                                        textTransform: 'none'
+                                                                    }}
+                                                                    onClick={handleSubmitEdit}
+                                                                >
+                                                                    Confirm
+                                                                </Button>
+                                                            </StyledTableCell>
+                                                        )}
                                                 </TableRow>
                                             ))}
 
@@ -296,7 +324,7 @@ const OrderDetail = (props) => {
                                             {detailIndex === product.productDetails.length - 1 && (
                                                 <>
                                                     <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                    <StyledTableCell colSpan={4} />
+                                                        <StyledTableCell colSpan={4} />
                                                         <StyledTableCell>
                                                             <Typography align='right' sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>QTY</Typography>
                                                         </StyledTableCell>

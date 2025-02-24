@@ -1,6 +1,7 @@
 package com.business.cosmy.repositories.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -13,11 +14,12 @@ import jakarta.transaction.Transactional;
 @Transactional
 @Repository
 public class TotalOrderDiscountedRepositoryJdbcImpl implements TotalOrderDiscountedRepositoryJdbc {
-    @Autowired
-    private final JdbcTemplate jdbcTemplate;
+	
+    private final JdbcTemplate primaryJdbcTemplate;
 
-    public TotalOrderDiscountedRepositoryJdbcImpl(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    @Autowired
+    public TotalOrderDiscountedRepositoryJdbcImpl(@Qualifier("primaryJdbcTemplate") JdbcTemplate jdbcTemplate) {
+        this.primaryJdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -29,7 +31,7 @@ public class TotalOrderDiscountedRepositoryJdbcImpl implements TotalOrderDiscoun
                     FROM CM_TOTAL_DISCOUNTED
                     WHERE CONTRACT_ID = ?
                     """;
-            response = jdbcTemplate.queryForObject(queryStr, Integer.class, contractId);
+            response = primaryJdbcTemplate.queryForObject(queryStr, Integer.class, contractId);
         } catch (DataAccessException e) {
             throw new DatabaseException("Database failed to fetch data", e);
         }
