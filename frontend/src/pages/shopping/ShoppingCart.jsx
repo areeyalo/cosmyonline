@@ -160,11 +160,12 @@ const ShoppingCart = () => {
 
     const confirmOrder = async () => {
         Swal.fire({
+            icon: "warning",
             title: "Do you want to confirm?",
-            showDenyButton: true,
             showCancelButton: true,
-            confirmButtonText: "Save",
-            denyButtonText: `Don't save`,
+            cancelButtonColor: "#d33",
+            confirmButtonColor: "#3085d6",
+            confirmButtonText: "Confirm",
         }).then(async (result) => {
             if (result.isConfirmed) {
                 let shipNo;
@@ -218,8 +219,6 @@ const ShoppingCart = () => {
                             dispatch(unLoading());
                         }
                 }
-            } else if (result.isDenied) {
-                Swal.fire("Order was not saved", "", "info");
             }
         });
     };
