@@ -2,8 +2,11 @@ package com.business.cosmy.services;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,34 +31,33 @@ public class ProductCupSizeService {
     private TwcMaterialRepositoryJdbc twcMaterialRepositoryJdbc;
     
     public List<ProductCupsizeDTO> findTotalStockByProductId(BigInteger productId, String colorCode) {
-        List<ProductCupsizeDTO> response = new ArrayList<>();
         List<ProductCupsizeDTO> dtProduct = productRepositoryJdbc.findStockQtyCupSize(productId, colorCode);
-        Products pd = productRepository.findProductByProductId(productId);
         
-        for (ProductCupsizeDTO dt : dtProduct) {
-            ProductCupsizeDTO dtProductCupSize = new ProductCupsizeDTO();
+        String productName = Optional.ofNullable(productRepository.findProductByProductId(productId))
+            .map(Products::getProductName)
+            .orElse("");
+
+        Map<String, TwcMaterialAllDTO> priceCache = new HashMap<>();
+
+        return dtProduct.stream().map(dt -> {
+            String key = dt.getCupSap() + "-" + dt.getSizeSap() + "-" + colorCode;
             
-            TwcMaterialAllDTO price = twcMaterialRepositoryJdbc.findMaterialByItemCodeAndCupAndSizeAndColor(
-                    pd.getProductName(), dt.getCupSap(), dt.getSizeSap(), colorCode);
-            
-            dtProductCupSize.setProductId(productId);
-            dtProductCupSize.setCupSizeId(dt.getCupSizeId());
-            dtProductCupSize.setCup(dt.getCup());
-            dtProductCupSize.setCupSap(dt.getCupSap());
-            dtProductCupSize.setSize(dt.getSize());
-            dtProductCupSize.setSizeSap(dt.getSizeSap());
-            dtProductCupSize.setColorCode(colorCode);
-            dtProductCupSize.setStockQtyBgk5(dt.getStockQtyBgk5());
-            dtProductCupSize.setReqQtyTotal(dt.getReqQtyTotal());
-            dtProductCupSize.setStockQtyTotal(dt.getStockQtyTotal());
-            
-            double retailSale = Optional.ofNullable(price.getRetailSale()).orElse(0.0);
-            dtProductCupSize.setPrice(retailSale * 1.07);
-            
-            response.add(dtProductCupSize);
-        }
-        
-        return response;
+            TwcMaterialAllDTO price = priceCache.computeIfAbsent(key, k -> 
+                twcMaterialRepositoryJdbc.findMaterialByItemCodeAndCupAndSizeAndColor(
+                    productName, dt.getCupSap(), dt.getSizeSap(), colorCode
+                )
+            );
+
+            double retailSale = Optional.ofNullable(price).map(TwcMaterialAllDTO::getRetailSale).orElse(0.0);
+
+            return new ProductCupsizeDTO(
+                dt.getCupSizeId(), productId, dt.getCup(), dt.getCupSap(), 
+                dt.getSize(), dt.getSizeSap(), colorCode, dt.getStockQtyBgk5(), 
+                dt.getReqQtyTotal(), dt.getStockQtyTotal(), retailSale * 1.07
+            );
+        }).collect(Collectors.toList());
     }
+
+
 
 }

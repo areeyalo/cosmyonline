@@ -95,6 +95,10 @@ const OrderDetail = (props) => {
                 confirmButtonColor: "#3085d6",
                 confirmButtonText: "Delete",
             });
+            if (result.isDismissed) {
+                window.location.reload();
+                return;
+            }
             if (result.isConfirmed) {
                 dispatch(showLoading());
                 setCarts(prevOrder => {
@@ -139,11 +143,10 @@ const OrderDetail = (props) => {
                 (qty.productsIndex === productsIndex &&
                 qty.detailIndex === detailIndex &&
                 qty.itemIndex === itemIndex)
-                    ? { ...qty, reqQty: newQty }  // อัปเดตค่าใหม่
+                    ? { ...qty, reqQty: newQty } 
                     : qty
             );
     
-            // ถ้ายังไม่มีค่าเดิม ให้เพิ่มใหม่เข้าไป
             if (!updatedQtyCheck.some(qty =>
                 qty.productsIndex === productsIndex &&
                 qty.detailIndex === detailIndex &&
@@ -155,7 +158,6 @@ const OrderDetail = (props) => {
             return updatedQtyCheck;
         });
     
-        // ถ้า newQty เป็น 0 ให้ลบสินค้าออก
         if (newQty === 0) {
             return removeProduct(productsIndex, detailIndex, itemIndex);
         }
@@ -163,7 +165,6 @@ const OrderDetail = (props) => {
         setCarts(prevCarts => {
             const updatedCarts = { ...prevCarts };
     
-            // อัปเดตค่าของสินค้าเฉพาะตัวที่ตรงกัน
             updatedCarts.products = prevCarts.products.map((product, pIndex) => ({
                 ...product,
                 productDetails: product.productDetails.map((detail, dIndex) => ({
@@ -176,7 +177,6 @@ const OrderDetail = (props) => {
                 }))
             }));
     
-            // สร้าง response ที่อัปเดตข้อมูลเฉพาะค่าที่เปลี่ยนแปลง
             const response = updatedCarts.products.flatMap(product =>
                 product.productDetails.map(detail => ({
                     productId: product.productId,
