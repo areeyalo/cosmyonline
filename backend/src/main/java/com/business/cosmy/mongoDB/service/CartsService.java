@@ -146,10 +146,10 @@ public class CartsService {
     	return cartsRepository.findCartsByCustomerIdAndFlagDel(customerId, "0");
     }
 
-    public Page<OrderHistoryDTO> findByCustomerId(Integer pageNo, Integer pageSize, String sortBy, String search, Integer custId, Integer companyId, String startDate, String endDate) { 
+    public Page<OrderHistoryDTO> findByCustomerId(Integer pageNo, Integer pageSize, String sortBy, String search, Integer custId, Integer companyId, String startDate, String endDate, Integer filterId_group) { 
         Sort sort = Sort.by(Sort.Direction.ASC, "companyName");
 	    Pageable paging = PageRequest.of(pageNo, pageSize, sort);
-        return orderHistoryRepositoryJdbc.findByCustomerId(paging, search, custId, companyId, startDate, endDate);
+        return orderHistoryRepositoryJdbc.findByCustomerId(paging, search, custId, companyId, startDate, endDate, filterId_group);
     }
 
 
@@ -400,6 +400,7 @@ public class CartsService {
     	 carts.setOrderNo(newOrderNo);
     	 LocalDateTime currentDate = LocalDateTime.now();
     	 carts.setCreateDate(currentDate);
+         carts.setOrderDate(currentDate);
     	 carts.setStepId(10);
 		 return cartsRepository.save(carts);
          } catch (Exception e) {

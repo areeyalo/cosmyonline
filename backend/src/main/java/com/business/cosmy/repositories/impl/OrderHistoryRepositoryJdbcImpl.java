@@ -17,6 +17,7 @@ import org.springframework.jdbc.core.SingleColumnRowMapper;
 import org.springframework.stereotype.Repository;
 
 import com.business.cosmy.dto.OrderHistoryDTO;
+import com.business.cosmy.dto.StepIdGroupDTO;
 import com.business.cosmy.repositories.jdbc.OrderHistoryRepositoryJdbc;
 
 import jakarta.transaction.Transactional;
@@ -35,7 +36,7 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
     }
 
     @Override
-    public Page<OrderHistoryDTO> findByCustomerId(Pageable pageable, String search, Integer cust_id, Integer companyId, String startDate, String endDate) {
+    public Page<OrderHistoryDTO> findByCustomerId(Pageable pageable, String search, Integer cust_id, Integer companyId, String startDate, String endDate, Integer filterId_group) {
 
         String roleQuery = "SELECT ROLE FROM CM_MAS_CUSTOMERS WHERE CUSTOMER_ID = ?";
         String customerCompanyIdQuery = "SELECT COMPANY_ID FROM CM_MAS_CUSTOMERS WHERE CUSTOMER_ID = ?";
@@ -67,17 +68,17 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         }
        
         String queryStr ="SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, " +
-                    "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.CREATED_DATE AS createdDate, " +
+                    "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.ORDER_DATE AS orderDate, " +
                     "SUM(D.REQ_QTY * cz.PRICE) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
-                    "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, mc.CUSTOMER_SAP " +
+                    "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, SG.STEP_ID_GROUP_NAME AS stepId_group_name, SG.SHOW_STEP_ID_GROUP AS show_stepId_group " +
                     "FROM CMY_DEMAND_ORDER_H H " +
                     "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID " + 
                     "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP " +
-                    "INNER JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID " +
+                    "LEFT JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID " +
                     "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " +
                     "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
-                    "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
-                    "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE ";
+                    "LEFT JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
+                    "LEFT JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE ";
         List<Object> params = new ArrayList<>();
 
         if ("Administrator".equals(role)) {
@@ -105,7 +106,7 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         } else {
             queryStr += "AND ";
         }
-        queryStr += " (CONVERT(DATE, H.CREATED_DATE, 107) >= ? AND CONVERT(DATE, H.CREATED_DATE, 107) <= ? ) " ;
+        queryStr += " (CONVERT(DATE, H.ORDER_DATE, 107) >= ? AND CONVERT(DATE, H.ORDER_DATE, 107) <= ? ) " ;
         params.add(startDate);
         params.add(endDate);
 
@@ -125,25 +126,39 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
            
         }
 
+        if (filterId_group != null) {
+            if (!queryStr.contains("WHERE ")) {
+                queryStr += "WHERE ";
+            } else {
+                queryStr += "AND ";
+            }
+            queryStr += "(SG.STEP_ID_GROUP LIKE ? )";
+            String filterPattern = "%" + filterId_group + "%";
+            params.add(filterPattern);
+            
+        }
+
     
         String sortClause = pageable.getSort().isSorted() ? pageable.getSort().stream()
                 .map(order -> {
                     switch (order.getProperty()) {
                         case "custName":
                             return "C.CUST_NAME " + order.getDirection().name();
+                        case "stepId_group":
+                            return "SG.STEP_ID_GROUP " + order.getDirection().name();
                         case "orderNo":
                             return "H.ORDER_NO " + order.getDirection().name();
                         case "companyName":
                             return "mc.COMPANY_NAME " + order.getDirection().name();
-                        case "createdDate":
-                            return "H.CREATED_DATE" + order.getDirection().name();
+                        case "orderDate":
+                            return "H.ORDER_DATE" + order.getDirection().name();
                         default:
                             throw new IllegalArgumentException("Invalid sort field: " + order.getProperty());
                     }
                 }).collect(Collectors.joining(", "))
                 : "H.STEP_ID ASC ";
     
-        queryStr += "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP ";
+        queryStr += "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.ORDER_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP , SG.STEP_ID_GROUP_NAME, SG.SHOW_STEP_ID_GROUP ";
         
         queryStr += " ORDER BY " + sortClause + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
     
@@ -156,16 +171,14 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
             System.out.println(e);
         }
 
-        String sql = "SELECT COUNT(ORDER_NO) AS ORDER_COUNT FROM ( "
-                + "SELECT DISTINCT H.ORDER_NO "
+        String sql = "SELECT COUNT(ORDER_ID) AS ORDER_COUNT FROM ( "
+                + "SELECT DISTINCT H.ORDER_ID "
                 + "FROM CMY_DEMAND_ORDER_H H "
                 + "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID "
                 + "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP "
-                + "INNER JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID "
-                + "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID "
-                + "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO "
-                + "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE "
-                + "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " ;
+                + "LEFT JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID "
+                + "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID ";
+                
 
         List<Object> params2 = new ArrayList<>();
 
@@ -195,7 +208,7 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         } else {
             sql += "AND ";
         }
-        sql += " (CONVERT(DATE, H.CREATED_DATE, 107) >= ? AND CONVERT(DATE, H.CREATED_DATE, 107) <= ? ) " ;
+        sql += " (CONVERT(DATE, H.ORDER_DATE, 107) >= ? AND CONVERT(DATE, H.ORDER_DATE, 107) <= ? ) " ;
         params2.add(startDate);
         params2.add(endDate);
 
@@ -214,11 +227,23 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
             params2.add(searchPattern);
         }
 
-        sql += "GROUP BY H.ORDER_NO "
+        if (filterId_group != null) {
+            if (!sql.contains("WHERE ")) {
+                sql += "WHERE ";
+            } else {
+                sql += "AND ";
+            }
+            sql += "(SG.STEP_ID_GROUP LIKE ? )";
+            String filterPattern = "%" + filterId_group + "%";
+            params2.add(filterPattern);
+            
+        }
+
+        sql += "GROUP BY H.ORDER_ID "
                 + ") AS A ";
                     
                 int total =  primaryJdbcTemplate.queryForObject(sql, Integer.class, params2.toArray());
-
+         
         return new PageImpl<>(historyList, pageable, total);
     }
         
@@ -253,16 +278,13 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
             System.out.println("Failed to fetch Parent Company List: " + e.getMessage());
         }
 
-        String sql = "SELECT COUNT(ORDER_NO) AS ORDER_COUNT FROM ( "
-                + "SELECT DISTINCT H.ORDER_NO "
+        String sql = 
+                "SELECT COUNT(ORDER_ID) AS ORDER_COUNT FROM ( "
+                + "SELECT DISTINCT H.ORDER_ID "
                 + "FROM CMY_DEMAND_ORDER_H H "
-                + "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID "
-                + "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP "
-                + "INNER JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID "
+                + "LEFT JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID "
                 + "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID "
-                + "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO "
-                + "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE "
-                + "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE ";
+                + "WHERE H.STEP_ID = 10 ";
 
         List<Object> params = new ArrayList<>();
 
@@ -270,25 +292,25 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
             
         } else if ("Moderator".equals(role)) {
             if (parentCompanyList == null || parentCompanyList.isEmpty()) {
-                sql += "WHERE C.COMPANY_ID = ? ";
+                sql += "AND C.COMPANY_ID = ? ";
                 params.add(customerCompanyId);
             } else {
                 String inClause = String.join(",", Collections.nCopies(parentCompanyList.size(), "?"));
-                sql += "WHERE (C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ")) ";
+                sql += "AND (C.COMPANY_ID = ? OR C.COMPANY_ID IN (" + inClause + ")) ";
         
                 params.add(customerCompanyId);
                 params.addAll(parentCompanyList);
             }
 
         } else if ("Member".equals(role)) {
-            sql += "WHERE C.COMPANY_ID = ? ";
+            sql += "AND C.COMPANY_ID = ? ";
             params.add(customerCompanyId);
 
         } else {
             return 0;
         }
 
-        sql += "GROUP BY H.ORDER_NO "
+        sql += "GROUP BY H.ORDER_ID "
                     + ") AS A ";
 
         int orderCount = 0;
@@ -301,4 +323,10 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         return orderCount;
 
     }
+
+    public List<StepIdGroupDTO> getStepIdGroup() {
+    String sql = "SELECT STEP_ID_GROUP, STEP_ID_GROUP_NAME, SHOW_STEP_ID_GROUP FROM CM_MAS_STEP_GROUP";
+    
+    return primaryJdbcTemplate.query(sql, new BeanPropertyRowMapper<>(StepIdGroupDTO.class));
+}
 }

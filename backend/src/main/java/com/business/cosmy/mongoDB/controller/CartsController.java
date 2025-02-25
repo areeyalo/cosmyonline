@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.OrderHistoryDTO;
 import com.business.cosmy.dto.OrderHistoryResponse;
+import com.business.cosmy.dto.StepIdGroupDTO;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.mongoDB.dto.payload.request.ItemRequest;
 import com.business.cosmy.mongoDB.dto.payload.request.ProductRequest;
@@ -96,16 +97,17 @@ public class CartsController {
     @GetMapping("/orderHistory/{customerId}/{companyId}")
     public ResponseEntity<OrderHistoryResponse> findByCustomerId(
             @RequestParam(defaultValue = "0") Integer pageNo,
-            @RequestParam(defaultValue = "5") Integer pageSize,
+            @RequestParam(defaultValue = "20") Integer pageSize,
             @RequestParam(defaultValue = "companyName") String sortBy,
             @RequestParam(required = false, defaultValue = "") String search,
             @RequestParam(required = false, defaultValue ="startDate") String startDate, 
             @RequestParam(required = false, defaultValue ="endDate") String endDate, 
+            @RequestParam(required = false, defaultValue = "") Integer filterId_group,
             @PathVariable("customerId") Integer customerId, 
             @PathVariable("companyId") Integer companyId) throws CustomException{
 
    try {
-	        Page<OrderHistoryDTO> response = orderHistoryService.findByCustomerId(pageNo, pageSize, sortBy, search, customerId, companyId, startDate, endDate);
+	        Page<OrderHistoryDTO> response = orderHistoryService.findByCustomerId(pageNo, pageSize, sortBy, search, customerId, companyId, startDate, endDate, filterId_group);
 	        List<OrderHistoryDTO> listOrderHistory = response.getContent();
             
 	        OrderHistoryResponse result = new OrderHistoryResponse();
@@ -121,6 +123,12 @@ public class CartsController {
         Integer customers = orderHistoryService.getOrderCount(customerId);
         return ResponseEntity.ok(customers);
     }
+
+    @GetMapping("/stepIdGroup")
+public ResponseEntity<List<StepIdGroupDTO>> getStepIdGroup() {
+    List<StepIdGroupDTO> stepIdGroupList = orderHistoryService.getStepIdGroup();
+    return ResponseEntity.ok(stepIdGroupList);
+}
 
     @PostMapping("/reorder")
     public ResponseEntity<Carts> reOrder(@RequestParam Integer customerId,@RequestBody Carts carts) {

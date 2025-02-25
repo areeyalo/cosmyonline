@@ -57,9 +57,13 @@ const HistoryPage = () => {
     const [pageNo, setPageNo] = useState(0);
     const [total, setTotal] = useState(0);
     const [search, setSearch] = useState("");
-    const [pageSize, setPageSize] = useState(5);
+    const [pageSize, setPageSize] = useState(20);
+    
     const [progress, setProgress] = useState({});
     
+    
+    const [filterId_group, setFilterId_group] = useState("");
+
     let today = new Date();
     let oneMonthAgo = new Date();
     oneMonthAgo.setMonth(today.getMonth() - 1);
@@ -69,10 +73,37 @@ const HistoryPage = () => {
     const cartQuantity = useSelector((state) => state.cart.quantity);
     const dispatch = useDispatch();
 
+    const [stepIdGroupMap, setStepIdGroupMap] = useState({});
+
+    useEffect(() => {
+        const fetchStepIdGroups = async () => {
+            try {
+                const data = await OrderHistoryService.getStepIdGroup();
+              
+                const newStepIdGroupMap = data.reduce((acc, item) => {
+                    if (item.show_stepId_group === 1) {  // ถ้าต้องการแสดง
+                        acc[item.stepId_group_name] = item.stepId_group;
+                    }
+                    return acc;
+                }, {});
+
+                setStepIdGroupMap(newStepIdGroupMap);
+            } catch (error) {
+                console.error("Failed to fetch step ID groups", error);
+            }
+        };
+    
+        fetchStepIdGroups();
+    }, []);
+
     const handleFilterChange = (status) => {
         setFilter(status);
-        setPageNo(0); 
+        setPageNo(0);
+        const newFilterIdGroup = stepIdGroupMap[status] || "";
+        setFilterId_group(newFilterIdGroup);
     };
+    
+    
 
     const handlePageChange = (event, value) => {
         setPageNo(value - 1);
@@ -91,9 +122,9 @@ const HistoryPage = () => {
     const totalPages = Math.ceil(total / pageSize);
 
     useEffect(() => {
-        fetchData(pageNo, pageSize, search, startDate, endDate);
+        fetchData(pageNo, pageSize, search, startDate, endDate, filterId_group);
         fetchData2();
-    }, [pageNo, pageSize, search, startDate, endDate]);
+    }, [pageNo, pageSize, search, startDate, endDate, filterId_group]);
 
 
     const fetchData2 = async () => {
@@ -119,20 +150,22 @@ const HistoryPage = () => {
         })
         if(progress != null) setProgress(progress.data);
     }
-    const fetchData = async (pageNo, pageSize, search, startDate, endDate) => {
+    
+    const fetchData = async (pageNo, pageSize, search, startDate, endDate, filterId_group) => {
         
         if (!customerId || !companyId) {
             return;
         }
 
         try {
-            let response = await OrderHistoryService.findByCustomerId(pageNo, pageSize, search, customerId, companyId, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD')).catch((err) => {
+            let response = await OrderHistoryService.findByCustomerId(pageNo, pageSize, search, customerId, companyId, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'), filterId_group).catch((err) => {
 
                 console.log(err);
             });
 
             setRows(response?.orderHistoryList || []); 
             setTotal(response?.total || 0);
+            
            
         } catch (error) {
             console.error("Error fetching data:", error);
@@ -144,13 +177,12 @@ const HistoryPage = () => {
     const flagDelete = async (orderNo) => {
         try {
             const result = await Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
+                title: "Do you want to cancel order?", 
                 icon: "warning",
                 showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Yes, delete it!",
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "OK",
             });
 
             if (result.isConfirmed) {
@@ -158,7 +190,8 @@ const HistoryPage = () => {
                 
                 if (response.status === 200) {
                     Swal.fire("Deleted!", "Your order has been canceled.", "success");
-                    fetchData();
+                    await fetchData();
+                    window.location.reload();
                 } else {
                     Swal.fire("Error", "Failed to cancel the order. Please try again.", "error");
                 }
@@ -182,7 +215,7 @@ const HistoryPage = () => {
         if (startDate > endDate) {
             Swal.fire({
                 title: "Warning!",
-                text: "Start date must not be greater than end date!",
+                text: "Order Date from must not be greater than Order Date to!",
                 icon: "error"
             });
           
@@ -190,14 +223,12 @@ const HistoryPage = () => {
     }
 
     const filteredRows = rows.filter(row => {
-        const matchesFilter = filter == 'All' ||
-            (filter == 'Pending' && row.stepId_group == 10) ||
-            (filter == 'Received' && row.stepId_group == 20) ||
-            (filter == 'Approved' && row.stepId_group == 50) ||
-            (filter == 'Canceled' && row.stepId_group == 99);
+        const stepId = stepIdGroupMap[filter]; // ดึงค่าที่แมปไว้
+        const matchesFilter = filter === 'All' || row.stepId_group === stepId;
+        
 
-        const matchesStartDate = moment(row.createdDate).format('YYYY-MM-DD') >= moment(startDate).format('YYYY-MM-DD');
-        const matchesEndDate = moment(row.createdDate).format('YYYY-MM-DD') <= moment(endDate).format('YYYY-MM-DD');
+        const matchesStartDate = moment(row.orderDate).format('YYYY-MM-DD') >= moment(startDate).format('YYYY-MM-DD');
+        const matchesEndDate = moment(row.orderDate).format('YYYY-MM-DD') <= moment(endDate).format('YYYY-MM-DD');
         const matchesSearchData = search.trim() === '' ||
             row.orderNo?.toLowerCase().includes(search.trim().toLowerCase()) ||
             row.companyName?.toLowerCase().includes(search.trim().toLowerCase()) ||
@@ -252,10 +283,11 @@ const HistoryPage = () => {
                     confirmButtonText: "Confirm",
                     denyButtonText: `Don't Confirm`
                 });
+                console.log("reload: ", result);
                 if (result.isConfirmed) {
                     let oldOrder;
                     dispatch(showLoading());
-                    await OrderService.getOrderByOrderNo(customerId, orderNo).then(async (res) => {
+                    await OrderService.getOrderByOrderNo(orderNo).then(async (res) => {
                         oldOrder = res.data;
                         await CartsService.reOrder(customerId, oldOrder).then((res) => {
                             dispatch(unLoading());
@@ -289,7 +321,7 @@ const HistoryPage = () => {
     const formatDateTime = (dateString) => {
         const date = new Date(dateString);
 
-        const formattedDate = date.toLocaleDateString('th-TH', {
+        const formattedDate = date.toLocaleDateString('en-GB', {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -298,12 +330,13 @@ const HistoryPage = () => {
         const formattedTime = date.toLocaleTimeString('th-TH', {
             hour: '2-digit',
             minute: '2-digit',
+            second: '2-digit',
             hour12: false,
         });
 
         return {
             formattedDate,
-            formattedTime: `${formattedTime} น.`,
+            formattedTime: `${formattedTime} `,
         };
     };
 
@@ -441,41 +474,28 @@ const HistoryPage = () => {
                     <Grid item lg={6} xs={12} sm={12} md={11} >
                         <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', ml: 5, mb: 2 }}>
                             <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                            {/* ปุ่ม All ที่แสดงรายการทั้งหมด */}
                                 <Button
+                                    key="All"
                                     variant={filter === 'All' ? 'contained' : 'text'}
                                     sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
                                     onClick={() => handleFilterChange('All')}
                                 >
                                     All
                                 </Button>
-                                <Button
-                                    variant={filter === 'Pending' ? 'contained' : 'text'}
-                                    sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
-                                    onClick={() => handleFilterChange('Pending')}
-                                >
-                                    Pending
-                                </Button>
-                                <Button
-                                    variant={filter === 'Received' ? 'contained' : 'text'}
-                                    sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
-                                    onClick={() => handleFilterChange('Received')}
-                                >
-                                    Received
-                                </Button>
-                                <Button
-                                    variant={filter === 'Approved' ? 'contained' : 'text'}
-                                    sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
-                                    onClick={() => handleFilterChange('Approved')}
-                                >
-                                    Approved
-                                </Button>
-                                <Button
-                                    variant={filter === 'Canceled' ? 'contained' : 'text'}
-                                    sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
-                                    onClick={() => handleFilterChange('Canceled')}
-                                >
-                                    Cancelled
-                                </Button>
+                                
+                                {/* ปุ่มจาก stepIdGroupMap */}
+                                {Object.keys(stepIdGroupMap).map((status) => (
+                                    <Button
+                                        key={status}
+                                        variant={filter === status ? 'contained' : 'text'}
+                                        sx={{ font: 'normal normal bold 14px NotoSansThai', flexBasis: '50%', flexGrow: 1, mr: 1 }}
+                                        onClick={() => handleFilterChange(status)}
+                                    >
+                                        {status}
+                                    </Button>
+                                ))}
+
                             </Box>
                         </Box>
                     </Grid>
@@ -486,7 +506,7 @@ const HistoryPage = () => {
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
                     <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
                         <FormGroup>
-                            <InputLabel id="label-select-date" variant="subtitle1">Start Date</InputLabel>
+                            <InputLabel id="label-select-date" variant="subtitle1">Order Date from</InputLabel>
                             <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
                                 <DatePicker
                                     value={startDate}
@@ -497,7 +517,7 @@ const HistoryPage = () => {
                             </LocalizationProvider>
                         </FormGroup>
                         <FormGroup>
-                            <InputLabel id="label-select-date" variant="subtitle1">End Date</InputLabel>
+                            <InputLabel id="label-select-date" variant="subtitle1">To</InputLabel>
                             <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
                                 <DatePicker
                                     value={endDate}
@@ -517,9 +537,9 @@ const HistoryPage = () => {
                                 value={pageSize}
                                 onChange={handlePageSizeChange}
                             >
-                                <MenuItem value={5}>5</MenuItem>
-                                <MenuItem value={10}>10</MenuItem>
                                 <MenuItem value={20}>20</MenuItem>
+                                <MenuItem value={50}>50</MenuItem>
+                                <MenuItem value={100}>100</MenuItem>
                             </Select>
                         </FormControl>
                     </Box>
@@ -534,6 +554,20 @@ const HistoryPage = () => {
                         </Box>
                     </Box>
                 </Box>
+                <Typography sx={{
+                    color: "#003F51",
+                    font: "normal 14px NotoSansThai",
+                    display: 'flex', 
+                    flexDirection: 'row', 
+                    justifyContent: 'flex-end', 
+                    alignItems: 'center',
+                    mr: 6
+                }}>
+                    Total order : {total}
+                    <br></br>
+                    <br></br>
+                    
+                </Typography>
                 <Box p={2}>
                         <TableContainer component={Paper}>
                             <Table sx={{ minWidth: 700 }} aria-label="customized table">
@@ -558,7 +592,7 @@ const HistoryPage = () => {
                                             let statusColorClass = "";
                                             let buttonColor = "primary";
                                             let color = "";
-                                            const { formattedDate, formattedTime } = formatDateTime(row.createdDate);
+                                            const { formattedDate, formattedTime } = formatDateTime(row.orderDate);
 
                                             switch (row.stepId_group) {
                                                 case 10:
@@ -568,6 +602,21 @@ const HistoryPage = () => {
                                                     break;
                                                 case 20:
                                                     statusText = "Received";
+                                                    buttonColor = "#68939F";
+                                                    color = "#E6B100";
+                                                    break;
+                                                case 22:
+                                                    statusText = "Confirm Order";
+                                                    buttonColor = "#68939F";
+                                                    color = "#E6B100";
+                                                    break;
+                                                case 24:
+                                                    statusText = "Calculate Order";
+                                                    buttonColor = "#68939F";
+                                                    color = "#E6B100";
+                                                    break;
+                                                case 30:
+                                                    statusText = "Create Billing";
                                                     buttonColor = "#68939F";
                                                     color = "#E6B100";
                                                     break;
@@ -586,13 +635,13 @@ const HistoryPage = () => {
                                                     buttonColor = "#68939F";
                                                     color = "#68939F";
 
-                                                
                                             }
 
                                             return (
                                                 <StyledTableRow key={index}>
                                                     <StyledTableCell align="center" className={statusColorClass}>
-                                                        {index + 1}
+                                                        {/*{index + 1}*/}
+                                                        {(pageNo * pageSize) + (index + 1)}
                                                     </StyledTableCell>
                                                     <StyledTableCell align="left">{row.orderNo}</StyledTableCell>
                                                     <StyledTableCell align="left">{row.companyName}</StyledTableCell>
@@ -627,7 +676,7 @@ const HistoryPage = () => {
                                                                     width: 'auto',
                                                                     height: '35px',
                                                                     font: 'normal normal bold 14px NotoSansThai',
-                                                                    backgroundColor: '#68939F'
+                                                                    backgroundColor: 'error.main'
                                                                 }}
                                                                 onClick={() => {
 

@@ -117,7 +117,7 @@ const OrderComplete = (props) => {
       justifyContent="center"
       sx={{ height: "100hv" }}
     >
-      <Grid item xs={12} md={8} lg={8} xl={8} sx={{ flexWrap: "nowrap" }}>
+      <Grid item xs={12} md={10} lg={10} xl={10} sx={{ flexWrap: "nowrap" }}>
         <Typography
           variant="h3"
           container

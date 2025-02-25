@@ -175,6 +175,7 @@ public class OrderService {
         cart.setFlagDel("A".equals(orderHead.getStatusId()) ? "0" : "1".equals(orderHead.getStatusId()) ? "1" : null);
         cart.setOrderNo(orderHead.getOrderNo());
         cart.setCreateDate(orderHead.getCreatedDate());
+        cart.setOrderDate(orderHead.getOrderDate());
         cart.setStepId(orderHead.getStepId());
         List<Product> products = new ArrayList<>();
 
