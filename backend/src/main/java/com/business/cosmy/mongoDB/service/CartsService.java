@@ -5,7 +5,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +27,7 @@ import com.business.cosmy.mongoDB.dto.payload.request.ProductDetailRequest;
 import com.business.cosmy.mongoDB.dto.payload.request.ProductRequest;
 import com.business.cosmy.mongoDB.entity.CartItem;
 import com.business.cosmy.mongoDB.entity.Carts;
+import com.business.cosmy.mongoDB.entity.ItemChangeQty;
 import com.business.cosmy.mongoDB.entity.Product;
 import com.business.cosmy.mongoDB.entity.ProductDetail;
 import com.business.cosmy.mongoDB.repository.CartsRepository;
@@ -34,6 +37,8 @@ import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.RunningOrderRepository;
 import com.business.cosmy.repositories.jdbc.OrderHistoryRepositoryJdbc;
+import com.business.cosmy.secondEntity.TwcMaterialAllDTO;
+import com.business.cosmy.secondRepositories.jdbc.TwcMaterialRepositoryJdbc;
 import com.business.cosmy.dto.OrderHistoryDTO;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -61,6 +66,9 @@ public class CartsService {
 
     @Autowired
     private  OrderHistoryRepositoryJdbc  orderHistoryRepositoryJdbc;
+    
+    @Autowired
+    private TwcMaterialRepositoryJdbc twcMaterialRepositoryJdbc;
    
 
     @Transactional
@@ -104,6 +112,7 @@ public class CartsService {
                 for (ItemRequest itemRequest : detailRequest.getItems()) {
                     ProductCupSize cupsize = productCupSizeRepository.findByProductIdAndCupAndSize(
                             request.getProductId(), itemRequest.getCup(), itemRequest.getSize());
+                    TwcMaterialAllDTO matetial = twcMaterialRepositoryJdbc.findMaterialByItemCode(prod.getProductName());
                     if (cupsize == null) {
                         throw new RuntimeException("Cup size not found for productId: " + request.getProductId()
                                 + ", cup: " + itemRequest.getCup() + ", and size: " + itemRequest.getSize());
@@ -116,7 +125,7 @@ public class CartsService {
                     item.setCupSap(cupsize.getCupSap());
                     item.setSizeSap(cupsize.getSizeSap());
                     item.setReqQty(itemRequest.getReqQty());
-                    item.setPrice(cupsize.getPrice());
+                    item.setPrice(matetial.getRetailSale() * 1.07);
                     items.add(item);
                 }
 
@@ -251,32 +260,37 @@ public class CartsService {
         return newProduct;
     }
 
-    public Carts updateReqQty(Integer customerId, BigInteger productId, String color, List<ItemRequest> itemRequests) {
+    public Carts updateReqQty(Integer customerId, List<ItemChangeQty> itemRequests) {
         Optional<Carts> optionalCarts = cartsRepository.findByCustomerIdAndFlagDel(customerId, "0");
 
         if (optionalCarts.isPresent()) {
             Carts cart = optionalCarts.get();
 
-            cart.getProducts().forEach(products -> {
-                products.getProductDetails().forEach(productDetail -> {
-                    if (products.getProductId().equals(productId) && productDetail.getColor().equals(color)) {
-                        productDetail.getItems().forEach(item -> {
-                            itemRequests.forEach(itemRequest -> {
-                                if (item.getCup().equals(itemRequest.getCup())
-                                        && item.getSize().equals(itemRequest.getSize())) {
-                                    item.setReqQty(itemRequest.getReqQty());
-                                }
-                            });
-                        });
-                    }
-                });
-            });
+            Map<String, Integer> updateMap = new HashMap<>();
+            for (ItemChangeQty req : itemRequests) {
+                for (CartItem item : req.getItems()) {
+                    String key = req.getProductId() + "_" + req.getColor() + "_" + item.getCup() + "_" + item.getSize();
+                    updateMap.put(key, item.getReqQty());
+                }
+            }
+
+            cart.getProducts().forEach(product -> 
+                product.getProductDetails().forEach(detail -> 
+                    detail.getItems().forEach(item -> {
+                        String key = product.getProductId() + "_" + detail.getColor() + "_" + item.getCup() + "_" + item.getSize();
+                        if (updateMap.containsKey(key)) {
+                            item.setReqQty(updateMap.get(key));
+                        }
+                    })
+                )
+            );
 
             return cartsRepository.save(cart);
         } else {
             throw new RuntimeException("Cart not found");
         }
     }
+
 
     @Transactional
     public void removeItem(Integer customerId, BigInteger productId, String color, String cup, String size) {

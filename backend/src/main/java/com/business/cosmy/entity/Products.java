@@ -7,6 +7,8 @@ import java.util.List;
 
 import org.hibernate.annotations.Filter;
 
+import com.business.cosmy.secondEntity.TwcMaterialAllDTO;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,8 +16,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Data;
 
 @Entity
@@ -46,7 +50,6 @@ public class Products {
     @Column(name="CURRENCY_CODE")
     private String currencyCode;
 
-
     @Column(name = "PRODUCT_TYPE_ID")
     private Integer productTypeId;
 
@@ -61,9 +64,9 @@ public class Products {
     @Filter(name="filterFlag")
     private List<ProductImages> productImages;
 
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "PRODUCT_TYPE_ID", referencedColumnName = "PRODUCT_TYPE_ID")
-    private List<ProductType> productType;
+    @ManyToOne
+    @JoinColumn(name = "PRODUCT_TYPE_ID", referencedColumnName = "PRODUCT_TYPE_ID", insertable = false, updatable = false)
+    private ProductType productType;
 
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "PRODUCT_ID")
@@ -73,4 +76,8 @@ public class Products {
     @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "PRODUCT_ID")
     @Filter(name="filterFlagColor")
     private List<ProductColors> productColors;
+    
+    @Transient
+    private TwcMaterialAllDTO material;
+    
 }

@@ -24,4 +24,5 @@ public class OrderResponse {
 	private LocalDateTime errorTime;
 	private LocalDateTime startTime;
 	private LocalDateTime endTime;
+	private String companyName;
 }

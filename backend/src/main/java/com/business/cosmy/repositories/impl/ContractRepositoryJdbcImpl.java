@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -19,12 +20,11 @@ import jakarta.transaction.Transactional;
 @Repository
 public class ContractRepositoryJdbcImpl implements ContractRepositoryJdbc {
 
-    @Autowired
-    private final JdbcTemplate jdbcTemplate;
+    private final JdbcTemplate primaryJdbcTemplate;
 
     @Autowired
-    public ContractRepositoryJdbcImpl(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public ContractRepositoryJdbcImpl(@Qualifier("primaryJdbcTemplate") JdbcTemplate jdbcTemplate) {
+        this.primaryJdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -39,7 +39,7 @@ public class ContractRepositoryJdbcImpl implements ContractRepositoryJdbc {
                     AND CONTRACT_START <= GETDATE() AND GETDATE() <= CONTRACT_END
                     """;
             Object[] objParam = new Object[] { companyId };
-            response = jdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(Contracts.class), objParam);
+            response = primaryJdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(Contracts.class), objParam);
 
         } catch (DataAccessException e) {
             throw new DatabaseException("Database failed to fetch contracts data", e);

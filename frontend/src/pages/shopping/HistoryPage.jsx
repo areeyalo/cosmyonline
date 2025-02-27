@@ -268,7 +268,7 @@ const HistoryPage = () => {
             Swal.fire({
                 icon: "warning",
                 title: "Warning",
-                text: "กรุณายืนยันสินค้าในตะกร้าก่อน!",
+                text: "Do you confirm cart!",
                 confirmButtonText: "OK",
             }).then((result) => {
                 if (result.isConfirmed) {
@@ -277,11 +277,12 @@ const HistoryPage = () => {
         } else {
             try {
                 const result = await Swal.fire({
+                    icon: "warning",
                     title: "Do you want to Re-Order?",
-                    showDenyButton: true,
                     showCancelButton: true,
-                    confirmButtonText: "Confirm",
-                    denyButtonText: `Don't Confirm`
+                    cancelButtonColor: "#d33",
+                    confirmButtonColor: "#3085d6",
+                    confirmButtonText: "Confirm"
                 });
                 console.log("reload: ", result);
                 if (result.isConfirmed) {
@@ -294,7 +295,7 @@ const HistoryPage = () => {
                             Swal.fire({
                                 icon: "success",
                                 title: "Success",
-                                text: "ดำเนินการเสร็จสิ้น!",
+                                text: "Success!",
                                 confirmButtonText: "OK",
                             }).then((result) => {
                                 if (result.isConfirmed) {
@@ -306,10 +307,7 @@ const HistoryPage = () => {
                         dispatch(unLoading());
                         console.log(err);
                     });
-                } else if (result.isDenied) {
-                    dispatch(unLoading());
-                    Swal.fire("Changes are not Re-Order", "", "info");
-                }
+                } 
             } catch (error) {
                 dispatch(unLoading());
                 console.error('Error Re-Order item:', error);

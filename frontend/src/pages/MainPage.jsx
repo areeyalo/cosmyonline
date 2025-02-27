@@ -171,12 +171,8 @@ const MainPage = () => {
                   res.productImages.length > 0
                     ? res.productImages[0].filePath
                     : "./assets/images/products/noimage.jpg";
-                let minPrice = `${res.currencyCode}${res.minPrice}`;
-                let maxPrice =
-                  res.minPrice === res.maxPrice
-                    ? ""
-                    : ` - ${res.currencyCode}${res.maxPrice}`;
-                let priceText = minPrice + maxPrice;
+                let price = `${res.currencyCode}${(res.material.retailSale * 1.07).toFixed(2)}`;
+                let priceText = price;
                 let pathLocation = `product/${res.productId}`;
                 return (
                   <Grid

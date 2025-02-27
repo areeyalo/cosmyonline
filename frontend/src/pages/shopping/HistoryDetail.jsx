@@ -30,11 +30,13 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
         fontFamily: "NotoSansThai",
         fontSize: "14px",
         borderBottom: 'none',
+        padding: "10px"
     },
     [`&.${tableCellClasses.body}`]: {
         font: "bold 14px NotoSansThai",
         color: '#003F51',
         borderBottom: 'none',
+        padding: "4px"
     },
 }));
 
@@ -51,17 +53,21 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 
 const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
-        fontWeight: "bold",
+        fontWeight: "500",
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
         fontFamily: "NotoSansThai",
         fontSize: "14px",
         borderBottom: 'none',
+        padding: 5,
+        minWidth: 5,
     },
     [`&.${tableCellClasses.body}`]: {
         font: "bold 14px NotoSansThai",
         color: '#003F51',
         borderBottom: '3px solid #68939F',
+        padding: 5,
+        minWidth: 5,
     },
 }));
 
@@ -124,6 +130,7 @@ const HistoryDetail = () => {
             orderId
         ).then((res) => {
             setAddressData(res.data);
+            console.log(res.data)
         }).catch((err) => {
             setAddressData([]);
             console.log(err);
@@ -175,13 +182,13 @@ const HistoryDetail = () => {
     const flagDelete = async (orderNo) => {
         try {
             const result = await Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Yes, delete it!",
+
+            icon: "warning",
+            title: "Do you want to cancel order?",
+            showCancelButton: true,
+            cancelButtonColor: "#d33",
+            confirmButtonColor: "#3085d6",
+            confirmButtonText: "Confirm",
             });
 
             if (result.isConfirmed) {
@@ -214,18 +221,18 @@ const HistoryDetail = () => {
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
             <Grid item lg={8}>
-                <Box p={1}>
+                <Box p={3} sx={{ '& .MuiTextField-root': { mt: 4 }, }}>
                     <Grid item lg={12}>
                         <TableContainer component={Card} sx={{ height: 'calc(100vh - 150px)', overflowY: 'auto', position: "relative" }}>
                             <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                                 <TableHead>
                                     <TableRow>
-                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Image</StyledTableCell>
-                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Product Id</StyledTableCell>
-                                        <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Color</StyledTableCell>
-                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Size</StyledTableCell>
+                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>#</StyledTableCell>
+                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Style</StyledTableCell>
+                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Color</StyledTableCell>
+                                        <StyledTableCell sx={{ width: '20%', textAlign: 'center' }}>Size</StyledTableCell>
                                         <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Price(฿)</StyledTableCell>
-                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Quantity</StyledTableCell>
+                                        <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Quantity</StyledTableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -250,7 +257,7 @@ const HistoryDetail = () => {
                                                                 {itemIndex === 0 && (
                                                                     <StyledTableCell rowSpan={detail.items.length} sx={{ width: '15%', textAlign: 'center' }}>
                                                                         <CardMedia
-                                                                            sx={{ width: 100, height: 100, margin: 'auto' }}
+                                                                            sx={{ width: 60, height: 60, margin: 'auto' }}
                                                                             component="img"
                                                                             image={detail.filePath}
                                                                         />
@@ -261,32 +268,34 @@ const HistoryDetail = () => {
                                                                         <StyledTableCell rowSpan={detail.items.length} sx={{ width: '15%', textAlign: 'center' }}>
                                                                             {product.productName}
                                                                         </StyledTableCell>
-                                                                        <StyledTableCell rowSpan={detail.items.length} sx={{ width: '10%', textAlign: 'center' }}>
+                                                                        <StyledTableCell rowSpan={detail.items.length} sx={{ width: '15%', textAlign: 'center' }}>
                                                                             {detail.color}
                                                                         </StyledTableCell>
                                                                     </>
                                                                 )}
-                                                                <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</StyledTableCell>
-                                                                <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
-                                                                <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>{item.reqQty}</StyledTableCell>
+                                                                <StyledTableCell sx={{ width: '20%', textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</StyledTableCell>
+                                                                <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>{item.reqQty}</StyledTableCell>
                                                             </TableRow>
                                                         ))}
-                                                        <StyledTableCell2 colSpan={6} />
+                                                          <StyledTableCell2 colSpan={6} />
                                                         {detailIndex === product.productDetails.length - 1 && (
-                                                            <>
+                                                            <>                                                              
                                                                 <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                                    <StyledTableCell colSpan={4} />
+                                                                    <StyledTableCell colSpan={3} />
                                                                     <StyledTableCell>
                                                                         <Typography align='right' sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>QTY</Typography>
                                                                     </StyledTableCell>
-                                                                    <StyledTableCell align='center'>{productTotalQty}</StyledTableCell>
+                                                                    <StyledTableCell colSpan={1} />
+                                                                    <StyledTableCell align='right'>{productTotalQty}</StyledTableCell>
                                                                 </StyledTableRow>
                                                                 <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
-                                                                    <StyledTableCell colSpan={4} />
+                                                                    <StyledTableCell colSpan={3} />
                                                                     <StyledTableCell>
                                                                         <Typography align='right' sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Amount</Typography>
                                                                     </StyledTableCell>
-                                                                    <StyledTableCell align='center'>฿ {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                    <StyledTableCell colSpan={1} />
+                                                                    <StyledTableCell align='right'>฿ {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                                                                 </StyledTableRow>
                                                             </>
                                                         )}
@@ -306,64 +315,77 @@ const HistoryDetail = () => {
                 <Grid container spacing={2} p={2} alignItems="center">
                     <Grid item lg={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Box>
-                            <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Order ID : {orderId}</Typography>
+                            <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Order No : {orderId}</Typography>
                         </Box>
                         {carts.stepId && (
                             <Box
-                            sx={{
-                                borderRadius: 1,
-                                bgcolor: color,
-                                color: 'secondary.contrastText',
-                                px: 2,
-                                py: 1,
-                                display: 'flex',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                width: 'auto',
-                                borderRadius: 50,
-                            }}
+                                sx={{
+                                    borderRadius: 1,
+                                    bgcolor: color,
+                                    color: 'secondary.contrastText',
+                                    px: 2,
+                                    py: 1,
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    width: 'auto',
+                                    borderRadius: 50,
+                                }}
                             >
                                 {statusText}
                             </Box>
                         )}
                     </Grid>
                     <Box p={2}>
-                    <Typography fontSize={16} color="primary.main" fontWeight={600}>{companyData.companyName} ({companyData.companyDesc})</Typography>
-                    <Typography fontSize={16} color="primary.main" fontWeight={600} mt={1}>{carts.custName} {carts.custSurname}</Typography>
-                    <Typography fontSize={14} color="primary.main" mt={2}>{addressData.shipAddress} {addressData.shipDistrict}</Typography>
-                    <Typography fontSize={14} color="primary.main" mt={1}>{addressData.shipProvince} {addressData.shipPostcode}</Typography>
-                    <Typography fontSize={14} color="primary.main" fontWeight={600} mt={2}>{formatPhoneNumber(addressData.shipPhone)}</Typography>
+                        <Typography fontSize={16} color="primary.main" fontWeight={600}>{companyData.companyName} ({companyData.companyDesc})</Typography>
+                        <Typography fontSize={16} color="primary.main" fontWeight={600} mt={1}>{carts.custName} {carts.custSurname}</Typography>
+                        {addressData.shipNo != null && (
+                            <>
+                                <Typography fontSize={14} color="primary.main" mt={2}>{addressData.shipAddress} {addressData.shipDistrict}</Typography>
+                                <Typography fontSize={14} color="primary.main" mt={1}>{addressData.shipProvince} {addressData.shipPostcode}</Typography>
+                                <Typography fontSize={14} color="primary.main" fontWeight={600} mt={2}>{formatPhoneNumber(addressData.shipPhone)}</Typography>
+                            </>
+                        )}
+                        {addressData.shipNo == null && (
+                            <>
+                                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                                    <Typography fontSize={16} fontWeight={600} mt={3} color="primary.main" component="h2">
+                                         - Not specified - 
+                                    </Typography>
+                                </Box>
+                            </>
+                        )}
                     </Box>
                 </Grid>
-                    <Grid p={2} item xs={12} md={12} lg={12} xl={12}>
-                        <OrderSummary carts={carts} />
-                    </Grid>
-                    {stepId == '10' && (
-                        <Box align="center" sx={{ mt: 4 }}>
-                            <Button variant="contained"
-                                color="error"
-                                sx={{
-                                    font: 'bold 18px NotoSansThai',
-                                    width: '450px',
-                                    height: '40px',
-                                }}
-                                onClick={() => {
-                                    flagDelete(orderId);
-                                }}
-                            >Cancel
-                            </Button>
-                        </Box>
-                    )}
-                    <Box align="center" sx={{ mt: 1 }}>
+                <Grid p={2} item xs={12} md={12} lg={12} xl={12}>
+                    <OrderSummary carts={carts} />
+                </Grid>
+                {stepId == '10' && (
+                    <Box align="center" sx={{ mt: 4 }}>
                         <Button variant="contained"
-                            color="primary"
+                            color="error"
                             sx={{
                                 font: 'bold 18px NotoSansThai',
                                 width: '450px',
                                 height: '40px',
                             }}
-                            href="/history">Back</Button>
+                            onClick={() => {
+                                flagDelete(orderId);
+                            }}
+                        >Cancel
+                        </Button>
                     </Box>
+                )}
+                <Box align="center" sx={{ mt: 1 }}>
+                    <Button variant="contained"
+                        color="primary"
+                        sx={{
+                            font: 'bold 18px NotoSansThai',
+                            width: '450px',
+                            height: '40px',
+                        }}
+                        href="/history">Back</Button>
+                </Box>
             </Grid>
         </Grid>
     )

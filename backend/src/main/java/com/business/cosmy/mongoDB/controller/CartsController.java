@@ -26,6 +26,7 @@ import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.mongoDB.dto.payload.request.ItemRequest;
 import com.business.cosmy.mongoDB.dto.payload.request.ProductRequest;
 import com.business.cosmy.mongoDB.entity.Carts;
+import com.business.cosmy.mongoDB.entity.ItemChangeQty;
 import com.business.cosmy.mongoDB.service.CartsService;
 import com.business.cosmy.services.OrderHistoryService;
 
@@ -69,11 +70,9 @@ public class CartsController {
     @PutMapping("/updateqty")
     public ResponseEntity<Carts> updateReqQty(
     		@RequestParam Integer customerId,
-    		@RequestParam BigInteger productId,
-    		@RequestParam String color,
-            @RequestBody List<ItemRequest> itemRequests) {
+            @RequestBody List<ItemChangeQty> itemRequests) {
 
-        Carts carts = cartsService.updateReqQty(customerId, productId, color, itemRequests);
+        Carts carts = cartsService.updateReqQty(customerId, itemRequests);
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 

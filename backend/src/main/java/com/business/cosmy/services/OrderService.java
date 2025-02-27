@@ -75,7 +75,7 @@ public class OrderService {
             newOrder.setOrderNo(requests.getOrderNo());
             newOrder.setOrderDate(currentDate);
             newOrder.setCustomerId(requests.getCustomerId());
-            newOrder.setCreatedDate(currentDate);
+            newOrder.setCreatedDate(requests.getCreateDate());
             newOrder.setStatusId("A");
             newOrder.setStepId(10);
             orderHeadRepository.save(newOrder);
@@ -118,6 +118,7 @@ public class OrderService {
                 }
             }
             OrderShippingAddress shipAddress = new OrderShippingAddress();
+            if(shipNo != 0) {
             ShippingAddress shipData = shippingAddressRepository.findShippingAddressByShipNo(shipNo);
             shipAddress.setShipNo(shipNo);
             shipAddress.setOrderNo(requests.getOrderNo());
@@ -128,7 +129,17 @@ public class OrderService {
             shipAddress.setShipPostcode(shipData.getShipPostcode());
             shipAddress.setShipPhone(shipData.getShipPhone());
             orderShippingAddressRepository.save(shipAddress);
-            
+            }else {
+            	shipAddress.setShipNo(null);
+                shipAddress.setOrderNo(requests.getOrderNo());
+                shipAddress.setCustId(requests.getCustomerId());
+                shipAddress.setShipAddress("-");
+                shipAddress.setShipDistrict("-");
+                shipAddress.setShipProvince("-");
+                shipAddress.setShipPostcode("-");
+                shipAddress.setShipPhone("-");
+                orderShippingAddressRepository.save(shipAddress);
+            }
             response.setStatus("Success");
             response.setCustomerId(requests.getCustomerId());
             response.setCustName(requests.getCustName());

@@ -20,8 +20,8 @@ const createItemsCart = (customerId,productId,color,body)=>{
 }
 
 //Update reqQty in cart
-const updateReqQty = (customerId,productId,color,itemRequests)=>{
-    return axios.put(`${baseURL}/api/carts/updateqty?customerId=${customerId}&productId=${productId}&color=${color}`,
+const updateReqQty = (customerId,itemRequests)=>{
+    return axios.put(`${baseURL}/api/carts/updateqty?customerId=${customerId}`,
         itemRequests
     );
 }

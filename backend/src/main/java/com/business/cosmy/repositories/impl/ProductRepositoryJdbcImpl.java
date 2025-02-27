@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -19,13 +20,13 @@ import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 @Repository
 public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 	
- 	@Autowired
-    private final JdbcTemplate jdbcTemplate;
+    private final JdbcTemplate primaryJdbcTemplate;
 
     @Autowired
-    public ProductRepositoryJdbcImpl(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public ProductRepositoryJdbcImpl(@Qualifier("primaryJdbcTemplate") JdbcTemplate jdbcTemplate) {
+        this.primaryJdbcTemplate = jdbcTemplate;
     }
+
 
 	@Override
 	public StockDTO findCheckStockBGK5(String productName, String colorCode, String cup, String size) {
@@ -34,7 +35,7 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 
 		StockDTO response = new StockDTO();
 		try {
-			response = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(StockDTO.class),
+			response = primaryJdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(StockDTO.class),
                     new Object[] {
                     		productName,colorCode,cup,size
 					});
@@ -77,7 +78,7 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 
 		List<ProductCupsizeDTO> response = new ArrayList<>();
 		try {
-			response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductCupsizeDTO>(ProductCupsizeDTO.class),
+			response = primaryJdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductCupsizeDTO>(ProductCupsizeDTO.class),
 					new Object[] {
 							productId, colorCode, productId, colorCode
 					});
@@ -121,7 +122,7 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 
 		ProductCupsizeDTO response = new ProductCupsizeDTO();
 		try {
-			response = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(ProductCupsizeDTO.class),
+			response = primaryJdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(ProductCupsizeDTO.class),
 					new Object[] {
 							productId, colorCode, cup, size, 
 							productId, colorCode, cup, size

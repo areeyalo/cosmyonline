@@ -88,22 +88,22 @@ const ProductDetail = () => {
     }
   };
 
-  const getProductColors = async (productId) => {
-    dispatch(showLoading());
-    await ProductService.getProductColors(productId)
-      .then((result) => {
-        setColors(result);
-        dispatch(unLoading());
-      })
-      .catch((err) => {
-        dispatch(unLoading());
-        console.log(err);
-      });
-  };
+  // const getProductColors = async (productId) => {
+  //   dispatch(showLoading());
+  //   await ProductService.getProductColors(productId)
+  //     .then((result) => {
+  //       setColors(result);
+  //       dispatch(unLoading());
+  //     })
+  //     .catch((err) => {
+  //       dispatch(unLoading());
+  //       console.log(err);
+  //     });
+  // };
 
-  useEffect(() => {
-    getProductColors(productId);
-  }, []);
+  // useEffect(() => {
+  //   getProductColors(productId);
+  // }, []);
 
   const handleColorSelect = async (colorCode) => {
      setSelectedColor(colorCode);
@@ -235,14 +235,11 @@ const ProductDetail = () => {
             </Box>
           ))}
         </Box>
-        <Box p={3} sx={{ borderBottom: "1px solid #68939F" }}>
-          <Typography color="primary.main" fontWeight={600}>
+        <Box  sx={{ borderBottom: "1px solid #68939F" }}>
+          {/* <Typography color="primary.main" fontWeight={600}>
             {selectedColor === "" ? "CODE COLOR" : selectedColor}
-          </Typography>
+          </Typography> */}
         </Box>
-        <Typography color="primary.main" fontWeight={600} sx={{ fontSize: "24px", p: 3 }}>
-          Order
-        </Typography>
         {selectedColor && (
           <Box p={3}>
             <OrderSelect productId={productId} selectedColor={selectedColor} productCupsize={productCupsize} formData={formData}

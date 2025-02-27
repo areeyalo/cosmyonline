@@ -4,9 +4,13 @@ import java.math.BigInteger;
 import java.text.DecimalFormat;
 import java.util.Date;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@AllArgsConstructor 
+@NoArgsConstructor
 public class ProductCupsizeDTO {
 	
     private BigInteger cupSizeId;
@@ -19,6 +23,6 @@ public class ProductCupsizeDTO {
     private Integer stockQtyBgk5;
     private Integer reqQtyTotal;
     private Integer stockQtyTotal;
-    private Double price;
+    private double  price;
     
 }
