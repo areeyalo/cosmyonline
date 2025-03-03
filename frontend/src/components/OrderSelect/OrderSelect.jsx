@@ -107,6 +107,7 @@ const OrderSelect = (props) => {
                 cup: row.cup,
                 size: row.size,
                 reqQty: parseInt(formData[row.cupSizeId]) || 0,
+                price: row.price
             }))
             .filter((item) => item.reqQty > 0);
     
@@ -253,7 +254,7 @@ const OrderSelect = (props) => {
                                             {row.cup}{row.size}({row.cupSap}{row.sizeSap})
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
-                                            {row.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                            {((row.price)* 1.07 ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
                                             {row.stockQtyTotal || 0}

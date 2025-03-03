@@ -53,7 +53,7 @@ public class ProductCupSizeService {
             return new ProductCupsizeDTO(
                 dt.getCupSizeId(), productId, dt.getCup(), dt.getCupSap(), 
                 dt.getSize(), dt.getSizeSap(), colorCode, dt.getStockQtyBgk5(), 
-                dt.getReqQtyTotal(), dt.getStockQtyTotal(), retailSale * 1.07
+                dt.getReqQtyTotal(), dt.getStockQtyTotal(), retailSale
             );
         }).collect(Collectors.toList());
     }

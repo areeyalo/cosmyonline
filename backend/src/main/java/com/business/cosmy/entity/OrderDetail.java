@@ -1,6 +1,7 @@
 package com.business.cosmy.entity;
 
 import java.math.BigInteger;
+import java.util.Date;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -55,4 +56,23 @@ public class OrderDetail {
 	   
 	    @Column(name="PRODUCT_ID")
 	    private BigInteger productId;
+	    
+	    @Column(name="CHECK_STOCK_BY")
+		private String checkStockBy;
+	   
+	    @Column(name="CHECK_STOCK_ON")
+	    private Date checkStockOn;
+	    
+	    @Column(name="PRICE_EXCVAT")
+		private Double priceExcVat;
+	   
+	    @Column(name="ORDER_AMT_EXCVAT")
+	    private Double orderAmtExcvat;
+	    
+	    @Column(name="PRICE_INCVAT")
+	    private Double priceIncVat;
+	    
+	    @Column(name="ORDER_AMT_INCVAT")
+	    private Double orderAmtIncVat;
+	   
 }

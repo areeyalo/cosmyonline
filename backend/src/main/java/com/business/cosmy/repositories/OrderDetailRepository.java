@@ -23,4 +23,6 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail,Integer
 
 	@Query("SELECT DISTINCT od.color FROM OrderDetail od WHERE od.orderNo = :orderNo AND od.productId = :productId")
 	List<String> findDistinctColorsByOrderNoAndProductId(@Param("orderNo") String orderNo, @Param("productId") BigInteger productId);
+	
+	OrderDetail findByOrderNoAndStyleAndCupAndSizeAndColor(String orderNo, String style, String cup, String size, String color);
 }

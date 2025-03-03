@@ -1,5 +1,6 @@
 package com.business.cosmy.services;
 
+import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +35,7 @@ import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.ShippingAddressRepository;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
+import com.business.cosmy.secondEntity.TwcMaterialAllDTO;
 
 @Service
 public class OrderService {
@@ -98,6 +100,13 @@ public class OrderService {
                         newDetail.setReqQty(items.getReqQty());
                         newDetail.setOrderQty(cupSize.getStockQtyTotal());
                         newDetail.setProductId(products.getProductId());
+                        DecimalFormat df = new DecimalFormat("#.##");
+                        double priceIncVat = Double.parseDouble(df.format(items.getPrice() * 1.07));
+                        double priceExcVat = Double.parseDouble(df.format(items.getPrice()));
+                        newDetail.setPriceExcVat(priceExcVat);
+                        newDetail.setOrderAmtExcvat(priceExcVat * items.getReqQty());
+                        newDetail.setPriceIncVat(priceIncVat);
+                        newDetail.setOrderAmtIncVat(priceIncVat * items.getReqQty());
                         orderDetailRepository.save(newDetail);
                         }else {
                         	StockDTO stock = productRepositoryJdbc.findCheckStockBGK5(
@@ -217,8 +226,8 @@ public class OrderService {
                     for (OrderDetail oDtDetail : orderDetailList) {
                         ProductCupSize cupSize = productCupSizeRepository.findByProductIdAndCupAndSize(
                                 oDtDetail.getProductId(), oDtDetail.getCup(), oDtDetail.getSize());
-                        
-                        if (cupSize != null) {
+                        OrderDetail price = orderDetailRepository.findByOrderNoAndStyleAndCupAndSizeAndColor(orderNo, oDtProd.getProductName(), oDtDetail.getCup(), oDtDetail.getSize(), color);
+                        if (cupSize != null) {                       	
                             CartItem item = new CartItem();
                             item.setSeqNo(oDtDetail.getSeqNo());
                             item.setCup(cupSize.getCup());
@@ -226,7 +235,7 @@ public class OrderService {
                             item.setCupSap(cupSize.getCupSap());
                             item.setSizeSap(cupSize.getSizeSap());
                             item.setReqQty(oDtDetail.getReqQty());
-                            item.setPrice(cupSize.getPrice());
+                            item.setPrice(Optional.ofNullable(price.getOrderAmtIncVat()).orElse(0.0));
                             items.add(item);
                         }
                     }

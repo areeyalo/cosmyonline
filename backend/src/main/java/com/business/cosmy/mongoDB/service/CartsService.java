@@ -1,6 +1,7 @@
 package com.business.cosmy.mongoDB.service;
 
 import java.math.BigInteger;
+import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -72,7 +73,7 @@ public class CartsService {
    
 
     @Transactional
-    public Carts createCustomer(Integer customerId, List<ProductRequest> requests) {
+    public Carts createCart(Integer customerId, List<ProductRequest> requests) {
 
         Optional<Customers> custOpt = customersRepository.findById(customerId);
         Customers cust = custOpt.orElseThrow(() -> new RuntimeException("Customer not found for ID: " + customerId));
@@ -112,12 +113,10 @@ public class CartsService {
                 for (ItemRequest itemRequest : detailRequest.getItems()) {
                     ProductCupSize cupsize = productCupSizeRepository.findByProductIdAndCupAndSize(
                             request.getProductId(), itemRequest.getCup(), itemRequest.getSize());
-                    TwcMaterialAllDTO matetial = twcMaterialRepositoryJdbc.findMaterialByItemCode(prod.getProductName());
                     if (cupsize == null) {
                         throw new RuntimeException("Cup size not found for productId: " + request.getProductId()
                                 + ", cup: " + itemRequest.getCup() + ", and size: " + itemRequest.getSize());
                     }
-
                     CartItem item = new CartItem();
                     item.setSeqNo(itemRequest.getSeqNo());
                     item.setCup(cupsize.getCup());
@@ -125,8 +124,11 @@ public class CartsService {
                     item.setCupSap(cupsize.getCupSap());
                     item.setSizeSap(cupsize.getSizeSap());
                     item.setReqQty(itemRequest.getReqQty());
-                    item.setPrice(matetial.getRetailSale() * 1.07);
+                    DecimalFormat df = new DecimalFormat("#.##");
+                    double formattedPrice = Double.parseDouble(df.format(itemRequest.getPrice()));
+                    item.setPrice(formattedPrice);
                     items.add(item);
+                    
                 }
 
                 detail.setItems(items);
@@ -234,7 +236,9 @@ public class CartsService {
                     newItem.setCupSap(cupsize.getCupSap());
                     newItem.setSizeSap(cupsize.getSizeSap());
                     newItem.setReqQty(itemRequest.getReqQty());
-                    newItem.setPrice(cupsize.getPrice());
+                    DecimalFormat df = new DecimalFormat("#.##");
+                    double formattedPrice = Double.parseDouble(df.format(itemRequest.getPrice()));
+                    newItem.setPrice(formattedPrice);
                     productDetail.getItems().add(newItem);
                 }
             } else {

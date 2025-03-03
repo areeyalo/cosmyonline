@@ -44,7 +44,7 @@ public class CartsController {
     @PostMapping("/create")
     public ResponseEntity<Carts> createCarts(@RequestParam Integer customerId,
     		@RequestBody List<ProductRequest> requests) {
-        Carts carts = cartsService.createCustomer(customerId, requests);
+        Carts carts = cartsService.createCart(customerId, requests);
         return ResponseEntity.status(HttpStatus.CREATED).body(carts);
     }
 

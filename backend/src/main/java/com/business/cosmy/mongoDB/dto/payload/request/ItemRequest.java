@@ -9,4 +9,5 @@ public class ItemRequest {
     private String cup;
     private String size;
     private Integer reqQty;
+    private Double price;
 }
