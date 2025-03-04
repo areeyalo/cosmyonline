@@ -12,7 +12,7 @@ const findByCustomerId = async (pageNo, pageSize, search, custId, companyId, sta
     const url = `${baseURL}/api/carts/orderHistory/${custId}/${companyId}`; 
     return await axios
         .get(url, {
-            params: { pageNo, pageSize, sortBy: 'companyName', search, startDate, endDate, filterId_group},
+            params: { pageNo, pageSize, sortBy: 'orderDate,stepId_group', search, startDate, endDate, filterId_group},
             headers: headers,
         })
         .then((response) => {

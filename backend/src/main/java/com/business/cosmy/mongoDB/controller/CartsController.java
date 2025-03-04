@@ -98,7 +98,7 @@ public class CartsController {
     public ResponseEntity<OrderHistoryResponse> findByCustomerId(
             @RequestParam(defaultValue = "0") Integer pageNo,
             @RequestParam(defaultValue = "20") Integer pageSize,
-            @RequestParam(defaultValue = "companyName") String sortBy,
+            @RequestParam(defaultValue = "orderDate,stepId_group") String sortBy,
             @RequestParam(required = false, defaultValue = "") String search,
             @RequestParam(required = false, defaultValue ="startDate") String startDate, 
             @RequestParam(required = false, defaultValue ="endDate") String endDate, 
