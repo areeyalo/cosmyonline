@@ -588,54 +588,22 @@ const HistoryPage = () => {
                                 <TableBody>
                                     {filteredRows.length > 0 ?(
                                         filteredRows.map((row, index) => {
-                                            let statusText = "";
+                                            // let statusText = "";
                                             let statusColorClass = "";
-                                            let buttonColor = "primary";
-                                            let color = "";
+                                            // let buttonColor = "primary";
+                                            //let color = "";
                                             const { formattedDate, formattedTime } = formatDateTime(row.orderDate);
 
-                                            switch (row.stepId_group) {
-                                                case 10:
-                                                    statusText = "Pending";
-                                                    buttonColor = "#68939F";
-                                                    color = "#A4A4A4";
-                                                    break;
-                                                case 20:
-                                                    statusText = "Received";
-                                                    buttonColor = "#68939F";
-                                                    color = "#E6B100";
-                                                    break;
-                                                case 22:
-                                                    statusText = "Confirm Order";
-                                                    buttonColor = "#68939F";
-                                                    color = "#E6B100";
-                                                    break;
-                                                case 24:
-                                                    statusText = "Calculate Order";
-                                                    buttonColor = "#68939F";
-                                                    color = "#E6B100";
-                                                    break;
-                                                case 30:
-                                                    statusText = "Create Billing";
-                                                    buttonColor = "#68939F";
-                                                    color = "#E6B100";
-                                                    break;
-                                                case 50:
-                                                    statusText = "Approved";
-                                                    buttonColor = "success";
-                                                    color = "success.main";
-                                                    break;
-                                                case 99:
-                                                    statusText = "Cancelled";
-                                                    buttonColor = "error";
-                                                    color = "error.main";
-                                                    break;
-                                                default:
-                                                    statusText = "Unknown";
-                                                    buttonColor = "#68939F";
-                                                    color = "#68939F";
-
-                                            }
+                                            const statusColors = {
+                                                10: "#A4A4A4", // Pending (เทา)
+                                                20: "#E6B100", // Received (เหลือง)
+                                                22: "#E6B100", // Confirm Order (เหลือง)
+                                                24: "#E6B100", // Calculate Order (เหลือง)
+                                                30: "#E6B100", // Create Billing (เหลือง)
+                                                50: "success.main", // Approved (เขียว)
+                                                99: "error.main", // Cancelled (แดง)
+                                            };
+                                            const color = statusColors[row.stepId_group] || "#68939F"; // ถ้าไม่มีค่าใช้ฟ้า
 
                                             return (
                                                 <StyledTableRow key={index}>
@@ -664,7 +632,7 @@ const HistoryPage = () => {
                                                                 borderRadius: 50,
                                                             }}
                                                         >
-                                                            {statusText}
+                                                            {row.stepId_group_name || "Unknown"}
                                                         </Box>
                                                     </StyledTableCell>
                                                     <StyledTableCell align="center"> 
