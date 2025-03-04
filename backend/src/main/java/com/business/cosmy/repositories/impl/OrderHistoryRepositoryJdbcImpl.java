@@ -160,12 +160,9 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
         params.add(pageable.getPageSize());
         List<OrderHistoryDTO> historyList = new ArrayList<>();
         try {
-<<<<<<< Updated upstream
             historyList = primaryJdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(OrderHistoryDTO.class), params.toArray());
-=======
-            historyList = jdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(OrderHistoryDTO.class),
-                    params.toArray());
->>>>>>> Stashed changes
+            // historyList = jdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(OrderHistoryDTO.class),
+            //         params.toArray());
         } catch (DataAccessException e) {
             System.out.println(e);
         }
@@ -239,15 +236,12 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
 
         sql += "GROUP BY H.ORDER_ID "
                 + ") AS A ";
-<<<<<<< Updated upstream
                     
                 int total =  primaryJdbcTemplate.queryForObject(sql, Integer.class, params2.toArray());
          
-=======
 
-        int total = jdbcTemplate.queryForObject(sql, Integer.class, params2.toArray());
+        //int total = jdbcTemplate.queryForObject(sql, Integer.class, params2.toArray());
 
->>>>>>> Stashed changes
         return new PageImpl<>(historyList, pageable, total);
     }
 
@@ -326,15 +320,12 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
     }
 
     public List<StepIdGroupDTO> getStepIdGroup() {
-<<<<<<< Updated upstream
     String sql = "SELECT STEP_ID_GROUP, STEP_ID_GROUP_NAME, SHOW_STEP_ID_GROUP FROM CM_MAS_STEP_GROUP";
     
     return primaryJdbcTemplate.query(sql, new BeanPropertyRowMapper<>(StepIdGroupDTO.class));
 }
-=======
-        String sql = "SELECT STEP_ID_GROUP, STEP_ID_GROUP_NAME, SHOW_STEP_ID_GROUP FROM CM_MAS_STEP_GROUP";
+    //     String sql = "SELECT STEP_ID_GROUP, STEP_ID_GROUP_NAME, SHOW_STEP_ID_GROUP FROM CM_MAS_STEP_GROUP";
 
-        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(StepIdGroupDTO.class));
-    }
->>>>>>> Stashed changes
+    //     return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(StepIdGroupDTO.class));
+    // }
 }
