@@ -260,7 +260,7 @@ const HistoryDetail = () => {
                                                                         <CardMedia
                                                                             sx={{ width: 60, height: 60, margin: 'auto' }}
                                                                             component="img"
-                                                                            image={detail.filePath}
+                                                                            image={detail.filePath && detail.filePath.trim() !== "" ? detail.filePath : "../../../assets/images/products/noimage.jpg"}
                                                                         />
                                                                     </StyledTableCell>
                                                                 )}
