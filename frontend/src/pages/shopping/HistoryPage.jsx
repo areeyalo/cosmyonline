@@ -510,6 +510,7 @@ const HistoryPage = () => {
                                     value={startDate}
                                     onChange={(newDate) => setStartDate(newDate)}
                                     renderInput={(params) => <TextField {...params} fullWidth />}
+                                    maxDate={endDate || undefined}
                                     sx={{ marginRight: '16px' }}
                                 />
                             </LocalizationProvider>
@@ -521,6 +522,7 @@ const HistoryPage = () => {
                                     value={endDate}
                                     onChange={(newDate) => setEndDate(newDate)}
                                     renderInput={(params) => <TextField {...params} fullWidth />}
+                                    minDate={startDate || undefined} 
                                 />
                             </LocalizationProvider>
                         </FormGroup>
