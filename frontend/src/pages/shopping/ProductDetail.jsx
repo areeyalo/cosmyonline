@@ -48,7 +48,7 @@ const ProductDetail = () => {
         setProduct(result);
         console.log(result);
         setProductGroup(result.productTypeId); 
-        setColors(result.productColors);
+        // setColors(result.productImages);
         dispatch(unLoading());
 
         let filePath =
@@ -88,22 +88,22 @@ const ProductDetail = () => {
     }
   };
 
-  // const getProductColors = async (productId) => {
-  //   dispatch(showLoading());
-  //   await ProductService.getProductColors(productId)
-  //     .then((result) => {
-  //       setColors(result);
-  //       dispatch(unLoading());
-  //     })
-  //     .catch((err) => {
-  //       dispatch(unLoading());
-  //       console.log(err);
-  //     });
-  // };
+  const getProductColors = async (productId) => {
+    dispatch(showLoading());
+    await ProductService.getProductColors(productId)
+      .then((result) => {
+        setColors(result);
+        dispatch(unLoading());
+      })
+      .catch((err) => {
+        dispatch(unLoading());
+        console.log(err);
+      });
+  };
 
-  // useEffect(() => {
-  //   getProductColors(productId);
-  // }, []);
+  useEffect(() => {
+    getProductColors(productId);
+  }, []);
 
   const handleColorSelect = async (colorCode) => {
      setSelectedColor(colorCode);
@@ -194,8 +194,8 @@ const ProductDetail = () => {
           </Typography>
         </Box>
         <Box p={2} display="flex" flexDirection="row" alignItems="center">
-          {colors.map((color) => (
-            <Box key={color.colorCode} textAlign="center" mx={1} position="relative">
+          {colors.map((color,idx) => (
+            <Box key={idx} textAlign="center" mx={1} position="relative">
               <Button
                 variant="contained"
                 onClick={() => handleColorSelect(color.colorCode)}
