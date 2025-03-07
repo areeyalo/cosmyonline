@@ -12,4 +12,6 @@ public interface ProductImageRepository extends JpaRepository<ProductImages, Big
     ProductImages findByProductIdAndImageHeadAndColorCode(BigInteger productId, Integer imageHead, String colorCode);
 
     List<ProductImages> findListByProductIdAndImageHeadAndColorCode(BigInteger productId, Integer imageHead, String colorCode);
+    
+    List<ProductImages> findByProductIdAndImageHead(BigInteger productId, Integer imageHead);
 }

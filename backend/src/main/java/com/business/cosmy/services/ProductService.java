@@ -13,8 +13,10 @@ import org.springframework.stereotype.Service;
 
 import com.business.cosmy.entity.ProductColors;
 import com.business.cosmy.entity.ProductCupSize;
+import com.business.cosmy.entity.ProductImages;
 import com.business.cosmy.entity.Products;
 import com.business.cosmy.repositories.ProductColorsRepository;
+import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.secondEntity.TwcMaterialAllDTO;
 import com.business.cosmy.secondRepositories.jdbc.TwcMaterialRepositoryJdbc;
@@ -35,6 +37,9 @@ public class ProductService {
     
     @Autowired
     private TwcMaterialRepositoryJdbc twcMaterialRepositoryJdbc;
+    
+    @Autowired
+    private ProductImageRepository productImageRepository;
 
     public List<Products> getAllProducts(String flag_del, Integer productGroupId, Integer pageNo, Integer pageSize,
             String sortBy) {
@@ -93,4 +98,7 @@ public class ProductService {
         return productColorsRepository.findByProductIdAndFlagDel(productId,"0");
     }
 
+    public List<ProductImages> getColorInProductImgByProductIdAndProductHead (BigInteger productId){
+        return productImageRepository.findByProductIdAndImageHead(productId,1);
+    }
 }
