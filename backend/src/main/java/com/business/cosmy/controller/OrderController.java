@@ -60,10 +60,10 @@ public class OrderController {
     }
 
     //เพิ่มมาสำหรับปุ่ม cancel
-    @PutMapping("/update/{orderNo}")
-    public ResponseEntity<String> flagDelete(@PathVariable String orderNo) {
+    @PutMapping("/update/{orderNo}/{customerId}")
+    public ResponseEntity<String> flagDelete(@PathVariable String orderNo,@PathVariable Integer customerId) {
         try {
-            orderService.flagDelete(orderNo);
+            orderService.flagDelete(orderNo, customerId);
             return new ResponseEntity<>("updated successfully", HttpStatus.OK);
         } catch (Exception e) {
             return new ResponseEntity<>("Error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);

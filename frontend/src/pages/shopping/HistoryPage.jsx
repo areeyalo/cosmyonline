@@ -186,7 +186,7 @@ const HistoryPage = () => {
             });
 
             if (result.isConfirmed) {
-                const response = await OrderService.flagDelete(orderNo);
+                const response = await OrderService.flagDelete(orderNo, customerId);
                 
                 if (response.status === 200) {
                     Swal.fire("Deleted!", "Your order has been canceled.", "success");

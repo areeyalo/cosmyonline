@@ -12,8 +12,8 @@ const getOrderByOrderNo = (orderNo) => {
     return axios.get(`${baseURL}/api/order/${orderNo}`);
 }
 
-const flagDelete = (orderNo) => {
-    return axios.put(`${baseURL}/api/order/update/${orderNo}`);
+const flagDelete = (orderNo,customerId) => {
+    return axios.put(`${baseURL}/api/order/update/${orderNo}/${customerId}`);
 }
 
 const getOrderShippingAddressByOrderNo = (orderNo) => {
