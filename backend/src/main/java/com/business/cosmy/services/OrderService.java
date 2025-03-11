@@ -67,6 +67,9 @@ public class OrderService {
     @Autowired
     private OrderShippingAddressRepository orderShippingAddressRepository;
     
+    @Autowired
+    private StepService stepService;
+    
     public OrderResponse createOrder(Integer shipNo,Carts requests) {
     	 OrderResponse response = new OrderResponse();
     	 LocalDateTime currentDate = LocalDateTime.now();  
@@ -252,13 +255,14 @@ public class OrderService {
 
     //เพิ่มมาสำหรับปุ่ม cancel
     @Transactional
-    public void flagDelete(String orderNo) {
+    public void flagDelete(String orderNo, Integer customerId) {
         OrderHead orderHead = orderHeadRepository.findByOrderNo(orderNo);
         if (orderHead != null) {
             orderHead.setStepId(99);
             orderHead.setStatusId("D");
             orderHeadRepository.save(orderHead);
-           
+           //update logstep
+            stepService.updateStep(orderNo,customerId);
         } else {
             throw new RuntimeException("Order not found for orderNo: " + orderNo);
         }
