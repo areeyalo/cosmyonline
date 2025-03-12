@@ -68,7 +68,9 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
 
         String queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, " +
                 "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.ORDER_DATE AS orderDate, " +
-                "SUM(D.REQ_QTY * cz.PRICE) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
+                // "SUM(D.REQ_QTY * D.PRICE_INCVAT) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
+                //"SUM(D.ORDER_AMT_INCVAT) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
+                "H.TOTAL_ORDER_AMT_INCVAT AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
                 "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, SG.STEP_ID_GROUP_NAME AS stepId_group_name, SG.SHOW_STEP_ID_GROUP AS show_stepId_group "
                 +
                 "FROM CMY_DEMAND_ORDER_H H " +
@@ -152,7 +154,7 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
                 }).collect(Collectors.joining(", "))
                 : "H.ORDER_DATE DESC, SG.STEP_ID_GROUP ASC ";
 
-        queryStr += "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.ORDER_DATE, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP , SG.STEP_ID_GROUP_NAME, SG.SHOW_STEP_ID_GROUP ";
+        queryStr += "GROUP BY H.CUSTOMER_ID, H.ORDER_NO, H.ORDER_DATE, H.TOTAL_ORDER_AMT_INCVAT, H.STEP_ID, C.CUST_NAME, mc.COMPANY_NAME, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, C.ROLE, SG.STEP_ID_GROUP , SG.STEP_ID_GROUP_NAME, SG.SHOW_STEP_ID_GROUP ";
 
         queryStr += " ORDER BY " + sortClause + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
 
