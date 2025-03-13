@@ -1,6 +1,7 @@
 package com.business.cosmy.entity;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -54,5 +55,26 @@ public class OrderHead {
     
     @Column(name="STATUS_ID")
 	private String statusId;
+    
+    @Column(name="UPDATE_DATE_CHECK_QTY")
+   	private Date updateDateCheckQty;
+    
+    @Column(name="UPDATE_BY_CHECK_QTY")
+   	private String updateByCheckQty;
+    
+    @Column(name="UPDATE_DATE_CAL_DIS_RATE")
+   	private Date updateDateCalDisRate;
+    
+    @Column(name="UPDATE_BY_CAL_DIS_RATE")
+   	private String updateByCalDisRate;
+    
+    @Column(name="TOTAL_REQ_QTY")
+   	private Integer totalReqQty;
+    
+    @Column(name="TOTAL_ORDER_AMT_EXCVAT")
+   	private double totalOrderAmtExcvat;
+    
+    @Column(name="TOTAL_ORDER_AMT_INCVAT")
+   	private double totalOrderAmtIncvat;
     
 }

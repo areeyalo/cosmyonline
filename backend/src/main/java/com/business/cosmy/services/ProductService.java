@@ -11,13 +11,15 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import com.business.cosmy.entity.ProductColors;
-import com.business.cosmy.entity.ProductCupSize;
+import com.business.cosmy.dto.ProductColorDTO;
+import com.business.cosmy.entity.ColorHex;
 import com.business.cosmy.entity.ProductImages;
 import com.business.cosmy.entity.Products;
+import com.business.cosmy.repositories.ColorHexRepository;
 import com.business.cosmy.repositories.ProductColorsRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
+import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 import com.business.cosmy.secondEntity.TwcMaterialAllDTO;
 import com.business.cosmy.secondRepositories.jdbc.TwcMaterialRepositoryJdbc;
 
@@ -40,6 +42,12 @@ public class ProductService {
     
     @Autowired
     private ProductImageRepository productImageRepository;
+    
+    @Autowired
+    ProductRepositoryJdbc productRepositoryJdbc;
+    
+    @Autowired
+    ColorHexRepository colorHexRepository;
 
     public List<Products> getAllProducts(String flag_del, Integer productGroupId, Integer pageNo, Integer pageSize,
             String sortBy) {
@@ -94,9 +102,31 @@ public class ProductService {
         return product;
     }
 
-    public List<ProductColors> getProductColors (BigInteger productId){
-        return productColorsRepository.findByProductIdAndFlagDel(productId,"0");
+    public List<ProductColorDTO> getProductColors(BigInteger productId) {
+        List<ProductColorDTO> response = new ArrayList<>();
+        List<ProductColorDTO> product = productRepositoryJdbc.findProductMaster(productId);
+        
+        for (ProductColorDTO dbProduct : product) {
+            TwcMaterialAllDTO colorCodeList = twcMaterialRepositoryJdbc.findColorByItemCodeAndColorCode(
+                dbProduct.getProductName(), dbProduct.getColorSap()
+            );
+             if(colorCodeList != null) {
+                ColorHex hexColorCode = colorHexRepository.findColorHexByColorCode(
+                   colorCodeList.getColorCode()
+                );
+
+                if (hexColorCode != null) { 
+                    ProductColorDTO res = new ProductColorDTO();
+                    res.setColorCode(colorCodeList.getColorCode());
+                    res.setHexColorCode(hexColorCode.getColorCodeHex());
+
+                    response.add(res);
+                }  
+             }
+        }
+        return response;
     }
+
 
     public List<ProductImages> getColorInProductImgByProductIdAndProductHead (BigInteger productId){
         return productImageRepository.findByProductIdAndImageHead(productId,1);

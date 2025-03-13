@@ -72,10 +72,10 @@ public class Products {
     @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "PRODUCT_ID")
     private List<ProductCupSize> productCupSize;
 
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "PRODUCT_ID")
-    @Filter(name="filterFlagColor")
-    private List<ProductColors> productColors;
+//    @OneToMany(cascade = CascadeType.ALL)
+//    @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "PRODUCT_ID")
+//    @Filter(name="filterFlagColor")
+//    private List<ProductColors> productColors;
     
     @Transient
     private TwcMaterialAllDTO material;

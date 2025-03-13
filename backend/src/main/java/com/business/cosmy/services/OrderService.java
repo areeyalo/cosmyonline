@@ -83,52 +83,60 @@ public class OrderService {
             newOrder.setCreatedDate(requests.getCreateDate());
             newOrder.setStatusId("A");
             newOrder.setStepId(10);
-            orderHeadRepository.save(newOrder);
 
+            int totalReqQty = 0;
+            double totalOrderAmtExcvat = 0;
+            double totalOrderAmtIncvat = 0;
+            
             for (Product products : requests.getProducts()) {
                 for (ProductDetail details : products.getProductDetails()) {
                     for (CartItem items : details.getItems()) {
                         ProductCupsizeDTO cupSize = productRepositoryJdbc
-                                .findStockQtyCupSizeByProductIdAndColorCodeAndCupAndSize(products.getProductId(),
-                                		details.getColor(), items.getCup(), items.getSize());
+                                .findStockQtyCupSizeByProductIdAndColorCodeAndCupAndSize(
+                                        products.getProductId(), details.getColor(), items.getCup(), items.getSize());
 
-                        if(cupSize != null) {
                         OrderDetail newDetail = new OrderDetail();
                         newDetail.setOrderNo(requests.getOrderNo());
                         newDetail.setSeqNo(items.getSeqNo());
                         newDetail.setStyle(products.getProductName());
-                        newDetail.setCup(items.getCup() );
+                        newDetail.setCup(items.getCup());
                         newDetail.setSize(items.getSize());
                         newDetail.setColor(details.getColor());
                         newDetail.setReqQty(items.getReqQty());
-                        newDetail.setOrderQty(cupSize.getStockQtyTotal());
                         newDetail.setProductId(products.getProductId());
+
+                        totalReqQty += items.getReqQty();
+
                         DecimalFormat df = new DecimalFormat("#.##");
-                        double priceIncVat = Double.parseDouble(df.format(items.getPrice() * 1.07));
                         double priceExcVat = Double.parseDouble(df.format(items.getPrice()));
+                        double priceIncVat = Double.parseDouble(df.format(items.getPrice() * 1.07));
+
+                        if (cupSize != null) {
+                            newDetail.setStockQty(cupSize.getStockQtyTotal());
+                        } else {
+                            StockDTO stock = productRepositoryJdbc.findCheckStockBGK5(
+                                    products.getProductName(), details.getColor(), items.getCupSap(), items.getSizeSap());
+                            newDetail.setStockQty(stock.getStockQtyBgk5());
+                        }
+
                         newDetail.setPriceExcVat(priceExcVat);
                         newDetail.setOrderAmtExcvat(priceExcVat * items.getReqQty());
                         newDetail.setPriceIncVat(priceIncVat);
                         newDetail.setOrderAmtIncVat(priceIncVat * items.getReqQty());
+
+                        totalOrderAmtExcvat += newDetail.getOrderAmtExcvat();
+                        totalOrderAmtIncvat += newDetail.getOrderAmtIncVat();
+
                         orderDetailRepository.save(newDetail);
-                        }else {
-                        	StockDTO stock = productRepositoryJdbc.findCheckStockBGK5(
-                        			products.getProductName(), details.getColor(), items.getCupSap(), items.getSizeSap());
-                        	OrderDetail newDetail = new OrderDetail();
-                            newDetail.setOrderNo(requests.getOrderNo());
-                            newDetail.setSeqNo(items.getSeqNo());
-                            newDetail.setStyle(products.getProductName());
-                            newDetail.setCup(items.getCup() );
-                            newDetail.setSize(items.getSize());
-                            newDetail.setColor(details.getColor());
-                            newDetail.setReqQty(items.getReqQty());
-                            newDetail.setOrderQty(stock.getStockQtyBgk5());
-                            newDetail.setProductId(products.getProductId());
-                            orderDetailRepository.save(newDetail);
-                        }
                     }
                 }
             }
+            
+            newOrder.setTotalReqQty(totalReqQty);
+            newOrder.setTotalOrderAmtExcvat(totalOrderAmtExcvat);
+            newOrder.setTotalOrderAmtIncvat(totalOrderAmtIncvat);
+            orderHeadRepository.save(newOrder);
+            
             OrderShippingAddress shipAddress = new OrderShippingAddress();
             if(shipNo != 0) {
             ShippingAddress shipData = shippingAddressRepository.findShippingAddressByShipNo(shipNo);
@@ -238,7 +246,7 @@ public class OrderService {
                             item.setCupSap(cupSize.getCupSap());
                             item.setSizeSap(cupSize.getSizeSap());
                             item.setReqQty(oDtDetail.getReqQty());
-                            item.setPrice(Optional.ofNullable(price.getOrderAmtIncVat()).orElse(0.0));
+                            item.setPrice(Optional.ofNullable(price.getPriceIncVat()).orElse(0.0));
                             items.add(item);
                         }
                     }

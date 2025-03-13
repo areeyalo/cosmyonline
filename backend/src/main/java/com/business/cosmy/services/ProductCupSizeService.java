@@ -5,7 +5,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,32 +33,40 @@ public class ProductCupSizeService {
     private TwcMaterialRepositoryJdbc twcMaterialRepositoryJdbc;
     
     public List<ProductCupsizeDTO> findTotalStockByProductId(BigInteger productId, String colorCode) {
+
         List<ProductCupsizeDTO> dtProduct = productRepositoryJdbc.findStockQtyCupSize(productId, colorCode);
-        
+
         String productName = Optional.ofNullable(productRepository.findProductByProductId(productId))
             .map(Products::getProductName)
             .orElse("");
 
-        Map<String, TwcMaterialAllDTO> priceCache = new HashMap<>();
+        Map<String, TwcMaterialAllDTO> priceCache = new ConcurrentHashMap<>();
 
         return dtProduct.stream().map(dt -> {
             String key = dt.getCupSap() + "-" + dt.getSizeSap() + "-" + colorCode;
-            
+
             TwcMaterialAllDTO price = priceCache.computeIfAbsent(key, k -> 
                 twcMaterialRepositoryJdbc.findMaterialByItemCodeAndCupAndSizeAndColor(
                     productName, dt.getCupSap(), dt.getSizeSap(), colorCode
-                )
+                ).orElse(null) 
             );
 
             double retailSale = Optional.ofNullable(price).map(TwcMaterialAllDTO::getRetailSale).orElse(0.0);
 
+            if (retailSale <= 0) {
+                return null;
+            }
+
             return new ProductCupsizeDTO(
-                dt.getCupSizeId(), productId, dt.getCup(), dt.getCupSap(), 
-                dt.getSize(), dt.getSizeSap(), colorCode, dt.getStockQtyBgk5(), 
+                dt.getCupSizeId(), productId, dt.getCup(), dt.getCupSap(),
+                dt.getSize(), dt.getSizeSap(), colorCode, dt.getStockQtyBgk5(),
                 dt.getReqQtyTotal(), dt.getStockQtyTotal(), retailSale
             );
-        }).collect(Collectors.toList());
+        })
+        .filter(Objects::nonNull)
+        .collect(Collectors.toList());
     }
+
 
 
 

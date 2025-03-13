@@ -20,16 +20,12 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 const ProductDetail = () => {
   const { productId } = useParams();
   const [product, setProduct] = useState({});
-  const [products, setProducts] = useState([]);
   const [colors, setColors] = useState([]);
   const [selectedColor, setSelectedColor] = useState("");
   const [filePath, setFilePath] = useState("");
   const [imgDetail, setImgDetail] = useState([]);
   const dispatch = useDispatch();
 
-  const [productGroup, setProductGroup] = useState(); 
-  const [pages, setPages] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
   const [productCupsize, setProductCupsize] = useState([]);
   const [formData, setFormData] = useState({});
 
@@ -37,18 +33,12 @@ const ProductDetail = () => {
     getProductDetail(productId);
   }, [productId], []);
 
-  useEffect(() => {
-    getProductList(0, pageSize, "productName", productGroup);
-  }, [pageSize, productGroup]); 
-
   const getProductDetail = async (productId) => {
     dispatch(showLoading());
     await ProductService.getProductDetail(productId)
       .then((result) => {
         setProduct(result);
-        console.log(result);
-        setProductGroup(result.productTypeId); 
-        // setColors(result.productImages);
+        setColors(result.productColors);
         dispatch(unLoading());
 
         let filePath =
@@ -68,24 +58,6 @@ const ProductDetail = () => {
         dispatch(unLoading());
         console.log(err);
       });
-  };
-
-  const getProductList = async (pageNo, pageSize, sortBy, productGroup) => {
-    dispatch(showLoading());
-    try {
-      const result = await ProductService.getProductList(
-        pageNo,
-        pageSize,
-        sortBy,
-        productGroup
-      );
-      setProducts(result.productList);
-      setPages(result.totalPage);
-    } catch (err) {
-      console.log(err);
-    } finally {
-      dispatch(unLoading());
-    }
   };
 
   const getProductColors = async (productId) => {
@@ -194,7 +166,7 @@ const ProductDetail = () => {
           </Typography>
         </Box>
         <Box p={2} display="flex" flexDirection="row" alignItems="center">
-          {colors.map((color,idx) => (
+        {(colors ?? []).map((color, idx) => (
             <Box key={idx} textAlign="center" mx={1} position="relative">
               <Button
                 variant="contained"
@@ -253,161 +225,7 @@ const ProductDetail = () => {
             </Typography>
           </Box>
         )}
-      </Grid>
-      <Grid item lg={1} mt={4}></Grid>
-      <Grid item lg={1} mt={4}></Grid>
-      <Grid item lg={10} mt={4}>
-        <Box p={3} sx={{ borderTop: "1px solid #68939F" }}>
-          <Grid container spacing={2}>
-            <Box
-              item
-              lg={12}
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                mb: 5,
-              }}
-            >
-              <Typography sx={{ color: "#003F51", font: "bold 20px NotoSansThai", marginTop: "50px" }}>
-                You may also like
-              </Typography>
-            </Box>
-            <Grid
-              container
-              spacing={2}
-              alignItems="stretch"
-              mt={1} 
-              justify="space-between"
-            >
-              {products.length > 0 ? (
-                products.slice(0, 4).map((res) => {
-                  let filePath =
-                    res.productImages.length > 0
-                      ? res.productImages[0].filePath
-                      : "../assets/images/products/noimage.jpg";      
-                  let minPrice = `${res.currencyCode}${res.minPrice}`;
-                  let maxPrice =
-                    res.minPrice === res.maxPrice ? "" : ` - ${res.currencyCode}${res.maxPrice}`;
-                  let priceText = minPrice + maxPrice;
-                  let pathLocation = `${res.productId}`;
-                  return (
-                    <Grid
-                      item
-                      style={{ display: "flex", flexDirection: "column" }}
-                      xs={12}
-                      sm={12}
-                      md={6}
-                      lg={3}
-                      p={2}
-                      key={res.productId}
-                    >
-                      <Card className="card-component">
-                        <CardActionArea
-                          href={pathLocation}
-                          target="_self"
-                          sx={{
-                            backgroundColor: "#F1F1F1",
-                            height: "100%",
-                          }}
-                        >
-                          <CardMedia
-                            component="img"
-                            image={filePath}
-                            sx={{
-                              objectFit: "scale-down",
-                              maxHeight: "220px",
-                              background: "white",
-                            }}
-                            className="image-media"
-                          ></CardMedia>
-                          <div
-                            style={{
-                              position: "relative",
-                              color: "white",
-                              marginTop: "-58px",
-                              left: "50%",
-                              transform: "translateX(-50%)",
-                              height: "69px",
-                              background:
-                                "transparent linear-gradient(180deg, #57575700 0%, #003F51 100%) 0% 0% no-repeat padding-box",
-                              borderRadius: "0px 0px 15px 15px",
-                            }}
-                          ></div>
-
-                          <CardContent lg={12} sx={{ minHeight: "100px" }}>
-                            <Box
-                              sx={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                              }}
-                            >
-                              <Typography
-                                gutterBottom
-                                variant="h6"
-                                component="div"
-                                sx={{ color: "primary.main" }}
-                              >
-                                {res.productName}
-                              </Typography>
-                              <Chip
-                                label={priceText}
-                                size="small"
-                                sx={{
-                                  alignItems: "right",
-                                  marginTop: "-50px",
-                                  color: "white",
-                                  marginRight: "-5px",
-                                  zIndex: 1,
-                                  font: "normal normal 400 18px / 28px Noto Sans Thai, Prompt",
-                                }}
-                                className="chip-price"
-                              />
-                            </Box>
-
-                            <Typography variant="body2" color="primary.main">
-                              {res.productDesc}
-                            </Typography>
-                          </CardContent>
-                          <CardContent
-                            lg={12}
-                            sx={{
-                              display: "flex",
-                              justifyContent: "flex-end",
-                              flexGrow: "1",
-                              backgroundColor: "#F1F1F1",
-                              borderRadius: "20px",
-                            }}
-                          >
-                            <Button
-                              variant="contained"
-                              sx={{
-                                paddingLeft: "1rem",
-                                fontWeight: "400",
-                                width: "120px",
-                                lineHeight: "16px",
-                                boxShadow: "none",
-                              }}
-                            >
-                              Shop
-                            </Button>
-                          </CardContent>
-                        </CardActionArea>
-                      </Card>
-                      <Box sx={{ marginBottom: "70px" }}></Box>
-                    </Grid>
-                  );
-                })
-              ) : (
-                <Typography variant="subtitle" color="primary.main">
-                  No Data
-                </Typography>
-              )}
-            </Grid>
-          </Grid>
-        </Box>
-      </Grid>
-      <Grid item lg={1} mt={4}></Grid>
+      </Grid>  
     </Grid>
   );
 };

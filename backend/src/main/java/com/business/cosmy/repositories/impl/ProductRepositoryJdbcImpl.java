@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.business.cosmy.dto.ProductColorDTO;
 import com.business.cosmy.dto.ProductCupsizeDTO;
 import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
@@ -47,34 +48,22 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 
 	@Override
 	public List<ProductCupsizeDTO> findStockQtyCupSize(BigInteger productId, String colorCode) {
-		String sSql = " WITH StockData AS ( "
-				+ " SELECT CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, "
-				+ " CL.COLOR_CODE AS ITEM_COLOR,IT.STOCK_QTY_BGK5, CS.PRICE "
-				+ " FROM CM_MAS_PRODUCTS PD "
-				+ " LEFT JOIN CM_PRODUCT_IMAGES CL ON PD.PRODUCT_ID = CL.PRODUCT_ID "
-				+ " LEFT JOIN CM_MAS_CUP_SIZES CS ON PD.PRODUCT_ID = CS.PRODUCT_ID "
-				+ " LEFT JOIN CM_ITEM_SKU IT ON PD.PRODUCT_NAME = IT.ITEM_STYLE "
+		String sSql = "SELECT CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, CS.SIZE_SAP, "
+				+ " IT.ITEM_COLOR AS COLOR_CODE, IT.STOCK_QTY_BGK5,  "
+				+ " COALESCE(D.REQ_QTY_TOTAL, 0) AS REQ_QTY_TOTAL,  "
+				+ " GREATEST(IT.STOCK_QTY_BGK5 - COALESCE(D.REQ_QTY_TOTAL, 0), 0) AS STOCK_QTY_TOTAL, CS.PRICE "
+				+ " FROM CM_MAS_CUP_SIZES CS "
+				+ " LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID = CS.PRODUCT_ID "
+				+ " LEFT JOIN CM_ITEM_SKU IT ON PD.PRODUCT_NAME = IT.ITEM_STYLE  "
 				+ " AND CS.CUP_SAP = IT.ITEM_CUP AND CS.SIZE_SAP = IT.ITEM_SIZE "
-				+ " AND CL.COLOR_CODE = IT.ITEM_COLOR "
-				+ " WHERE PD.PRODUCT_ID = ? AND CL.COLOR_CODE = ? "
-				+ " GROUP BY CS.CUP_SIZE_ID, CS.PRODUCT_ID, CS.CUP, CS.CUP_SAP, CS.SIZE, "
-				+ " CS.SIZE_SAP,CL.COLOR_CODE, IT.STOCK_QTY_BGK5, CS.PRICE ), "
-				+ " DemandData AS ( "
-				+ " SELECT D.[STYLE], CS.CUP, CS.CUP_SAP, CS.[SIZE], CS.SIZE_SAP, D.COLOR AS ITEM_COLOR, "
-				+ " SUM(D.REQ_QTY) AS REQ_QTY_TOTAL "
+				+ " LEFT JOIN ( SELECT D.CUP, D.SIZE, D.COLOR AS ITEM_COLOR, SUM(D.REQ_QTY) AS REQ_QTY_TOTAL "
 				+ " FROM CMY_DEMAND_ORDER_D D "
 				+ " LEFT JOIN CMY_DEMAND_ORDER_H H ON D.ORDER_NO = H.ORDER_NO "
-				+ " LEFT JOIN CM_MAS_CUP_SIZES CS ON D.PRODUCT_ID = CS.PRODUCT_ID "
-				+ " AND D.CUP = CS.CUP AND D.SIZE = CS.SIZE "
-				+ " WHERE H.STEP_ID IN (10, 20, 50) AND D.PRODUCT_ID = ? AND D.COLOR = ? "
-				+ " GROUP BY D.[STYLE], CS.CUP, CS.CUP_SAP, CS.[SIZE], CS.SIZE_SAP, D.COLOR ) "
-				+ " SELECT S.CUP_SIZE_ID,S.PRODUCT_ID,S.CUP AS CUP, S.CUP_SAP,S.SIZE, S.SIZE_SAP, "
-				+ " S.ITEM_COLOR AS COLOR_CODE, S.STOCK_QTY_BGK5,D.REQ_QTY_TOTAL, "
-				+ " CASE WHEN S.STOCK_QTY_BGK5 - COALESCE(D.REQ_QTY_TOTAL, 0) < 0 THEN 0 "
-				+ " ELSE S.STOCK_QTY_BGK5 - COALESCE(D.REQ_QTY_TOTAL, 0) "
-				+ " END AS STOCK_QTY_TOTAL, S.PRICE "
-				+ " FROM StockData S "
-				+ " LEFT JOIN DemandData D ON S.CUP = D.CUP AND S.SIZE = D.[SIZE] AND S.ITEM_COLOR = D.ITEM_COLOR ";
+				+ " WHERE H.STEP_ID IN (10, 20, 50) "
+				+ " AND D.PRODUCT_ID = ? AND D.COLOR = ? "
+				+ " GROUP BY D.CUP, D.SIZE, D.COLOR "
+				+ " ) D ON CS.CUP = D.CUP AND CS.SIZE = D.SIZE AND IT.ITEM_COLOR = D.ITEM_COLOR "
+				+ " WHERE PD.PRODUCT_ID = ? AND IT.ITEM_COLOR = ?";
 
 		List<ProductCupsizeDTO> response = new ArrayList<>();
 		try {
@@ -126,6 +115,23 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 					new Object[] {
 							productId, colorCode, cup, size, 
 							productId, colorCode, cup, size
+					});
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return response;
+	}
+
+
+	@Override
+	public List<ProductColorDTO> findProductMaster(BigInteger productId) {
+		String sSql = " SELECT PRODUCT_NAME, COLOR_SAP FROM VIEW_PRODUCT_MASTER WHERE PRODUCT_ID = ? GROUP BY PRODUCT_NAME, COLOR_SAP ";
+
+		List<ProductColorDTO> response = new ArrayList<>();
+		try {
+			response = primaryJdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductColorDTO>(ProductColorDTO.class),
+					new Object[] {
+							productId
 					});
 		} catch (DataAccessException e) {
 			System.out.println(e);
