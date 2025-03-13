@@ -578,8 +578,9 @@ const HistoryPage = () => {
                                         <StyledTableCell align="left">Company name</StyledTableCell>
                                         <StyledTableCell align="left">Name</StyledTableCell>
                                         <StyledTableCell align="center">Order Date</StyledTableCell>
-                                        <StyledTableCell align="center">Total (฿)</StyledTableCell>
                                         <StyledTableCell align="center">Total QTY</StyledTableCell>
+                                        <StyledTableCell align="center">Total (฿)</StyledTableCell>
+                                        
                                         <StyledTableCell align="center">Status</StyledTableCell>
                                         <StyledTableCell align="center">Action</StyledTableCell>
                                         <StyledTableCell align="center">Detail</StyledTableCell>
@@ -615,8 +616,9 @@ const HistoryPage = () => {
                                                     <StyledTableCell align="left">{row.companyName}</StyledTableCell>
                                                     <StyledTableCell align="left">{row.custName}</StyledTableCell>
                                                     <StyledTableCell align="center">{formattedDate}<br></br>{formattedTime}</StyledTableCell>
-                                                    <StyledTableCell align="right">{formatCurrency(row.amount)}</StyledTableCell>
                                                     <StyledTableCell align="right">{row.totalQTY}</StyledTableCell>
+                                                    <StyledTableCell align="right">{formatCurrency(row.amount)}</StyledTableCell>
+                                                    
                                                     <StyledTableCell align="center">
                                                         <Box
                                                             sx={{
