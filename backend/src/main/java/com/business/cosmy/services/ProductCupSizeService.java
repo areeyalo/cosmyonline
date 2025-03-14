@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ProductCupsizeDTO;
+import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.entity.Products;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
@@ -34,7 +35,7 @@ public class ProductCupSizeService {
     
     public List<ProductCupsizeDTO> findTotalStockByProductId(BigInteger productId, String colorCode) {
 
-        List<ProductCupsizeDTO> dtProduct = productRepositoryJdbc.findStockQtyCupSize(productId, colorCode);
+        List<StockDTO> dtStockTotal = productRepositoryJdbc.findTotalStock(productId, colorCode);
 
         String productName = Optional.ofNullable(productRepository.findProductByProductId(productId))
             .map(Products::getProductName)
@@ -42,7 +43,7 @@ public class ProductCupSizeService {
 
         Map<String, TwcMaterialAllDTO> priceCache = new ConcurrentHashMap<>();
 
-        return dtProduct.stream().map(dt -> {
+        return dtStockTotal.stream().map(dt -> {
             String key = dt.getCupSap() + "-" + dt.getSizeSap() + "-" + colorCode;
 
             TwcMaterialAllDTO price = priceCache.computeIfAbsent(key, k -> 
@@ -57,10 +58,12 @@ public class ProductCupSizeService {
                 return null;
             }
 
+            int leftQty = (dt.getLeftQty() == 0) ? dt.getStockQtyBgk5() : dt.getLeftQty();
+            
             return new ProductCupsizeDTO(
                 dt.getCupSizeId(), productId, dt.getCup(), dt.getCupSap(),
                 dt.getSize(), dt.getSizeSap(), colorCode, dt.getStockQtyBgk5(),
-                dt.getReqQtyTotal(), dt.getStockQtyTotal(), retailSale
+                leftQty, retailSale
             );
         })
         .filter(Objects::nonNull)

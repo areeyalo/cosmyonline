@@ -216,7 +216,7 @@ public class CartsService {
     }
 
     private ProductDetail createNewProductDetail(BigInteger productId, String color, List<ItemRequest> itemRequests) {
-        ProductImages productImg = productImageRepository.findByProductIdAndImageHeadAndColorCode(productId, 1, color);
+        ProductImages productImg = productImageRepository.findByProductIdAndImageHead(productId, 1);
         
         ProductDetail newProductDetail = new ProductDetail();
         newProductDetail.setColor(color);

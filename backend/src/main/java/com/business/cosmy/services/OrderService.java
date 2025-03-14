@@ -91,9 +91,6 @@ public class OrderService {
             for (Product products : requests.getProducts()) {
                 for (ProductDetail details : products.getProductDetails()) {
                     for (CartItem items : details.getItems()) {
-                        ProductCupsizeDTO cupSize = productRepositoryJdbc
-                                .findStockQtyCupSizeByProductIdAndColorCodeAndCupAndSize(
-                                        products.getProductId(), details.getColor(), items.getCup(), items.getSize());
 
                         OrderDetail newDetail = new OrderDetail();
                         newDetail.setOrderNo(requests.getOrderNo());
@@ -111,13 +108,10 @@ public class OrderService {
                         double priceExcVat = Double.parseDouble(df.format(items.getPrice()));
                         double priceIncVat = Double.parseDouble(df.format(items.getPrice() * 1.07));
 
-                        if (cupSize != null) {
-                            newDetail.setStockQty(cupSize.getStockQtyTotal());
-                        } else {
-                            StockDTO stock = productRepositoryJdbc.findCheckStockBGK5(
+                            StockDTO stock = productRepositoryJdbc.findCheckStock(
                                     products.getProductName(), details.getColor(), items.getCupSap(), items.getSizeSap());
-                            newDetail.setStockQty(stock.getStockQtyBgk5());
-                        }
+                            
+                            newDetail.setStockQty(stock.getLeftQty() != 0 ? stock.getLeftQty() : stock.getStockQtyBgk5());
 
                         newDetail.setPriceExcVat(priceExcVat);
                         newDetail.setOrderAmtExcvat(priceExcVat * items.getReqQty());
@@ -219,14 +213,10 @@ public class OrderService {
                     ProductDetail detail = new ProductDetail();
                     detail.setColor(color);
 
-                    List<ProductImages> productImg = productImageRepository.findListByProductIdAndImageHeadAndColorCode(
-                            oDtProd.getProductId(), 1, color);
+                    ProductImages productImg = productImageRepository.findByProductIdAndImageHead(
+                            oDtProd.getProductId(), 1);     
                     
-                    if (productImg != null && !productImg.isEmpty()) {
-                        detail.setFilePath(productImg.get(0).getFilePath()); 
-                    } else {
-                        detail.setFilePath(""); 
-                    }
+                    detail.setFilePath(productImg != null ? productImg.getFilePath() : "");
 
                     List<CartItem> items = new ArrayList<>();
 

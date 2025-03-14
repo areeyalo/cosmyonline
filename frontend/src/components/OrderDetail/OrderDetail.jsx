@@ -243,7 +243,7 @@ const OrderDetail = (props) => {
                             product.productDetails.forEach((detail) => {
                                 detail.items.forEach((item) => {
                                     productTotalQty += item.reqQty;
-                                    productTotalAmount += (item.price * 1.07) * item.reqQty;
+                                    productTotalAmount += (item.price * 1.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,') * item.reqQty;
                                 });
                             });
 

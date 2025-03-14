@@ -99,7 +99,7 @@ public class ProductService {
 
     public List<ProductColorDTO> getProductColors(BigInteger productId) {
         List<ProductColorDTO> response = new ArrayList<>();
-        List<ProductColorDTO> product = productRepositoryJdbc.findProductMaster(productId);
+        List<ProductColorDTO> product = productRepositoryJdbc.findColorProductMaster(productId);
         
         for (ProductColorDTO dbProduct : product) {
             TwcMaterialAllDTO colorCode = twcMaterialRepositoryJdbc.findColorByItemCodeAndColorCode(
