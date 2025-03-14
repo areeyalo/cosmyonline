@@ -133,7 +133,10 @@ const HistoryPage = () => {
             if (response) {
                 setProfile(response.data); 
                 setAddressData(response.data.shippingAddress);
-                assignProgressData(response.data.companyId);       
+
+                let parentCompanyId = response.data.company.parentCompany;
+                let companyId = parentCompanyId == null ? response.data.companyId: parentCompanyId;
+                assignProgressData(companyId);       
             } else {
                 
             }
