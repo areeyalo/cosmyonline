@@ -42,5 +42,9 @@ public class Carts {
 
     @NotNull
     private Integer stepId; 
+    
+    private Integer totalReqQty;
+    private Integer totalOrderAmtExcvat;
+    private Integer totalOrderAmtIncvat;
 
 }

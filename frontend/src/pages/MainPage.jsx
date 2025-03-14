@@ -167,10 +167,12 @@ const MainPage = () => {
           >
             {products.length > 0 ? (
               products.map((res, index) => {
-                let filePath =
-                  res.productImages.length > 0
-                    ? res.productImages[0].filePath
-                    : "./assets/images/products/noimage.jpg";
+                let imageHeadImage = res.productImages.find(img => img.imageHead === 1);
+
+                let filePath = imageHeadImage
+                  ? imageHeadImage.filePath
+                  : "../assets/images/products/noimage.jpg";
+
                 let price = `${res.currencyCode}${(res.material.retailSale * 1.07).toFixed(2)}`;
                 let priceText = price;
                 let pathLocation = `product/${res.productId}`;

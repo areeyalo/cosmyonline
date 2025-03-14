@@ -2,10 +2,12 @@ package com.business.cosmy.secondEntity;
 
 import java.util.Date;
 
-import jakarta.persistence. *;
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import lombok.Data;
 
 @Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class TwcMaterialAllDTO {
 
     private String plant;
@@ -31,4 +33,5 @@ public class TwcMaterialAllDTO {
     private String returnFlag;
     private Date timeStamp;
   
+    private String colorCode;
 }
