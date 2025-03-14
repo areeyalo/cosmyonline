@@ -41,10 +41,11 @@ const ProductDetail = () => {
         setProduct(result);
         dispatch(unLoading());
 
-        let filePath =
-          result.productImages.length > 0
-            ? result.productImages[0].filePath
-            : "../assets/images/products/noimage.jpg";
+        let imageHeadImage = result.productImages.find(img => img.imageHead === 1);
+
+        let filePath = imageHeadImage 
+          ? imageHeadImage.filePath 
+          : "../assets/images/products/noimage.jpg";
 
         setFilePath(filePath);
         const filteredImages = result.productImages.filter(
