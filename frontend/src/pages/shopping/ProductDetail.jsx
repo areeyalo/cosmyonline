@@ -31,14 +31,14 @@ const ProductDetail = () => {
 
   useEffect(() => {
     getProductDetail(productId);
-  }, [productId], []);
+    getProductColors(productId);
+  }, [productId]);
 
   const getProductDetail = async (productId) => {
     dispatch(showLoading());
     await ProductService.getProductDetail(productId)
       .then((result) => {
         setProduct(result);
-        setColors(result.productColors);
         dispatch(unLoading());
 
         let filePath =
@@ -47,9 +47,8 @@ const ProductDetail = () => {
             : "../assets/images/products/noimage.jpg";
 
         setFilePath(filePath);
-        let color = result.productImages[0].colorCode;
         const filteredImages = result.productImages.filter(
-          (image) => image.imageHead === 0 && image.colorCode === color
+          (image) => image.imageHead === 0 
         );
         const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
         setImgDetail(sortedImages);
@@ -73,15 +72,11 @@ const ProductDetail = () => {
       });
   };
 
-  useEffect(() => {
-    getProductColors(productId);
-  }, []);
-
   const handleColorSelect = async (colorCode) => {
-     setSelectedColor(colorCode);
+    setSelectedColor(colorCode);
 
     const selectedImage = product.productImages.find(
-      (image) => image.colorCode === colorCode && image.imageHead === 1
+      (image) => image.imageHead === 1
     );
 
     const newFilePath = selectedImage
@@ -90,7 +85,7 @@ const ProductDetail = () => {
     setFilePath(newFilePath);
 
     const filteredImages = product.productImages.filter(
-      (image) => image.colorCode === colorCode && image.imageHead === 0
+      (image) => image.imageHead === 0
     );
 
     const sortedImages = filteredImages.sort((a, b) => a.imageId - b.imageId);
@@ -158,56 +153,53 @@ const ProductDetail = () => {
           <Typography color="primary.main" sx={{ fontSize: "24px" }}>
             {product.productDesc}
           </Typography>
-          <Typography
-            color="primary.main" fontWeight={600}
-            sx={{ fontSize: "18px", mt: 3 }}
-          >
-            Color
-          </Typography>
         </Box>
-        <Box p={2} display="flex" flexDirection="row" alignItems="center">
-        {(colors ?? []).map((color, idx) => (
-            <Box key={idx} textAlign="center" mx={1} position="relative">
-              <Button
-                variant="contained"
-                onClick={() => handleColorSelect(color.colorCode)}
-                sx={{
-                  width: 50,
-                  height: 50,
-                  backgroundColor: color.hexColorCode,
-                  color: "#fff",
-                  "&:hover": {
-                    backgroundColor: color.hexColorCode,
-                  },
-                  flexGrow: 3,
-                  boxShadow: "none",
-                  borderRadius: "10px",
-                  border: selectedColor === color.colorCode ? "2px solid #003F51" : "1px solid #A1A1A1",
-                  position: "relative",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center"
-                }}
-              >
-                {selectedColor === color.colorCode && (
-                  <CheckCircleIcon
+        <Box p={2} display="flex" flexDirection="row" >
+          <Grid container spacing={2} justifyContent="flex-start">
+            {(colors ?? []).map((color, idx) => (
+              <Grid item xs={4} sm={3} md={2} lg={1.33} key={idx}>
+                <Box textAlign="center" position="relative">
+                  <Button
+                    variant="contained"
+                    onClick={() => handleColorSelect(color.colorCode)}
                     sx={{
-                      color: selectedColor === 'BL' ? "#fff" : "#003F51",
-                      fontSize: 20,
-                      position: "absolute",
-                      bottom: 2,
-                      right: 2,
+                      width: 50,
+                      height: 50,
+                      backgroundColor: color.hexColorCode,
+                      color: "#fff",
+                      "&:hover": {
+                        backgroundColor: color.hexColorCode,
+                      },
+                      boxShadow: "none",
+                      borderRadius: "10px",
+                      border: selectedColor === color.colorCode ? "2px solid #003F51" : "1px solid #A1A1A1",
+                      position: "relative",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}
-                  />
-                )}
-              </Button>
-              <Typography color="primary.main" fontWeight={600} sx={{ mt: 1 }}>
-                {color.colorCode}
-              </Typography>
-            </Box>
-          ))}
+                  >
+                    {selectedColor === color.colorCode && (
+                      <CheckCircleIcon
+                        sx={{
+                          color: selectedColor === "BL" ? "#fff" : "#003F51",
+                          fontSize: 20,
+                          position: "absolute",
+                          bottom: 2,
+                          right: 2,
+                        }}
+                      />
+                    )}
+                  </Button>
+                  <Typography color="primary.main" fontWeight={600} sx={{ mt: 1 }}>
+                    {color.colorCode}
+                  </Typography>
+                </Box>
+              </Grid>
+            ))}
+          </Grid>
         </Box>
-        <Box  sx={{ borderBottom: "1px solid #68939F" }}>
+        <Box sx={{ borderBottom: "1px solid #68939F" }}>
           {/* <Typography color="primary.main" fontWeight={600}>
             {selectedColor === "" ? "CODE COLOR" : selectedColor}
           </Typography> */}
@@ -215,17 +207,24 @@ const ProductDetail = () => {
         {selectedColor && (
           <Box p={3}>
             <OrderSelect productId={productId} selectedColor={selectedColor} productCupsize={productCupsize} formData={formData}
-              setFormData={setFormData}/>
+              setFormData={setFormData} />
           </Box>
         )}
-        {!selectedColor && (
+        {!selectedColor && colors.length > 0  &&(
           <Box p={3}>
             <Typography color="primary.main" fontWeight={600} sx={{ fontSize: "32px", mt: 3 }} align="center">
               Select Color
             </Typography>
           </Box>
         )}
-      </Grid>  
+         {(!colors || colors.length === 0) && (
+          <Box p={3}>
+            <Typography color="primary.main" fontWeight={600} sx={{ fontSize: "32px", mt: 3 }} align="center">
+              No Colors!
+            </Typography>
+          </Box>
+        )}
+      </Grid>
     </Grid>
   );
 };

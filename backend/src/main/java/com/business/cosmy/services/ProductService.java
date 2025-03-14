@@ -16,7 +16,6 @@ import com.business.cosmy.entity.ColorHex;
 import com.business.cosmy.entity.ProductImages;
 import com.business.cosmy.entity.Products;
 import com.business.cosmy.repositories.ColorHexRepository;
-import com.business.cosmy.repositories.ProductColorsRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
@@ -33,10 +32,7 @@ public class ProductService {
 
     @PersistenceContext
     private EntityManager entityManager;
-
-    @Autowired
-    ProductColorsRepository productColorsRepository;
-    
+   
     @Autowired
     private TwcMaterialRepositoryJdbc twcMaterialRepositoryJdbc;
     
@@ -56,7 +52,6 @@ public class ProductService {
         //enable product image flag = 0 only
         Session session = entityManager.unwrap(Session.class);
         session.enableFilter("filterFlag");
-        session.enableFilter("filterFlagColor");
         
         if (productGroupId != null) {
             pagedResult = productRepository.findAllByFlagDelAndProductTypeId(flag_del, productGroupId, paging);
@@ -107,17 +102,17 @@ public class ProductService {
         List<ProductColorDTO> product = productRepositoryJdbc.findProductMaster(productId);
         
         for (ProductColorDTO dbProduct : product) {
-            TwcMaterialAllDTO colorCodeList = twcMaterialRepositoryJdbc.findColorByItemCodeAndColorCode(
+            TwcMaterialAllDTO colorCode = twcMaterialRepositoryJdbc.findColorByItemCodeAndColorCode(
                 dbProduct.getProductName(), dbProduct.getColorSap()
             );
-             if(colorCodeList != null) {
+             if(colorCode != null) {
                 ColorHex hexColorCode = colorHexRepository.findColorHexByColorCode(
-                   colorCodeList.getColorCode()
+                		colorCode.getColorCode()
                 );
 
                 if (hexColorCode != null) { 
                     ProductColorDTO res = new ProductColorDTO();
-                    res.setColorCode(colorCodeList.getColorCode());
+                    res.setColorCode(colorCode.getColorCode());
                     res.setHexColorCode(hexColorCode.getColorCodeHex());
 
                     response.add(res);
@@ -127,8 +122,4 @@ public class ProductService {
         return response;
     }
 
-
-    public List<ProductImages> getColorInProductImgByProductIdAndProductHead (BigInteger productId){
-        return productImageRepository.findByProductIdAndImageHead(productId,1);
-    }
 }

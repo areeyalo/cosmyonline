@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.ProductColorDTO;
-import com.business.cosmy.entity.ProductColors;
 import com.business.cosmy.entity.ProductImages;
 import com.business.cosmy.entity.Products;
 import com.business.cosmy.exception.ResourceNotFoundException;

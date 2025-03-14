@@ -69,11 +69,7 @@ public class CartsService {
 
     @Autowired
     private  OrderHistoryRepositoryJdbc  orderHistoryRepositoryJdbc;
-    
-    @Autowired
-    private TwcMaterialRepositoryJdbc twcMaterialRepositoryJdbc;
    
-
     @Transactional
     public Carts createCart(Integer customerId, List<ProductRequest> requests) {
 
@@ -104,8 +100,8 @@ public class CartsService {
 
             List<ProductDetail> details = new ArrayList<>();
             for (ProductDetailRequest detailRequest : request.getProductDetails()) {
-                ProductImages productImg = productImageRepository.findByProductIdAndImageHeadAndColorCode(
-                        request.getProductId(), 1, detailRequest.getColor());
+                ProductImages productImg = productImageRepository.findByProductIdAndImageHead(
+                        request.getProductId(), 1);
 
                 ProductDetail detail = new ProductDetail();
                 detail.setColor(detailRequest.getColor());

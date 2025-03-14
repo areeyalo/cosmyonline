@@ -15,7 +15,6 @@ public class ProductColorDTO {
 	private String cupSap;
 	private String size;
 	private String sizeSap;
-	private Integer colorId;
 	private String colorSap;
 	private String itemCode;
 	private Integer price;
