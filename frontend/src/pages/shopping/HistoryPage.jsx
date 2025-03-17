@@ -44,6 +44,9 @@ import CartsService from "../../services/CartsService";
 import { useDispatch, useSelector } from "react-redux";
 import { unLoading, showLoading } from "../../redux/action/loadingAction";
 import moment from 'moment';
+import authendService from "../../services/AuthenService";
+import TokenService from "../../services/TokenService";
+
 const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
     const [rows, setRows] = useState([]);
@@ -72,6 +75,8 @@ const HistoryPage = () => {
 
     const cartQuantity = useSelector((state) => state.cart.quantity);
     const dispatch = useDispatch();
+
+    const accessToken = TokenService.getAccessToken();
 
     const [stepIdGroupMap, setStepIdGroupMap] = useState({});
 
@@ -120,6 +125,13 @@ const HistoryPage = () => {
     };
 
     const totalPages = Math.ceil(total / pageSize);
+
+    useEffect(() => {
+        //check session
+        authendService.checkSession(accessToken);
+        fetchData2();
+        fetchData(pageNo, pageSize, search, startDate, endDate, filterId_group);
+    }, []);
 
     useEffect(() => {
         fetchData(pageNo, pageSize, search, startDate, endDate, filterId_group);

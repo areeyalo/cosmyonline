@@ -233,7 +233,7 @@ const HistoryDetail = () => {
                                         <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Color</StyledTableCell>
                                         <StyledTableCell sx={{ width: '20%', textAlign: 'center' }}>Size</StyledTableCell>
                                         <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Price(฿)</StyledTableCell>
-                                        <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Quantity</StyledTableCell>
+                                        <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>QTY</StyledTableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -276,7 +276,7 @@ const HistoryDetail = () => {
                                                                 )}
                                                                 <StyledTableCell sx={{ width: '20%', textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</StyledTableCell>
                                                                 <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
-                                                                <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>{item.reqQty}</StyledTableCell>
+                                                                <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>{item.reqQty}</StyledTableCell>
                                                             </TableRow>
                                                         ))}
                                                           <StyledTableCell2 colSpan={6} />
