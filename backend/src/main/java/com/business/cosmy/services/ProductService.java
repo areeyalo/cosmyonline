@@ -24,6 +24,7 @@ import com.business.cosmy.secondRepositories.jdbc.TwcMaterialRepositoryJdbc;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.apache.commons.lang3.StringUtils;
 
 @Service
 public class ProductService {
@@ -32,43 +33,36 @@ public class ProductService {
 
     @PersistenceContext
     private EntityManager entityManager;
-   
+
     @Autowired
     private TwcMaterialRepositoryJdbc twcMaterialRepositoryJdbc;
-    
+
     @Autowired
     private ProductImageRepository productImageRepository;
-    
+
     @Autowired
     ProductRepositoryJdbc productRepositoryJdbc;
-    
+
     @Autowired
     ColorHexRepository colorHexRepository;
 
-    public List<Products> getAllProducts(String flag_del, Integer productGroupId, Integer pageNo, Integer pageSize,
+    public List<Products> getAllProducts(String flag_del, Integer productTypeId, String keyword, Integer pageNo,
+            Integer pageSize,
             String sortBy) {
         Pageable paging = PageRequest.of(pageNo, pageSize, Sort.by(sortBy));
         List<Products> pagedResult = new ArrayList<Products>();
-        //enable product image flag = 0 only
+        // enable product image flag = 0 only
         Session session = entityManager.unwrap(Session.class);
         session.enableFilter("filterFlag");
-        
-        if (productGroupId != null) {
-            pagedResult = productRepository.findAllByFlagDelAndProductTypeId(flag_del, productGroupId, paging);
-            for(Products pd :pagedResult) {	  		 
-            	TwcMaterialAllDTO matetial = twcMaterialRepositoryJdbc.findMaterialByItemCode(pd.getProductName());
-            	if(matetial != null) {
-            		pd.setMaterial(matetial);
-            	}else {
-            	pd.setMaterial(null);
-            	}
-            }
-        } else {
-            pagedResult = productRepository.findAllByFlagDel(flag_del,
-                    paging);
-            for(Products pd :pagedResult) {	  		 
-            	TwcMaterialAllDTO matetial = twcMaterialRepositoryJdbc.findMaterialByItemCode(pd.getProductName());
-            	pd.setMaterial(matetial);
+
+        pagedResult = productRepository.findByFlagDelAndProductTypeIdAndProductNameContainingIgnoreCase("0", productTypeId, keyword, paging);
+      
+        for (Products pd : pagedResult) {
+            TwcMaterialAllDTO matetial = twcMaterialRepositoryJdbc.findMaterialByItemCode(pd.getProductName());
+            if (matetial != null) {
+                pd.setMaterial(matetial);
+            } else {
+                pd.setMaterial(null);
             }
         }
 
@@ -88,11 +82,20 @@ public class ProductService {
     public Integer countTotalbyProductTypeId(String flag_del, Integer productGroupId) {
         Integer totalRow = 0;
         // totalRow = productRepository.findByFlagDel(flag_del).size();
-        totalRow = productRepository.findByFlagDelAndProductTypeId(flag_del, productGroupId).size();
+        totalRow = productRepository.findByFlagDelAndProductTypeId(flag_del, productGroupId)
+                .size();
         return totalRow;
     }
 
-    public Products findProductByProductId(BigInteger productId){
+    public Integer countTotalbyProductTypeIdAndProductName(String flag_del, Integer productTypeId, String keyword) {
+        Integer totalRow = 0;
+        // totalRow = productRepository.findByFlagDel(flag_del).size();
+        totalRow = productRepository.findByFlagDelAndProductTypeIdAndProductNameContainingIgnoreCase(flag_del, productTypeId, keyword)
+                .size();
+        return totalRow;
+    }
+
+    public Products findProductByProductId(BigInteger productId) {
         Products product = productRepository.findProductByProductId(productId);
         return product;
     }
@@ -100,24 +103,22 @@ public class ProductService {
     public List<ProductColorDTO> getProductColors(BigInteger productId) {
         List<ProductColorDTO> response = new ArrayList<>();
         List<ProductColorDTO> product = productRepositoryJdbc.findColorProductMaster(productId);
-        
+
         for (ProductColorDTO dbProduct : product) {
             TwcMaterialAllDTO colorCode = twcMaterialRepositoryJdbc.findColorByItemCodeAndColorCode(
-                dbProduct.getProductName(), dbProduct.getColorSap()
-            );
-             if(colorCode != null) {
+                    dbProduct.getProductName(), dbProduct.getColorSap());
+            if (colorCode != null) {
                 ColorHex hexColorCode = colorHexRepository.findColorHexByColorCode(
-                		colorCode.getColorCode()
-                );
+                        colorCode.getColorCode());
 
-                if (hexColorCode != null) { 
+                if (hexColorCode != null) {
                     ProductColorDTO res = new ProductColorDTO();
                     res.setColorCode(colorCode.getColorCode());
                     res.setHexColorCode(hexColorCode.getColorCodeHex());
 
                     response.add(res);
-                }  
-             }
+                }
+            }
         }
         return response;
     }

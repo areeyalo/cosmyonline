@@ -11,6 +11,7 @@ import {
   ListItemButton,
   ListItemText,
   Pagination,
+  TextField,
   Typography,
 } from "@mui/material";
 import React, { useState, useEffect, useCallback } from "react";
@@ -23,19 +24,21 @@ import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../redux/action/loadingAction";
 import TokenService from "../services/TokenService";
 import authendService from "../services/AuthenService";
+import { debounce } from "lodash";
 
 const MainPage = () => {
   const dispatch = useDispatch();
   const accessToken = TokenService.getAccessToken();
 
   const [products, setProducts] = useState([]);
+  const [productDetail, setProductDetail] = useState("");
   const [productGroup, setProductGroup] = useState(1);
   const [category, setCategory] = useState([]);
   const [pages, setPages] = useState(1);
+  const [keyword, setKeyword] = useState("");
 
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentPage2, setCurrentPage2] = useState(1);
 
   //list category
   const getCategoryList = async () => {
@@ -51,17 +54,25 @@ const MainPage = () => {
       });
   };
 
-  const getProductList = async (pageNo, pageSize, sortBy, productGroupId) => {
+  const getProductList = async (
+    pageNo,
+    pageSize,
+    sortBy,
+    keyword,
+    productGroupId
+  ) => {
     dispatch(showLoading());
     await ProductService.getProductList(
       pageNo,
       pageSize,
       sortBy,
+      keyword,
       productGroupId
     )
       .then((result) => {
         setProducts(result.productList);
         setPages(result.totalPage);
+        ShowProductDetail(result.productList);
         dispatch(unLoading());
       })
       .catch((err) => {
@@ -69,23 +80,157 @@ const MainPage = () => {
         console.log(err);
       });
   };
+
+  const ShowProductDetail = (productList) => {
+    setProductDetail(
+      productList.map((res, index) => {
+        let imageHeadImage = res.productImages.find(
+          (img) => img.imageHead === 1
+        );
+
+        let filePath = imageHeadImage
+          ? imageHeadImage.filePath
+          : "../assets/images/products/noimage.jpg";
+
+        let price = `${res.currencyCode}${(
+          res.material.retailSale * 1.07
+        ).toFixed(2)}`;
+        let priceText = price;
+        let pathLocation = `product/${res.productId}`;
+        return (
+          <Grid
+            item
+            style={{ display: "flex", flexDirection: "column" }}
+            xs={12}
+            sm={12}
+            md={6}
+            lg={3}
+            p={2}
+            key={res.productId}
+          >
+            <Card className="card-component">
+              <CardActionArea
+                href={pathLocation}
+                target="_self"
+                sx={{
+                  backgroundColor: "#F1F1F1",
+                  height: "100%",
+                }}
+              >
+                <CardMedia
+                  component="img"
+                  image={filePath}
+                  sx={{
+                    objectFit: "scale-down",
+                    maxHeight: "220px",
+                    background: "white",
+                  }}
+                  className="image-media"
+                ></CardMedia>
+                <div
+                  style={{
+                    position: "relative",
+                    color: "white",
+                    marginTop: "-58px",
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    height: "69px",
+                    background:
+                      "transparent linear-gradient(180deg, #57575700 0%, #003F51 100%) 0% 0% no-repeat padding-box",
+                    borderRadius: "0px 0px 15px 15px",
+                  }}
+                ></div>
+
+                <CardContent lg={12} sx={{ minHeight: "100px" }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <Typography
+                      gutterBottom
+                      variant="h6"
+                      component="div"
+                      sx={{ color: "primary.main" }}
+                    >
+                      {res.productName}
+                    </Typography>
+                    <Chip
+                      label={priceText}
+                      size="small"
+                      sx={{
+                        alignItems: "right",
+                        marginTop: "-50px",
+                        color: "white",
+                        marginRight: "-5px",
+                        zIndex: 1,
+                        font: "normal normal 400 18px / 28px Noto Sans Thai, Prompt",
+                      }}
+                      className="chip-price"
+                    />
+                  </Box>
+
+                  <Typography variant="body2" color="primary.main">
+                    {res.productDesc}
+                  </Typography>
+                </CardContent>
+                <CardContent
+                  lg={12}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    flexGrow: "1",
+                    backgroundColor: "#F1F1F1",
+                    borderRadius: "20px",
+                  }}
+                >
+                  <Button
+                    variant="contained"
+                    sx={{
+                      paddingLeft: "1rem",
+                      fontWeight: "400",
+                      width: "120px",
+                      lineHeight: "16px",
+                      boxShadow: "none",
+                    }}
+                  >
+                    Shop
+                  </Button>
+                </CardContent>
+              </CardActionArea>
+            </Card>
+          </Grid>
+        );
+      })
+    );
+  };
   useEffect(() => {
     //check session
     authendService.checkSession(accessToken);
     getCategoryList();
-    getProductList(0, pageSize, "productName", productGroup);
+    getProductList(0, pageSize, "productName", keyword, productGroup);
   }, []);
 
   const handleClick = (catId) => {
     setProductGroup(catId);
-    getProductList(0, pageSize, "productName", catId);
+    setKeyword("");
+    getProductList(0, pageSize, "productName", "", catId);
   };
 
   const handlePageChange = (event, page) => {
-    getProductList(page - 1, pageSize, "productName", productGroup);
+    getProductList(page - 1, pageSize, "productName", keyword, productGroup);
     setCurrentPage(page);
-    setCurrentPage2(page);
   };
+
+  const handleSearchChange = (e)=>{
+    setKeyword(e.target.value);
+    setCurrentPage(1);
+    searchChange(e.target.value);
+  }
+  const searchChange = debounce((keyword) => {
+    getProductList(0, pageSize, "productName", keyword, productGroup);
+  }, 500);
 
   return (
     <Grid container lg={12} md={12} sm={12} xs={12} sx={{ minHeight: "73vh" }}>
@@ -146,16 +291,29 @@ const MainPage = () => {
           >
             All Products
           </Typography>
-
-          {/* Pagination */}
-          <Grid item lg={12} display="flex" sx={{ float: "right" }}>
-            <Pagination
-              count={pages}
-              page={currentPage}
-              color="primary"
-              onChange={handlePageChange}
+          <Box sx={{ justifyContent: "right", display: "flex" }} mb={3}>
+            {/* Search Function */}
+            <TextField
+              id="search-item"
+              label="Search"
+              variant="outlined"
+              value={keyword}
+              onChange={handleSearchChange}
             />
-          </Grid>
+          </Box>
+          <Box>
+            {/* Pagination */}
+            <Grid item lg={12} display="flex" sx={{ float: "right" }}>
+              <Pagination
+                count={pages}
+                page={currentPage}
+                color="primary"
+                onChange={handlePageChange}
+                sx={{ textTransform: "uppercase" }}
+              />
+            </Grid>
+          </Box>
+
           {/* END: Pagination */}
           {/* Product Part */}
           <Grid
@@ -166,132 +324,10 @@ const MainPage = () => {
             justify="space-between"
           >
             {products.length > 0 ? (
-              products.map((res, index) => {
-                let imageHeadImage = res.productImages.find(img => img.imageHead === 1);
-
-                let filePath = imageHeadImage
-                  ? imageHeadImage.filePath
-                  : "../assets/images/products/noimage.jpg";
-
-                let price = `${res.currencyCode}${(res.material.retailSale * 1.07).toFixed(2)}`;
-                let priceText = price;
-                let pathLocation = `product/${res.productId}`;
-                return (
-                  <Grid
-                    item
-                    style={{ display: "flex", flexDirection: "column" }}
-                    xs={12}
-                    sm={12}
-                    md={6}
-                    lg={3}
-                    p={2}
-                    key={res.productId}
-                  >
-                    <Card className="card-component">
-                      <CardActionArea
-                        href={pathLocation}
-                        target="_self"
-                        sx={{
-                          backgroundColor: "#F1F1F1",
-                          height: "100%",
-                        }}
-                      >
-                        {/* <CardContent
-                 sx={{
-                   zIndex: 2,
-                   background:
-                     "transparent linear-gradient(180deg, #57575700 0%, #003F51 100%) 0% 0% no-repeat padding-box;",
-                 }}
-               ></CardContent> */}
-                        <CardMedia
-                          component="img"
-                          image={filePath}
-                          sx={{
-                            objectFit: "scale-down",
-                            maxHeight: "220px",
-                            background: "white",
-                          }}
-                          className="image-media"
-                        ></CardMedia>
-                        <div
-                          style={{
-                            position: "relative",
-                            color: "white",
-                            marginTop: "-58px",
-                            left: "50%",
-                            transform: "translateX(-50%)",
-                            height: "69px",
-                            background:
-                              "transparent linear-gradient(180deg, #57575700 0%, #003F51 100%) 0% 0% no-repeat padding-box",
-                            borderRadius: "0px 0px 15px 15px",
-                          }}
-                        ></div>
-
-                        <CardContent lg={12} sx={{ minHeight: "100px" }}>
-                          <Box
-                            sx={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                            }}
-                          >
-                            <Typography
-                              gutterBottom
-                              variant="h6"
-                              component="div"
-                              sx={{ color: "primary.main" }}
-                            >
-                              {res.productName}
-                            </Typography>
-                            <Chip
-                              label={priceText}
-                              size="small"
-                              sx={{
-                                alignItems: "right",
-                                marginTop: "-50px",
-                                color: "white",
-                                marginRight: "-5px",
-                                zIndex: 1,
-                                font: "normal normal 400 18px / 28px Noto Sans Thai, Prompt",
-                              }}
-                              className="chip-price"
-                            />
-                          </Box>
-
-                          <Typography variant="body2" color="primary.main">
-                            {res.productDesc}
-                          </Typography>
-                        </CardContent>
-                        <CardContent
-                          lg={12}
-                          sx={{
-                            display: "flex",
-                            justifyContent: "flex-end",
-                            flexGrow: "1",
-                            backgroundColor: "#F1F1F1",
-                            borderRadius: "20px",
-                          }}
-                        >
-                          <Button
-                            variant="contained"
-                            sx={{
-                              paddingLeft: "1rem",
-                              fontWeight: "400",
-                              width: "120px",
-                              lineHeight: "16px",
-                              boxShadow: "none",
-                            }}
-                          >
-                            Shop
-                          </Button>
-                        </CardContent>
-                      </CardActionArea>
-                    </Card>
-                  </Grid>
-                );
-              })
+              productDetail
             ) : (
               <Typography variant="subtitle" color="primary.main">
-                No Data
+                No Data Found.
               </Typography>
             )}
           </Grid>
