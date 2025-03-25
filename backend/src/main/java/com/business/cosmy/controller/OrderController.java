@@ -79,4 +79,14 @@ public class OrderController {
             return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+	
+    @GetMapping("/reorder/{orderNo}")
+    public ResponseEntity<Carts> getOrderReOrder(@PathVariable("orderNo") String orderNo) {
+        Carts response = orderService.ReOrder(orderNo);
+        if (response != null) {
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 }

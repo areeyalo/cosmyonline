@@ -46,6 +46,7 @@ import { unLoading, showLoading } from "../../redux/action/loadingAction";
 import moment from 'moment';
 import authendService from "../../services/AuthenService";
 import TokenService from "../../services/TokenService";
+import AlertService from "../../services/AlertService";
 
 const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
@@ -61,10 +62,10 @@ const HistoryPage = () => {
     const [total, setTotal] = useState(0);
     const [search, setSearch] = useState("");
     const [pageSize, setPageSize] = useState(20);
-    
+
     const [progress, setProgress] = useState({});
-    
-    
+
+
     const [filterId_group, setFilterId_group] = useState("");
 
     let today = new Date();
@@ -84,7 +85,7 @@ const HistoryPage = () => {
         const fetchStepIdGroups = async () => {
             try {
                 const data = await OrderHistoryService.getStepIdGroup();
-              
+
                 const newStepIdGroupMap = data.reduce((acc, item) => {
                     if (item.show_stepId_group === 1) {  // ถ้าต้องการแสดง
                         acc[item.stepId_group_name] = item.stepId_group;
@@ -97,7 +98,7 @@ const HistoryPage = () => {
                 console.error("Failed to fetch step ID groups", error);
             }
         };
-    
+
         fetchStepIdGroups();
     }, []);
 
@@ -107,8 +108,8 @@ const HistoryPage = () => {
         const newFilterIdGroup = stepIdGroupMap[status] || "";
         setFilterId_group(newFilterIdGroup);
     };
-    
-    
+
+
 
     const handlePageChange = (event, value) => {
         setPageNo(value - 1);
@@ -121,7 +122,7 @@ const HistoryPage = () => {
 
     const handleSearch = (searchValue) => {
         setSearch(searchValue);
-        setPageNo(0); 
+        setPageNo(0);
     };
 
     const totalPages = Math.ceil(total / pageSize);
@@ -143,31 +144,31 @@ const HistoryPage = () => {
         try {
             const response = await ProfileService.getProfileByCustomerId(customerId);
             if (response) {
-                setProfile(response.data); 
+                setProfile(response.data);
                 setAddressData(response.data.shippingAddress);
 
                 let parentCompanyId = response.data.company.parentCompany;
-                let companyId = parentCompanyId == null ? response.data.companyId: parentCompanyId;
-                assignProgressData(companyId);       
+                let companyId = parentCompanyId == null ? response.data.companyId : parentCompanyId;
+                assignProgressData(companyId);
             } else {
-                
+
             }
         } catch (error) {
-            
+
         } finally {
             setLoading(false);
         }
     };
 
-    const assignProgressData= async(companyId)=>{
-        let progress = await ProfileService.getProgressData(companyId).catch((error)=>{
+    const assignProgressData = async (companyId) => {
+        let progress = await ProfileService.getProgressData(companyId).catch((error) => {
             console.log(error);
         })
-        if(progress != null) setProgress(progress.data);
+        if (progress != null) setProgress(progress.data);
     }
-    
+
     const fetchData = async (pageNo, pageSize, search, startDate, endDate, filterId_group) => {
-        
+
         if (!customerId || !companyId) {
             return;
         }
@@ -178,10 +179,10 @@ const HistoryPage = () => {
                 console.log(err);
             });
 
-            setRows(response?.orderHistoryList || []); 
+            setRows(response?.orderHistoryList || []);
             setTotal(response?.total || 0);
-            
-           
+
+
         } catch (error) {
             console.error("Error fetching data:", error);
         } finally {
@@ -192,7 +193,7 @@ const HistoryPage = () => {
     const flagDelete = async (orderNo) => {
         try {
             const result = await Swal.fire({
-                title: "Do you want to cancel order?", 
+                title: "Do you want to cancel order?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#d33",
@@ -201,20 +202,21 @@ const HistoryPage = () => {
             });
 
             if (result.isConfirmed) {
+                dispatch(showLoading());
                 const response = await OrderService.flagDelete(orderNo, customerId);
-                
+
                 if (response.status === 200) {
-                    Swal.fire("Deleted!", "Your order has been canceled.", "success");
-                    await fetchData();
-                    window.location.reload();
+                    AlertService.showMessageSuccessAndRedirect("Order has been canceled.", "/shoppingcart");
                 } else {
                     Swal.fire("Error", "Failed to cancel the order. Please try again.", "error");
                 }
 
+                dispatch(unLoading());
             }
         } catch (error) {
-            Swal.fire("Error", "An error occurred while canceling the order.", "error");
+            AlertService.showMessageErrorAndRedirect(error, "/history");
             console.error(`Error flagging order ${orderNo} for deletion:`, error);
+            dispatch(unLoading());
         }
     };
 
@@ -233,14 +235,14 @@ const HistoryPage = () => {
                 text: "Order Date from must not be greater than Order Date to!",
                 icon: "error"
             });
-          
+
         }
     }
 
     const filteredRows = rows.filter(row => {
         const stepId = stepIdGroupMap[filter]; // ดึงค่าที่แมปไว้
         const matchesFilter = filter === 'All' || row.stepId_group === stepId;
-        
+
 
         const matchesStartDate = moment(row.orderDate).format('YYYY-MM-DD') >= moment(startDate).format('YYYY-MM-DD');
         const matchesEndDate = moment(row.orderDate).format('YYYY-MM-DD') <= moment(endDate).format('YYYY-MM-DD');
@@ -299,34 +301,29 @@ const HistoryPage = () => {
                     confirmButtonColor: "#3085d6",
                     confirmButtonText: "Confirm"
                 });
-                console.log("reload: ", result);
                 if (result.isConfirmed) {
+                    dispatch(showLoading());
                     let oldOrder;
                     dispatch(showLoading());
-                    await OrderService.getOrderByOrderNo(orderNo).then(async (res) => {
+                    await OrderService.getOrderReorder(orderNo).then(async (res) => {
                         oldOrder = res.data;
-                        await CartsService.reOrder(customerId, oldOrder).then((res) => {
+                        await CartsService.reOrder(customerId, oldOrder).then((response) => {
                             dispatch(unLoading());
-                            Swal.fire({
-                                icon: "success",
-                                title: "Success",
-                                text: "Success!",
-                                confirmButtonText: "OK",
-                            }).then((result) => {
-                                if (result.isConfirmed) {
-                                    window.location.href = `/shoppingcart`;
-                                }
-                            });
+
+                            if (response != null) {
+                                AlertService.showMessageSuccessAndRedirect("Reorder Successfully", "/shoppingcart");
+                            } else {
+                                Swal.fire("Error", "Failed to Reorder . Please try again.", "error");
+                            }
+
+                            dispatch(unLoading());
                         })
-                    }).catch((err) => {
-                        dispatch(unLoading());
-                        console.log(err);
-                    });
-                } 
+                    })
+                }
             } catch (error) {
+                AlertService.showMessageErrorAndRedirect(error, "/history");
+                console.error(`Error Re-Order :`, error);
                 dispatch(unLoading());
-                console.error('Error Re-Order item:', error);
-                Swal.fire('Failed to Re-Order item', '', 'error');
             }
         }
     }
@@ -357,7 +354,7 @@ const HistoryPage = () => {
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
             <Grid item lg={2} xs={10} sm={9} md={8.5} mt={5} p={1} sx={{ display: 'flex', justifyContent: 'center' }}>
                 <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}>
-                    {profile && ( 
+                    {profile && (
                         <Box sx={{ position: 'relative', width: '100%', justifyContent: 'center' }}>
                             <CardMedia
                                 item lg={2}
@@ -371,24 +368,24 @@ const HistoryPage = () => {
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    margin: '0 auto', 
+                                    margin: '0 auto',
                                     objectFit: 'cover',
                                 }}
                                 component="img"
                                 image="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"
                             />
                             <CardContent sx={{ my: 1 }}>
-                            <Box>
-                                        <Typography sx={{fontWeight:"700", color:"primary.main",padding:"5px", alignItems:"center", display:"flex",flexWrap:"wrap"}}><DateRangeIcon sx={{paddingRight:"5px", fontSize:"20px"}}/> Contract Period</Typography>
-                                        <Typography sx={{color:"secondary.main", background:"#ededed", borderRadius:"18px", padding:"3px",textAlign:"center"}}>{progress.contractStart == null ? "" : progress.contractStart} - {progress.contractEnd == null ? "" : progress.contractEnd}</Typography>
-                                    </Box>
+                                <Box>
+                                    <Typography sx={{ fontWeight: "700", color: "primary.main", padding: "5px", alignItems: "center", display: "flex", flexWrap: "wrap" }}><DateRangeIcon sx={{ paddingRight: "5px", fontSize: "20px" }} /> Contract Period</Typography>
+                                    <Typography sx={{ color: "secondary.main", background: "#ededed", borderRadius: "18px", padding: "3px", textAlign: "center" }}>{progress.contractStart == null ? "" : progress.contractStart} - {progress.contractEnd == null ? "" : progress.contractEnd}</Typography>
+                                </Box>
                                 <Box sx={{ my: 1 }}>
-                                <Typography sx={{fontWeight:"700", color:"primary.main",padding:"5px", alignItems:"center", display:"flex",flexWrap:"wrap", color:"red", marginTop:"12px" }} ><DiscountIcon sx={{paddingRight:"5px", fontSize:"20px"}}/> Discount {progress.currentDiscountrate == null ? 0 : progress.currentDiscountrate}%</Typography>
-                                  
-                                    <Typography sx={{fontWeight:"700", color:"primary.main",padding:"5px", alignItems:"center", display:"flex",flexWrap:"wrap" }} ><CardGiftcardIcon sx={{paddingRight:"5px", fontSize:"20px"}}/> Total Qty</Typography>
-                                    <Typography sx={{color:"orange",fontWeight:"700", borderRadius:"18px", padding:"3px",textAlign:"center"}}>{progress.currentQty == null ? 0 : progress.currentQty} / {progress.totalQty == null ? 0 : progress.totalQty}</Typography>
-                                    
-                                   <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                    <Typography sx={{ fontWeight: "700", color: "primary.main", padding: "5px", alignItems: "center", display: "flex", flexWrap: "wrap", color: "red", marginTop: "12px" }} ><DiscountIcon sx={{ paddingRight: "5px", fontSize: "20px" }} /> Discount {progress.currentDiscountrate == null ? 0 : progress.currentDiscountrate}%</Typography>
+
+                                    <Typography sx={{ fontWeight: "700", color: "primary.main", padding: "5px", alignItems: "center", display: "flex", flexWrap: "wrap" }} ><CardGiftcardIcon sx={{ paddingRight: "5px", fontSize: "20px" }} /> Total Qty</Typography>
+                                    <Typography sx={{ color: "orange", fontWeight: "700", borderRadius: "18px", padding: "3px", textAlign: "center" }}>{progress.currentQty == null ? 0 : progress.currentQty} / {progress.totalQty == null ? 0 : progress.totalQty}</Typography>
+
+                                    <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
                                         <Box sx={{ my: 1, width: '100%', position: 'relative' }}>
                                             <LinearProgress
                                                 variant="determinate"
@@ -408,13 +405,13 @@ const HistoryPage = () => {
                                                 }}
                                             >
                                                 <Typography variant="body2" sx={{ color: 'white', font: 'normal normal bold 16px NotoSansThai' }} >{`${progress.currentDiscountpercent == null ? 0 : progress.currentDiscountpercent}%`}</Typography>
-                                              
+
                                             </Box>
-                                          
+
                                         </Box>
-                                      
+
                                     </Box>
-                                   
+
                                 </Box>
                                 <br></br>
                                 <hr></hr>
@@ -449,8 +446,8 @@ const HistoryPage = () => {
                                         backgroundColor: "#F1F1F1",
                                         borderRadius: "15px 15px 15px 15px",
                                         display: "flex",
-                                        justifyContent: "center", 
-                                        alignItems: "center", 
+                                        justifyContent: "center",
+                                        alignItems: "center",
                                         mr: 5,
                                         ml: 5,
                                     }}
@@ -487,7 +484,7 @@ const HistoryPage = () => {
                     <Grid item lg={6} xs={12} sm={12} md={11} >
                         <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', ml: 5, mb: 2 }}>
                             <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                            {/* ปุ่ม All ที่แสดงรายการทั้งหมด */}
+                                {/* ปุ่ม All ที่แสดงรายการทั้งหมด */}
                                 <Button
                                     key="All"
                                     variant={filter === 'All' ? 'contained' : 'text'}
@@ -496,7 +493,7 @@ const HistoryPage = () => {
                                 >
                                     All
                                 </Button>
-                                
+
                                 {/* ปุ่มจาก stepIdGroupMap */}
                                 {Object.keys(stepIdGroupMap).map((status) => (
                                     <Button
@@ -537,7 +534,7 @@ const HistoryPage = () => {
                                     value={endDate}
                                     onChange={(newDate) => setEndDate(newDate)}
                                     renderInput={(params) => <TextField {...params} fullWidth />}
-                                    minDate={startDate || undefined} 
+                                    minDate={startDate || undefined}
                                 />
                             </LocalizationProvider>
                         </FormGroup>
@@ -572,154 +569,154 @@ const HistoryPage = () => {
                 <Typography sx={{
                     color: "#003F51",
                     font: "normal 14px NotoSansThai",
-                    display: 'flex', 
-                    flexDirection: 'row', 
-                    justifyContent: 'flex-end', 
+                    display: 'flex',
+                    flexDirection: 'row',
+                    justifyContent: 'flex-end',
                     alignItems: 'center',
                     mr: 6
                 }}>
                     Total order : {total}
                     <br></br>
                     <br></br>
-                    
+
                 </Typography>
                 <Box p={2}>
-                        <TableContainer component={Paper}>
-                            <Table sx={{ minWidth: 700 }} aria-label="customized table">
-                                <TableHead>
-                                    <TableRow>
-                                        <StyledTableCell align="center">#</StyledTableCell>
-                                        <StyledTableCell align="left">Order No</StyledTableCell>
-                                        <StyledTableCell align="left">Company name</StyledTableCell>
-                                        <StyledTableCell align="left">Name</StyledTableCell>
-                                        <StyledTableCell align="center">Order Date</StyledTableCell>
-                                        <StyledTableCell align="center">Total QTY</StyledTableCell>
-                                        <StyledTableCell align="center">Total (฿)</StyledTableCell>
-                                        
-                                        <StyledTableCell align="center">Status</StyledTableCell>
-                                        <StyledTableCell align="center">Action</StyledTableCell>
-                                        <StyledTableCell align="center">Detail</StyledTableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {filteredRows.length > 0 ?(
-                                        filteredRows.map((row, index) => {
-                                            // let statusText = "";
-                                            let statusColorClass = "";
-                                            // let buttonColor = "primary";
-                                            //let color = "";
-                                            const { formattedDate, formattedTime } = formatDateTime(row.orderDate);
+                    <TableContainer component={Paper}>
+                        <Table sx={{ minWidth: 700 }} aria-label="customized table">
+                            <TableHead>
+                                <TableRow>
+                                    <StyledTableCell align="center">#</StyledTableCell>
+                                    <StyledTableCell align="left">Order No</StyledTableCell>
+                                    <StyledTableCell align="left">Company name</StyledTableCell>
+                                    <StyledTableCell align="left">Name</StyledTableCell>
+                                    <StyledTableCell align="center">Order Date</StyledTableCell>
+                                    <StyledTableCell align="center">Total QTY</StyledTableCell>
+                                    <StyledTableCell align="center">Total (฿)</StyledTableCell>
 
-                                            const statusColors = {
-                                                10: "#A4A4A4", // Pending (เทา)
-                                                20: "#E6B100", // Received (เหลือง)
-                                                22: "#E6B100", // Confirm Order (เหลือง)
-                                                24: "#E6B100", // Calculate Order (เหลือง)
-                                                30: "#E6B100", // Create Billing (เหลือง)
-                                                50: "success.main", // Approved (เขียว)
-                                                99: "error.main", // Cancelled (แดง)
-                                            };
-                                            const color = statusColors[row.stepId_group] || "#68939F"; // ถ้าไม่มีค่าใช้ฟ้า
+                                    <StyledTableCell align="center">Status</StyledTableCell>
+                                    <StyledTableCell align="center">Action</StyledTableCell>
+                                    <StyledTableCell align="center">Detail</StyledTableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {filteredRows.length > 0 ? (
+                                    filteredRows.map((row, index) => {
+                                        // let statusText = "";
+                                        let statusColorClass = "";
+                                        // let buttonColor = "primary";
+                                        //let color = "";
+                                        const { formattedDate, formattedTime } = formatDateTime(row.orderDate);
 
-                                            return (
-                                                <StyledTableRow key={index}>
-                                                    <StyledTableCell align="center" className={statusColorClass}>
-                                                        {/*{index + 1}*/}
-                                                        {(pageNo * pageSize) + (index + 1)}
-                                                    </StyledTableCell>
-                                                    <StyledTableCell align="left">{row.orderNo}</StyledTableCell>
-                                                    <StyledTableCell align="left">{row.companyName}</StyledTableCell>
-                                                    <StyledTableCell align="left">{row.custName}</StyledTableCell>
-                                                    <StyledTableCell align="center">{formattedDate}<br></br>{formattedTime}</StyledTableCell>
-                                                    <StyledTableCell align="right">{row.totalQTY}</StyledTableCell>
-                                                    <StyledTableCell align="right">{formatCurrency(row.amount)}</StyledTableCell>
-                                                    
-                                                    <StyledTableCell align="center">
-                                                        <Box
-                                                            sx={{
-                                                                borderRadius: 1,
-                                                                bgcolor: color,
-                                                                color: 'secondary.contrastText',
-                                                                px: 2,
-                                                                py: 1,
-                                                                display: 'flex',
-                                                                justifyContent: 'center',
-                                                                alignItems: 'center',
-                                                                width: 'auto',
-                                                                borderRadius: 50,
-                                                            }}
-                                                        >
-                                                            {row.stepId_group_name || "Unknown"}
-                                                        </Box>
-                                                    </StyledTableCell>
-                                                    <StyledTableCell align="center"> 
-                                                        {row.stepId_group === 10 && row.custId === customerId && (
-                                                            <Button
-                                                                variant="contained"
-                                                                color="primary"
-                                                                sx={{
-                                                                    width: 'auto',
-                                                                    height: '35px',
-                                                                    font: 'normal normal bold 14px NotoSansThai',
-                                                                    backgroundColor: 'error.main'
-                                                                }}
-                                                                onClick={() => {
+                                        const statusColors = {
+                                            10: "#A4A4A4", // Pending (เทา)
+                                            20: "#E6B100", // Received (เหลือง)
+                                            22: "#E6B100", // Confirm Order (เหลือง)
+                                            24: "#E6B100", // Calculate Order (เหลือง)
+                                            30: "#E6B100", // Create Billing (เหลือง)
+                                            50: "success.main", // Approved (เขียว)
+                                            99: "error.main", // Cancelled (แดง)
+                                        };
+                                        const color = statusColors[row.stepId_group] || "#68939F"; // ถ้าไม่มีค่าใช้ฟ้า
 
-                                                                    flagDelete(row.orderNo);
+                                        return (
+                                            <StyledTableRow key={index}>
+                                                <StyledTableCell align="center" className={statusColorClass}>
+                                                    {/*{index + 1}*/}
+                                                    {(pageNo * pageSize) + (index + 1)}
+                                                </StyledTableCell>
+                                                <StyledTableCell align="left">{row.orderNo}</StyledTableCell>
+                                                <StyledTableCell align="left">{row.companyName}</StyledTableCell>
+                                                <StyledTableCell align="left">{row.custName}</StyledTableCell>
+                                                <StyledTableCell align="center">{formattedDate}<br></br>{formattedTime}</StyledTableCell>
+                                                <StyledTableCell align="right">{row.totalQTY}</StyledTableCell>
+                                                <StyledTableCell align="right">{formatCurrency(row.amount)}</StyledTableCell>
 
-                                                                }}
-                                                            >
-                                                                <CloseIcon
-                                                                    sx={{ color: "white", fontSize: "25px", marginRight: "3px" }}
-                                                                />
-                                                                Cancel
-                                                            </Button>
-                                                        )}
-                                                        {row.stepId_group === 99 && row.custId === customerId && (
-                                                            <Button
-                                                                variant="contained"
-                                                                color="primary"
-                                                                sx={{
-                                                                    width: 'auto',
-                                                                    height: '35px',
-                                                                    font: 'normal normal bold 14px NotoSansThai',
-                                                                    backgroundColor: '#68939F'
-                                                                }}
-                                                                onClick={() => {
-                                                                    handleReOrder(row.orderNo);
-                                                                }}
-                                                            >
-                                                                <AutorenewIcon
-                                                                    sx={{ color: "white", fontSize: "25px", marginRight: "3px" }}
-                                                                />
-                                                                Reorder
-                                                            </Button>
-                                                        )}
-                                                    </StyledTableCell>
-                                                    <StyledTableCell align="center">
+                                                <StyledTableCell align="center">
+                                                    <Box
+                                                        sx={{
+                                                            borderRadius: 1,
+                                                            bgcolor: color,
+                                                            color: 'secondary.contrastText',
+                                                            px: 2,
+                                                            py: 1,
+                                                            display: 'flex',
+                                                            justifyContent: 'center',
+                                                            alignItems: 'center',
+                                                            width: 'auto',
+                                                            borderRadius: 50,
+                                                        }}
+                                                    >
+                                                        {row.stepId_group_name || "Unknown"}
+                                                    </Box>
+                                                </StyledTableCell>
+                                                <StyledTableCell align="center">
+                                                    {row.stepId_group === 10 && row.custId === customerId && (
                                                         <Button
                                                             variant="contained"
-                                                            color="warning"
+                                                            color="primary"
                                                             sx={{
-                                                                width: '10',
-                                                                height: '40px',
+                                                                width: 'auto',
+                                                                height: '35px',
+                                                                font: 'normal normal bold 14px NotoSansThai',
+                                                                backgroundColor: 'error.main'
                                                             }}
-                                                            href={`history/${row.orderNo}`}
+                                                            onClick={() => {
+
+                                                                flagDelete(row.orderNo);
+
+                                                            }}
                                                         >
-                                                            <FilePresentIcon />
+                                                            <CloseIcon
+                                                                sx={{ color: "white", fontSize: "25px", marginRight: "3px" }}
+                                                            />
+                                                            Cancel
                                                         </Button>
-                                                    </StyledTableCell>
-                                                </StyledTableRow>
-                                            );
-                                        })
-                                    ) : (
-                                        <Alert key="warning" variant="warning" className="text-center">
-                                            Order Not Found.
-                                        </Alert>
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
+                                                    )}
+                                                    {row.stepId_group === 99 && row.custId === customerId && (
+                                                        <Button
+                                                            variant="contained"
+                                                            color="primary"
+                                                            sx={{
+                                                                width: 'auto',
+                                                                height: '35px',
+                                                                font: 'normal normal bold 14px NotoSansThai',
+                                                                backgroundColor: '#68939F'
+                                                            }}
+                                                            onClick={() => {
+                                                                handleReOrder(row.orderNo);
+                                                            }}
+                                                        >
+                                                            <AutorenewIcon
+                                                                sx={{ color: "white", fontSize: "25px", marginRight: "3px" }}
+                                                            />
+                                                            Reorder
+                                                        </Button>
+                                                    )}
+                                                </StyledTableCell>
+                                                <StyledTableCell align="center">
+                                                    <Button
+                                                        variant="contained"
+                                                        color="warning"
+                                                        sx={{
+                                                            width: '10',
+                                                            height: '40px',
+                                                        }}
+                                                        href={`history/${row.orderNo}`}
+                                                    >
+                                                        <FilePresentIcon />
+                                                    </Button>
+                                                </StyledTableCell>
+                                            </StyledTableRow>
+                                        );
+                                    })
+                                ) : (
+                                    <Alert key="warning" variant="warning" className="text-center">
+                                        Order Not Found.
+                                    </Alert>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
                 </Box>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1, ml: 5 }}>

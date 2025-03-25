@@ -20,11 +20,16 @@ const getOrderShippingAddressByOrderNo = (orderNo) => {
     return axios.get(`${baseURL}/api/order/shippingAddress/${orderNo}`);
 }
 
+const getOrderReorder = (orderNo) => {
+    return axios.get(`${baseURL}/api/order/reorder/${orderNo}`);
+}
+
 const OrderSerivce = {
     createOrder,
     getOrderByOrderNo,
     flagDelete,
-    getOrderShippingAddressByOrderNo
+    getOrderShippingAddressByOrderNo,
+    getOrderReorder
 }
 
 export default OrderSerivce;

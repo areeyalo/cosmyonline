@@ -271,5 +271,78 @@ public class OrderService {
     	return orderShippingAddressRepository.findByOrderNo(orderNo);
     }
  
+    public Carts ReOrder(String orderNo) {
+        OrderHead orderHead = orderHeadRepository.findByOrderNo(orderNo);
+        Optional<Customers> custOpt = customersRepository.findById(orderHead.getCustomerId());
+        Customers cust = custOpt.orElseThrow(() -> new RuntimeException("Customer not found for ID: " + orderHead.getCustomerId()));
+        Carts cart = new Carts();
+        cart.setCustomerId(orderHead.getCustomerId());
+        cart.setCompanyId(cust.getCompanyId());
+        cart.setCustName(cust.getCustName());
+        cart.setCustSurname(cust.getCustSurname());
+        cart.setFlagDel("0");
+        cart.setOrderNo(orderHead.getOrderNo());
+        cart.setCreateDate(orderHead.getCreatedDate());
+        cart.setOrderDate(orderHead.getOrderDate());
+        cart.setStepId(orderHead.getStepId());
+        List<Product> products = new ArrayList<>();
 
+        // Fetch distinct styles in the order
+        List<String> styInOrder = orderDetailRepository.findDistinctStylesByOrderNo(orderNo);
+
+        for (String style : styInOrder) {
+            List<Products> prodList = productRepository.findByProductName(style);
+
+            for (Products oDtProd : prodList) {
+                Product product = new Product();
+                product.setProductId(oDtProd.getProductId());
+                product.setProductName(oDtProd.getProductName());
+
+                List<ProductDetail> details = new ArrayList<>();
+
+                // Fetch distinct colors for the current product
+                List<String> colorInOrder = orderDetailRepository.findDistinctColorsByOrderNoAndProductId(orderNo, oDtProd.getProductId());
+
+                for (String color : colorInOrder) {
+                    ProductDetail detail = new ProductDetail();
+                    detail.setColor(color);
+
+                    ProductImages productImg = productImageRepository.findByProductIdAndImageHead(
+                            oDtProd.getProductId(), 1);     
+                    
+                    detail.setFilePath(productImg != null ? productImg.getFilePath() : "");
+
+                    List<CartItem> items = new ArrayList<>();
+
+                    // Fetch order details for the specific product and color
+                    List<OrderDetail> orderDetailList = orderDetailRepository.findByOrderNoAndProductIdAndColor(
+                            orderNo, oDtProd.getProductId(), color);
+
+                    for (OrderDetail oDtDetail : orderDetailList) {
+                        ProductCupSize cupSize = productCupSizeRepository.findByProductIdAndCupAndSize(
+                                oDtDetail.getProductId(), oDtDetail.getCup(), oDtDetail.getSize());
+                        OrderDetail price = orderDetailRepository.findByOrderNoAndStyleAndCupAndSizeAndColor(orderNo, oDtProd.getProductName(), oDtDetail.getCup(), oDtDetail.getSize(), color);
+                        if (cupSize != null) {                           
+                            CartItem item = new CartItem();
+                            item.setSeqNo(oDtDetail.getSeqNo());
+                            item.setCup(cupSize.getCup());
+                            item.setSize(cupSize.getSize());
+                            item.setCupSap(cupSize.getCupSap());
+                            item.setSizeSap(cupSize.getSizeSap());
+                            item.setReqQty(oDtDetail.getReqQty());
+                            item.setPrice(Optional.ofNullable(price.getPriceExcVat()).orElse(0.0));
+                            items.add(item);
+                        }
+                    }
+                    detail.setItems(items);
+                    details.add(detail);
+                }
+                product.setProductDetails(details);
+                products.add(product);
+            }
+        }
+        cart.setProducts(products);
+        return cart;
+    }
+    
 }

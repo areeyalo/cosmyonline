@@ -24,9 +24,6 @@ public class Company {
 	@Column(name = "COMPANY_DESC")
 	private String companyDesc;
 
-	@Column(name = "COMPANY_CODE")
-	private String companyCode;
-
 	@Column(name = "FLAG_DEL")
 	private String flagDel;
 

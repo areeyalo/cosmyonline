@@ -17,11 +17,11 @@ import {
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import OrderService from "../../services/OrderService";
-import OrderSummary from "../../components/OrderSummary/OrderSummary";
 import Swal from "sweetalert2";
 import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import ProfileService from "../../services/ProfileService";
+import AlertService from "../../services/AlertService";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -185,28 +185,30 @@ const HistoryDetail = () => {
             const result = await Swal.fire({
 
             icon: "warning",
-            title: "Do you want to cancel order?",
+            title: "Do you want to cancel order?", 
             showCancelButton: true,
-            cancelButtonColor: "#d33",
-            confirmButtonColor: "#3085d6",
-            confirmButtonText: "Confirm",
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#3085d6",
+            confirmButtonText: "OK",
             });
 
             if (result.isConfirmed) {
                 dispatch(showLoading());
                 const response = await OrderService.flagDelete(orderNo, customerId);
                 dispatch(unLoading());
+                
                 if (response.status === 200) {
-                    Swal.fire("Deleted!", "Your order has been canceled.", "success");
-                    window.location.href = `/history`;
+                    AlertService.showMessageSuccessAndRedirect("Order has been canceled.", "/history");
                 } else {
                     Swal.fire("Error", "Failed to cancel the order. Please try again.", "error");
                 }
 
+            dispatch(unLoading());
             }
         } catch (error) {
-            Swal.fire("Error", "An error occurred while canceling the order.", "error");
+            AlertService.showMessageErrorAndRedirect(error, "/history");
             console.error(`Error flagging order ${orderNo} for deletion:`, error);
+            dispatch(unLoading());
         }
     };
 
