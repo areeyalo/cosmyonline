@@ -24,7 +24,6 @@ import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../redux/action/loadingAction";
 import TokenService from "../services/TokenService";
 import authendService from "../services/AuthenService";
-import { debounce } from "lodash";
 
 const MainPage = () => {
   const dispatch = useDispatch();
@@ -223,14 +222,21 @@ const MainPage = () => {
     setCurrentPage(page);
   };
 
-  const handleSearchChange = (e)=>{
+  const handleSearchChange = (e) => {
     setKeyword(e.target.value);
+  };
+  const handleKeyDown = (event) => {
+    if (event.key === "Enter") {
+      handleSearchClick(); // Trigger the same function as the button
+    }
+  };
+  const handleSearchClick = () => {
     setCurrentPage(1);
-    searchChange(e.target.value);
-  }
-  const searchChange = debounce((keyword) => {
+    searchChange(keyword);
+  };
+  const searchChange = (keyword)=>{
     getProductList(0, pageSize, "productName", keyword, productGroup);
-  }, 500);
+  }
 
   return (
     <Grid container lg={12} md={12} sm={12} xs={12} sx={{ minHeight: "73vh" }}>
@@ -291,7 +297,16 @@ const MainPage = () => {
           >
             All Products
           </Typography>
-          <Box sx={{ justifyContent: "right", display: "flex" }} mb={3}>
+          <Box
+            sx={{
+              justifyContent: "flex-end",
+              alignContent: "right",
+              display: "flex",
+              alignItems: "center",
+            }}
+            mb={3}
+            gap={2}
+          >
             {/* Search Function */}
             <TextField
               id="search-item"
@@ -299,7 +314,15 @@ const MainPage = () => {
               variant="outlined"
               value={keyword}
               onChange={handleSearchChange}
+              onKeyDown={handleKeyDown} 
             />
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleSearchClick}
+            >
+              Search
+            </Button>
           </Box>
           <Box>
             {/* Pagination */}
