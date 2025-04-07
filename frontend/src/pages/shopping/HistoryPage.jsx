@@ -57,6 +57,8 @@ const HistoryPage = () => {
     const companyId = localStorage.getItem("companyId")
     const [profile, setProfile] = useState([]);
     const [addressData, setAddressData] = useState("");
+    const [parentCompanyId, setParentCompanyId] = useState("");
+    const [displayContract, setDisplayContract] = useState("none");
 
     const [pageNo, setPageNo] = useState(0);
     const [total, setTotal] = useState(0);
@@ -147,9 +149,11 @@ const HistoryPage = () => {
                 setProfile(response.data);
                 setAddressData(response.data.shippingAddress);
 
-                let parentCompanyId = response.data.company.parentCompany;
-                let companyId = parentCompanyId == null ? response.data.companyId : parentCompanyId;
-                assignProgressData(companyId);
+                let parentCompanyId = response.data.company.parentCompany == null ? "" : response.data.company.parentCompany;
+                setParentCompanyId(parentCompanyId);
+                setDisplayContract(parentCompanyId == '' ? "initial" : "none");
+                //let companyId = parentCompanyId == null ? response.data.companyId : parentCompanyId;
+                assignProgressData(response.data.companyId);
             } else {
 
             }
@@ -375,11 +379,11 @@ const HistoryPage = () => {
                                 image="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"
                             />
                             <CardContent sx={{ my: 1 }}>
-                                <Box>
-                                    <Typography sx={{ fontWeight: "700", color: "primary.main", padding: "5px", alignItems: "center", display: "flex", flexWrap: "wrap" }}><DateRangeIcon sx={{ paddingRight: "5px", fontSize: "20px" }} /> Contract Period</Typography>
+                                <Box sx={{display: displayContract}}>
+                                    <Typography sx={{ fontWeight: "700", color: "primary.main", padding: "5px", alignItems: "center", display: "flex", flexWrap: "wrap" }}><DateRangeIcon sx={{ paddingRight: "5px", fontSize: "20px" }} /> Contract Period{parentCompanyId}</Typography>
                                     <Typography sx={{ color: "secondary.main", background: "#ededed", borderRadius: "18px", padding: "3px", textAlign: "center" }}>{progress.contractStart == null ? "" : progress.contractStart} - {progress.contractEnd == null ? "" : progress.contractEnd}</Typography>
                                 </Box>
-                                <Box sx={{ my: 1 }}>
+                                <Box sx={{  display: displayContract}}>
                                     <Typography sx={{ fontWeight: "700", color: "primary.main", padding: "5px", alignItems: "center", display: "flex", flexWrap: "wrap", color: "red", marginTop: "12px" }} ><DiscountIcon sx={{ paddingRight: "5px", fontSize: "20px" }} /> Discount {progress.currentDiscountrate == null ? 0 : progress.currentDiscountrate}%</Typography>
 
                                     <Typography sx={{ fontWeight: "700", color: "primary.main", padding: "5px", alignItems: "center", display: "flex", flexWrap: "wrap" }} ><CardGiftcardIcon sx={{ paddingRight: "5px", fontSize: "20px" }} /> Total Qty</Typography>
