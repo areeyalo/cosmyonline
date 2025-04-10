@@ -1,6 +1,7 @@
 package com.business.cosmy.mongoDB.service;
 
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -122,9 +123,15 @@ public class CartsService {
                     item.setCupSap(cupsize.getCupSap());
                     item.setSizeSap(cupsize.getSizeSap());
                     item.setReqQty(itemRequest.getReqQty());
-                    DecimalFormat df = new DecimalFormat("#.##");
+                    // DecimalFormat df = new DecimalFormat("#.##");
+                    DecimalFormat df = new DecimalFormat("#.00"); // fix 2 decimal digits
+                    df.setRoundingMode(RoundingMode.HALF_UP); // ปัดเศษแบบทั่วไป
                     double formattedPrice = Double.parseDouble(df.format(itemRequest.getPrice()));
                     item.setPrice(formattedPrice);
+                    
+                    double vat = formattedPrice * 1.07;
+                    double priceIncVat = Double.parseDouble(df.format(vat));
+                    item.setPriceIncVat(priceIncVat);
                     items.add(item);
                     
                 }
@@ -253,9 +260,16 @@ public class CartsService {
                     newItem.setCupSap(cupsize.getCupSap());
                     newItem.setSizeSap(cupsize.getSizeSap());
                     newItem.setReqQty(itemRequest.getReqQty());
-                    DecimalFormat df = new DecimalFormat("#.##");
+                    // DecimalFormat df = new DecimalFormat("#.##");
+                    DecimalFormat df = new DecimalFormat("#.00"); // fix 2 decimal digits
+                    df.setRoundingMode(RoundingMode.HALF_UP); // ปัดเศษแบบทั่วไป
                     double formattedPrice = Double.parseDouble(df.format(itemRequest.getPrice()));
                     newItem.setPrice(formattedPrice);
+                    
+                    double vat = formattedPrice * 1.07;
+                    //double vat = Double.parseDouble(df.format(itemRequest.getPrice()) ) * 1.07;
+                    double priceIncVat = Double.parseDouble(df.format(vat));
+                    newItem.setPriceIncVat(priceIncVat);
                     productDetail.getItems().add(newItem);
                 }
             } else {

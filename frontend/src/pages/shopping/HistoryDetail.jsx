@@ -22,6 +22,7 @@ import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import ProfileService from "../../services/ProfileService";
 import AlertService from "../../services/AlertService";
+import OrderHistoryService from "../../services/OrderHistoryService";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -82,6 +83,9 @@ const HistoryDetail = () => {
     const [addressData, setAddressData] = useState("");
     const dispatch = useDispatch();
 
+    const [stepIdGroupMap, setStepIdGroupMap] = useState({});
+    const [stepIdToGroupMap, setStepIdToGroupMap] = useState({});
+
     useEffect(() => {
         setCustomerId(localStorage.getItem("id"));
     });
@@ -101,6 +105,7 @@ const HistoryDetail = () => {
         ).then((res) => {
             setCarts(res.data);
             setStepId(res.data.stepId)
+            console.log("DtepId_g: ", res);
         }).catch((err) => {
             setCarts([]);
             console.log(err);
@@ -139,46 +144,50 @@ const HistoryDetail = () => {
         dispatch(unLoading());
     };
 
-    const getStatusProps = (stepId) => {
-        switch (stepId) {
-            case 10:
-                return {
-                    statusText: "Pending",
-                    statusColorClass: "text-warning",
-                    buttonColor: "warning",
-                    color: "#A4A4A4",
-                };
-            case 20:
-                return {
-                    statusText: "Received",
-                    statusColorClass: "text-info",
-                    buttonColor: "info",
-                    color: "#E6B100",
-                };
-            case 50:
-                return {
-                    statusText: "Approved",
-                    statusColorClass: "text-success",
-                    buttonColor: "success",
-                    color: "success.main",
-                };
-            case 99:
-                return {
-                    statusText: "Cancelled",
-                    statusColorClass: "text-danger",
-                    buttonColor: "error",
-                    color: "error.main",
-                };
-            default:
-                return {
-                    statusText: "Unknown",
-                    statusColorClass: "",
-                    buttonColor: "default",
-                    color: "default.main",
-                };
-        }
-    };
-    const { statusText, color } = getStatusProps(stepId);
+    
+
+    useEffect(() => {
+            const fetchStepIdGroups = async () => {
+              try {
+                const data = await OrderHistoryService.getStepIdGroup();
+        
+                const statusColors = {
+                    10: "#A4A4A4",
+                    20: "#E6B100",
+                    22: "#E6B100",
+                    24: "#E6B100",
+                    30: "#E6B100",
+                    50: "success.main",
+                    99: "error.main",
+                  };
+            
+                  const map = data.reduce((acc, item) => {
+                    acc[item.stepId_group] = {
+                      name: item.stepId_group_name,
+                      color: statusColors[item.stepId_group] || "#68939F"
+                    };
+                    return acc;
+                  }, {});
+            
+                  setStepIdGroupMap(map);
+                  console.log("Mapped Step Group Data:", map);
+
+                   // stepId to group map
+                const stepToGroupMap = data.reduce((acc, item) => {
+                    acc[item.stepId] = item.stepId_group; // ต้องแน่ใจว่า backend ส่ง stepId มาด้วย
+                    return acc;
+                }, {});
+                setStepIdToGroupMap(stepToGroupMap);
+               
+              } catch (error) {
+                console.error("Failed to fetch step ID groups", error);
+              }
+            };
+        
+            fetchStepIdGroups();
+          }, []);
+
+
 
     const flagDelete = async (orderNo) => {
         try {
@@ -247,7 +256,7 @@ const HistoryDetail = () => {
                                         product.productDetails.forEach((detail) => {
                                             detail.items.forEach((item) => {
                                                 productTotalQty += item.reqQty;
-                                                productTotalAmount += item.price * item.reqQty;
+                                                productTotalAmount += item.price * item.reqQty;   //price มาจาก getPriceIncVat ใน findOrderInCarts
                                             });
                                         });
 
@@ -321,10 +330,12 @@ const HistoryDetail = () => {
                             <Typography sx={{ color: '#254151', font: 'bold 24px NotoSansThai' }}>Order No : {orderId}</Typography>
                         </Box>
                         {carts.stepId && (
+                            
+
                             <Box
                                 sx={{
                                     borderRadius: 1,
-                                    bgcolor: color,
+                                    bgcolor:  stepIdGroupMap[stepIdToGroupMap[carts.stepId]]?.color || "#68939F",
                                     color: 'secondary.contrastText',
                                     px: 2,
                                     py: 1,
@@ -335,7 +346,7 @@ const HistoryDetail = () => {
                                     borderRadius: 50,
                                 }}
                             >
-                                {statusText}
+                                {stepIdGroupMap[stepIdToGroupMap[carts.stepId]]?.name || "Unknown"}
                             </Box>
                         )}
                     </Grid>

@@ -243,7 +243,9 @@ const OrderDetail = (props) => {
                             product.productDetails.forEach((detail) => {
                                 detail.items.forEach((item) => {
                                     productTotalQty += item.reqQty;
-                                    productTotalAmount += (item.price * 1.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,') * item.reqQty;
+                                    // //productTotalAmount += (item.price * 1.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,') * item.reqQty;
+                                    // productTotalAmount += (item.price * 1.07) * item.reqQty;
+                                    productTotalAmount += item.priceIncVat * item.reqQty;
                                 });
                             });
 
@@ -273,7 +275,14 @@ const OrderDetail = (props) => {
                                                         </>
                                                     )}
                                                     <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</StyledTableCell>
-                                                    <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>{(item.price*1.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                    {/* <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>{(item.price*1.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                    <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>{item.priceIncVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell> */}
+                                                    <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>
+                                                        {item.priceIncVat != null
+                                                            ? item.priceIncVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
+                                                            : "-"
+                                                        }
+                                                    </StyledTableCell>
                                                     <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>
                                                         <ButtonQty product={item.reqQty} onQtyChange={(newQty) => handleEdit(productsIndex, detailIndex, itemIndex, newQty)} />
                                                     </StyledTableCell>
