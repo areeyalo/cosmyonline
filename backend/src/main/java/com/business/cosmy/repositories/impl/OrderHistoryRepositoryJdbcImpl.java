@@ -322,12 +322,10 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
     }
 
     public List<StepIdGroupDTO> getStepIdGroup() {
-    String sql = "SELECT STEP_ID_GROUP, STEP_ID_GROUP_NAME, SHOW_STEP_ID_GROUP FROM CM_MAS_STEP_GROUP";
-    
+    // String sql = "SELECT STEP_ID_GROUP, STEP_ID_GROUP_NAME, SHOW_STEP_ID_GROUP FROM CM_MAS_STEP_GROUP";
+    String sql = "SELECT DISTINCT SG.STEP_ID_GROUP, SG.STEP_ID_GROUP_NAME, SG.SHOW_STEP_ID_GROUP, S.STEP_ID " + 
+                "FROM CM_MAS_STEP_GROUP SG " + 
+                "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID_GROUP = SG.STEP_ID_GROUP ";
     return primaryJdbcTemplate.query(sql, new BeanPropertyRowMapper<>(StepIdGroupDTO.class));
 }
-    //     String sql = "SELECT STEP_ID_GROUP, STEP_ID_GROUP_NAME, SHOW_STEP_ID_GROUP FROM CM_MAS_STEP_GROUP";
-
-    //     return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(StepIdGroupDTO.class));
-    // }
 }

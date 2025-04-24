@@ -65,7 +65,9 @@ const OrderSummary = (props) => {
                                 product.productDetails.forEach((detail) => {
                                     detail.items.forEach((item) => {
                                         productTotalQty += item.reqQty;
-                                        productTotalAmount += (item.price * 1.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,') * item.reqQty;
+                                        // //productTotalAmount += (item.price * 1.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,') * item.reqQty;
+                                        // productTotalAmount += (item.price * 1.07) * item.reqQty;
+                                        productTotalAmount += item.priceIncVat * item.reqQty;
                                     });
                                 });
 
@@ -117,7 +119,8 @@ const OrderSummary = (props) => {
                                 {carts?.products
                                     ? carts.products
                                         .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
-                                            subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((item.price*1.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,') * item.reqQty), 0)
+                                            // subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((item.price*1.07) * item.reqQty), 0)
+                                            subTotal + detail.items.reduce((itemTotal, item) => itemTotal + (item.priceIncVat * item.reqQty), 0)
                                             , 0)
                                             , 0).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
                                     : '0.00'}

@@ -10,4 +10,5 @@ public class ItemRequest {
     private String size;
     private Integer reqQty;
     private Double price;
+    private Double priceIncVat;
 }

@@ -12,5 +12,6 @@ public class CartItem {
     private String sizeSap;
     private Integer reqQty;
     private Double price;
+    private Double priceIncVat;
 
 }
