@@ -24,12 +24,17 @@ const getOrderReorder = (orderNo) => {
     return axios.get(`${baseURL}/api/order/reorder/${orderNo}`);
 }
 
+const updateStep = (orderNo, customerId) => {
+    return axios.post(`${baseURL}/api/order/update-step/${orderNo}/${customerId}`);
+};
+
 const OrderSerivce = {
     createOrder,
     getOrderByOrderNo,
     flagDelete,
     getOrderShippingAddressByOrderNo,
-    getOrderReorder
+    getOrderReorder,
+    updateStep
 }
 
 export default OrderSerivce;

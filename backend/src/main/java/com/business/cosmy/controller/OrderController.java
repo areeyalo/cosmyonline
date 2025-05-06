@@ -15,11 +15,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.payload.response.OrderResponse;
 import com.business.cosmy.entity.OrderHead;
 import com.business.cosmy.entity.OrderShippingAddress;
 import com.business.cosmy.mongoDB.entity.Carts;
 import com.business.cosmy.services.OrderService;
+import com.business.cosmy.services.StepService;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -28,6 +30,9 @@ public class OrderController {
 	
 	@Autowired
     private OrderService orderService;
+
+     @Autowired
+    private StepService stepService;
 	
 	@PostMapping("/create")
     public ResponseEntity<OrderResponse> createOrder(@RequestParam Integer shipNo, @RequestBody Carts requests) {
@@ -88,5 +93,11 @@ public class OrderController {
         } else {
             return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    @PostMapping("/update-step/{orderNo}/{customerId}")
+    public ResponseEntity<ResponseDTO> updateStep(@PathVariable String orderNo,@PathVariable Integer customerId) {
+        ResponseDTO response = stepService.updateStep(orderNo, customerId);
+        return ResponseEntity.ok(response);
     }
 }
