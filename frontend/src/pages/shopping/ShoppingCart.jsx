@@ -208,6 +208,9 @@ const ShoppingCart = () => {
 
                             await CartsService.updateCart(customerId, carts.orderNo);
 
+                            // ✅ เรียก updateStep หลังสร้างออเดอร์
+                            await OrderService.updateStep(order.orderNo, customerId);
+
                             localStorage.setItem('orderDetails', JSON.stringify(order));
                             console.log('Order stored in localStorage:', order);
                             dispatch(unLoading());
