@@ -260,8 +260,13 @@ const HistoryPage = () => {
 
     });
 
+    //ดั้งเดิม
+    // const formatCurrency = (amount) => {
+    //     return Number(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    // };
+
     const formatCurrency = (amount) => {
-        return Number(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        return Math.round(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
     };
 
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
