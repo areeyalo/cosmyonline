@@ -211,7 +211,7 @@ const OrderComplete = (props) => {
                                   {productTotalQty}
                                 </StyledTableCell>
                                 <StyledTableCell align="right">
-                                  {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                  {Math.round(productTotalAmount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                 </StyledTableCell>
                               </>
                             )}
@@ -248,14 +248,15 @@ const OrderComplete = (props) => {
                           : '0'}
                       </Typography>
                       <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
-                        {order?.products
-                          ? order.products
-                            .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
-                              // subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((item.price*1.07) * item.reqQty), 0)
-                            subTotal + detail.items.reduce((itemTotal, item) => itemTotal + (item.priceIncVat * item.reqQty), 0)
-                              , 0)
-                              , 0).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
-                          : '0.00'}
+                          {order?.products
+                            ? Math.round(
+                              order.products.reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
+                                // subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((item.price*1.07) * item.reqQty), 0)
+                              subTotal + detail.items.reduce((itemTotal, item) => itemTotal + (item.priceIncVat * item.reqQty), 0)
+                                , 0)
+                                , 0)
+                              ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
+                            : '0.00'}
                       </Typography>
                     </Box>
                   </Grid>

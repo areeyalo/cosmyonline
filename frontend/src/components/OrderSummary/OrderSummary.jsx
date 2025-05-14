@@ -78,7 +78,7 @@ const OrderSummary = (props) => {
                                                 <StyledTableCell align="left">{product.productName}</StyledTableCell>
                                                 <StyledTableCell align="right">{productTotalQty}</StyledTableCell>
                                                 <StyledTableCell align="right">
-                                                    {(productTotalAmount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                                    {Math.round(productTotalAmount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                                 </StyledTableCell>
                                             </>
                                         )}
@@ -115,14 +115,17 @@ const OrderSummary = (props) => {
                                     : '0'}
                             </Typography>
                             <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
-                                {/* Display total amount */}
+                                
                                 {carts?.products
-                                    ? carts.products
-                                        .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
-                                            // subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((item.price*1.07) * item.reqQty), 0)
-                                            subTotal + detail.items.reduce((itemTotal, item) => itemTotal + (item.priceIncVat * item.reqQty), 0)
+                                    ? Math.round(
+                                        carts.products.reduce((total, product) =>
+                                            total + product.productDetails.reduce((subTotal, detail) =>
+                                                subTotal + detail.items.reduce(
+                                                    (itemTotal, item) => itemTotal + (item.priceIncVat * item.reqQty), 0
+                                                )
+                                                , 0)
                                             , 0)
-                                            , 0).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
+                                    ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
                                     : '0.00'}
                             </Typography>
                         </Box>
