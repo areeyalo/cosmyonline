@@ -80,6 +80,11 @@ const MainPage = () => {
       });
   };
 
+  const roundVatTo00 = (price, vatRate = 1.07) => {
+    const value = price * vatRate;
+    return (Math.round(value)).toFixed(2);
+  }
+
   const ShowProductDetail = (productList) => {
     setProductDetail(
       productList.map((res, index) => {
@@ -91,9 +96,13 @@ const MainPage = () => {
           ? imageHeadImage.filePath
           : "../assets/images/products/noimage.jpg";
 
-        let price = `${res.currencyCode}${(
-          res.material.retailSale * 1.07
-        ).toFixed(2)}`;
+        //ดั้งเดิม
+        // let price = `${res.currencyCode}${(
+        //   res.material.retailSale * 1.07
+        // ).toFixed(2)}`;
+        
+        let price = `${res.currencyCode}${roundVatTo00(res.material.retailSale)}`;
+
         let priceText = price;
         let pathLocation = `product/${res.productId}`;
         return (

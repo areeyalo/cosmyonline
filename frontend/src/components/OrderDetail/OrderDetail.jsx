@@ -279,7 +279,11 @@ const OrderDetail = (props) => {
                                                     <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>{item.priceIncVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell> */}
                                                     <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>
                                                         {item.priceIncVat != null
-                                                            ? item.priceIncVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
+                                                            //ดั้งเดิม
+                                                            // ? item.priceIncVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
+                                                            // : "-"
+
+                                                            ? Math.round(item.priceIncVat).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
                                                             : "-"
                                                         }
                                                     </StyledTableCell>
@@ -347,7 +351,7 @@ const OrderDetail = (props) => {
                                                             <Typography align='right' sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Amount</Typography>
                                                         </StyledTableCell>
                                                         <StyledTableCell colSpan={1} />
-                                                        <StyledTableCell align='right'>฿ {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                        <StyledTableCell align='right'>฿ {Math.round(productTotalAmount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                                                     </StyledTableRow>
                                                 </>
                                             )}

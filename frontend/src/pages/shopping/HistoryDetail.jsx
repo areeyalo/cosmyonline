@@ -286,7 +286,7 @@ const HistoryDetail = () => {
                                                                     </>
                                                                 )}
                                                                 <StyledTableCell sx={{ width: '20%', textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</StyledTableCell>
-                                                                <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>{Math.round(item.price).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                                                                 <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>{item.reqQty}</StyledTableCell>
                                                             </TableRow>
                                                         ))}
@@ -307,7 +307,7 @@ const HistoryDetail = () => {
                                                                         <Typography align='right' sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Amount</Typography>
                                                                     </StyledTableCell>
                                                                     <StyledTableCell colSpan={1} />
-                                                                    <StyledTableCell align='right'>฿ {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                    <StyledTableCell align='right'>฿ {Math.round(productTotalAmount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                                                                 </StyledTableRow>
                                                             </>
                                                         )}
@@ -401,7 +401,7 @@ const HistoryDetail = () => {
                                                                   <StyledTableCell align="left">{product.productName}</StyledTableCell>
                                                                   <StyledTableCell align="right">{productTotalQty}</StyledTableCell>
                                                                   <StyledTableCell align="right">
-                                                                      {(productTotalAmount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                                                      {Math.round(productTotalAmount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                                                   </StyledTableCell>
                                                               </>
                                                           )}
@@ -440,11 +440,13 @@ const HistoryDetail = () => {
                                               <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
                                                   {/* Display total amount */}
                                                   {carts?.products
-                                                      ? carts.products
+                                                      ? Math.round(
+                                                      carts.products
                                                           .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
                                                               subTotal + detail.items.reduce((itemTotal, item) => itemTotal + (item.price * item.reqQty), 0)
                                                               , 0)
-                                                              , 0).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
+                                                              , 0)
+                                                                ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
                                                       : '0.00'}
                                               </Typography>
                                           </Box>

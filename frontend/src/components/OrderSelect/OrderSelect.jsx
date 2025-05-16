@@ -212,6 +212,11 @@ const OrderSelect = (props) => {
             });
         }
     };
+
+    const roundVatTo00 = (price, vatRate = 1.07) => {
+        const value = price * vatRate;
+        return (Math.round(value)).toFixed(2);
+      }
     
 
     return (
@@ -254,7 +259,8 @@ const OrderSelect = (props) => {
                                             {row.cup}{row.size}({row.cupSap}{row.sizeSap})
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
-                                            {((row.price)* 1.07 ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                            {/* {((row.price)* 1.07 ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} */}
+                                        {roundVatTo00(row.price)}
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
                                             {row.stockQtyTotal || 0}
