@@ -522,7 +522,8 @@ const HistoryPage = () => {
 
                 <Grid item lg={4} wrap="nowrap">
                 </Grid>
-                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
+                {/* ดั้งเดิม */}
+                {/* <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
                     <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
                         <FormGroup>
                             <InputLabel id="label-select-date" variant="subtitle1">Order Date from</InputLabel>
@@ -588,7 +589,80 @@ const HistoryPage = () => {
                     <br></br>
                     <br></br>
 
-                </Typography>
+                </Typography> */}
+
+                {/* ขยับ search box ให้อยู่บรรทัดเดียวกับ order date และขยับ total order ให้เท่ากับบรรทัด items per page */}
+                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
+                        <FormGroup>
+                            <InputLabel id="label-select-date" variant="subtitle1">Order Date from</InputLabel>
+                            <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
+                                <DatePicker
+                                    value={startDate}
+                                    onChange={(newDate) => setStartDate(newDate)}
+                                    renderInput={(params) => <TextField {...params} fullWidth />}
+                                    maxDate={endDate || undefined}
+                                    sx={{ marginRight: '16px' }}
+                                />
+                            </LocalizationProvider>
+                        </FormGroup>
+                        <FormGroup>
+                            <InputLabel id="label-select-date" variant="subtitle1">To</InputLabel>
+                            <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
+                                <DatePicker
+                                    value={endDate}
+                                    onChange={(newDate) => setEndDate(newDate)}
+                                    renderInput={(params) => <TextField {...params} fullWidth />}
+                                    minDate={startDate || undefined}
+                                />
+                            </LocalizationProvider>
+                        </FormGroup>
+                    </Box>
+                    <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', mr: 4, mt:2.75 }}>
+                        <TextField
+                            label="Search Data"
+                            value={search}
+                            onChange={(e) => handleSearch(e.target.value)}
+                            variant="outlined"
+                        />
+                    </Box>
+                </Box>
+                <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-start', ml: 1 }}>
+                        <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
+                            <InputLabel>Items per page</InputLabel>
+                            <Select
+                                label="Items per page"
+                                value={pageSize}
+                                onChange={handlePageSizeChange}
+                            >
+                                <MenuItem value={20}>20</MenuItem>
+                                <MenuItem value={50}>50</MenuItem>
+                                <MenuItem value={100}>100</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Box>
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mt:1.75 }}>
+                        <Typography sx={{
+                            color: "#003F51",
+                            font: "normal 18px NotoSansThai",
+                            display: 'flex',
+                            flexDirection: 'row',
+                            justifyContent: 'flex-end',
+                            alignItems: 'center',
+                            mr: 6
+                        }}>
+                            Total order : {total}
+                            <br></br>
+                            <br></br>
+
+                        </Typography>
+                    </Box>
+                </Box>
+                
+
+
                 <Box p={2}>
                     <TableContainer component={Paper}>
                         <Table sx={{ minWidth: 700 }} aria-label="customized table">
