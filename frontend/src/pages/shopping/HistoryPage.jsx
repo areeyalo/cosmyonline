@@ -522,6 +522,8 @@ const HistoryPage = () => {
 
                 <Grid item lg={4} wrap="nowrap">
                 </Grid>
+                
+                {/* ขยับ search box ให้อยู่บรรทัดเดียวกับ order date และขยับ total order ให้เท่ากับบรรทัด items per page */}
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
                     <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
                         <FormGroup>
@@ -548,9 +550,17 @@ const HistoryPage = () => {
                             </LocalizationProvider>
                         </FormGroup>
                     </Box>
+                    <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', mr: 4, mt:2.75 }}>
+                        <TextField
+                            label="Search Data"
+                            value={search}
+                            onChange={(e) => handleSearch(e.target.value)}
+                            variant="outlined"
+                        />
+                    </Box>
                 </Box>
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 3, ml: 1 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-start', ml: 1 }}>
                         <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
                             <InputLabel>Items per page</InputLabel>
                             <Select
@@ -564,31 +574,27 @@ const HistoryPage = () => {
                             </Select>
                         </FormControl>
                     </Box>
-                    <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', mr: 4 }}>
-                            <TextField
-                                label="Search Data"
-                                value={search}
-                                onChange={(e) => handleSearch(e.target.value)}
-                                variant="outlined"
-                            />
-                        </Box>
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mt:1.75 }}>
+                        <Typography sx={{
+                            color: "#003F51",
+                            font: "normal 18px NotoSansThai",
+                            display: 'flex',
+                            flexDirection: 'row',
+                            justifyContent: 'flex-end',
+                            alignItems: 'center',
+                            mr: 6
+                        }}>
+                            Total order : {total}
+                            <br></br>
+                            <br></br>
+
+                        </Typography>
                     </Box>
                 </Box>
-                <Typography sx={{
-                    color: "#003F51",
-                    font: "normal 14px NotoSansThai",
-                    display: 'flex',
-                    flexDirection: 'row',
-                    justifyContent: 'flex-end',
-                    alignItems: 'center',
-                    mr: 6
-                }}>
-                    Total order : {total}
-                    <br></br>
-                    <br></br>
+                
 
-                </Typography>
+
                 <Box p={2}>
                     <TableContainer component={Paper}>
                         <Table sx={{ minWidth: 700 }} aria-label="customized table">
