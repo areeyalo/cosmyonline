@@ -208,7 +208,6 @@ const ShoppingCart = () => {
 
                             await CartsService.updateCart(customerId, carts.orderNo);
 
-                            // ✅ เรียก updateStep หลังสร้างออเดอร์
                             await OrderService.updateStep(order.orderNo, customerId);
 
                             localStorage.setItem('orderDetails', JSON.stringify(order));
@@ -242,12 +241,13 @@ const ShoppingCart = () => {
         setOpenNewAddress(false);
         setOpen(false);
         const confirmation = await Swal.fire({
-            title: "Are you sure?",
-            text: "Do you want to save the changes?",
+            title: "Warning",
+            text: "Do you want to save ?",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: "Yes, save it!",
-            cancelButtonText: "No, cancel!",
+            cancelButtonColor: "#d33",
+            confirmButtonColor: "#3085d6",
+            confirmButtonText: "Save",
         });
         if (confirmation.isConfirmed) {
             dispatch(showLoading());
