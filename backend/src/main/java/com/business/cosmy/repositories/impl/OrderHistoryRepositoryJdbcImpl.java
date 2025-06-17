@@ -68,14 +68,12 @@ public class OrderHistoryRepositoryJdbcImpl implements OrderHistoryRepositoryJdb
 
         String queryStr = "SELECT H.CUSTOMER_ID AS custId, H.ORDER_NO AS orderNo, " +
                 "mc.COMPANY_NAME AS companyName, C.CUST_NAME AS custName, H.ORDER_DATE AS orderDate, " +
-                // "SUM(D.REQ_QTY * D.PRICE_INCVAT) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
-                //"SUM(D.ORDER_AMT_INCVAT) AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
                 "H.TOTAL_ORDER_AMT_INCVAT AS amount, SUM(D.REQ_QTY) AS totalQTY, " +
-                "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, SG.STEP_ID_GROUP_NAME AS stepId_group_name, SG.SHOW_STEP_ID_GROUP AS show_stepId_group "
-                +
+                "H.STEP_ID AS stepId,  CASE WHEN H.STEP_ID > 20 AND H.STEP_ID < 50 THEN 20 ELSE H.STEP_ID END AS display_step_id, "
+                + "SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, mc.CUSTOMER_SAP, SG.STEP_ID_GROUP_NAME AS stepId_group_name, SG.SHOW_STEP_ID_GROUP AS show_stepId_group " +
                 "FROM CMY_DEMAND_ORDER_H H " +
-                "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID " +
-                "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP " +
+                "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = CASE WHEN H.STEP_ID > 20 AND H.STEP_ID < 50 THEN 20 ELSE H.STEP_ID END " +
+                "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP AND SG.SHOW_STEP_ID_GROUP = '1' " +
                 "LEFT JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID " +
                 "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " +
                 "INNER JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
