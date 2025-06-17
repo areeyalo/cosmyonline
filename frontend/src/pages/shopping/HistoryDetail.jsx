@@ -235,7 +235,7 @@ const HistoryDetail = () => {
             <Grid item lg={8}>
                 <Box p={3} sx={{ '& .MuiTextField-root': { mt: 4 }, }}>
                     <Grid item lg={12}>
-                        <TableContainer component={Card} sx={{ height: 'calc(100vh - 150px)', overflowY: 'auto', position: "relative" }}>
+                        <TableContainer component={Card} sx={{ height: 'calc(100vh)', overflowY: 'auto', position: "relative" }}>
                             <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                                 <TableHead>
                                     <TableRow>
@@ -371,9 +371,9 @@ const HistoryDetail = () => {
                         )}
                     </Box>
                 </Grid>
-                <Grid p={2} item xs={12} md={12} lg={12} xl={12}>
-                      <TableContainer>
-                                  <Table cellSpacing="0" cellPadding="0">
+                <Grid p={2} item xs={12} md={12} lg={12} xl={12} mt={-4}>
+                         <TableContainer component={Card} sx={{ height: 'calc(50vh)', overflowY: 'auto', position: "relative" }}>
+                            <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                                       <TableHead>
                                           <TableRow sx={{ border: 0 }}>
                                               <StyledTableCell sx={{ fontWeight: "600" }} align="left">Style</StyledTableCell>

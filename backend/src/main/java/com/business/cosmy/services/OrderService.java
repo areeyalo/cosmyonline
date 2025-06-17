@@ -163,6 +163,10 @@ public class OrderService {
             response.setProducts(requests.getProducts());
             response.setShipAddress(shipAddress);
             response.setMessage("Order Completed.");
+            
+            stepService.updateStep(requests.getOrderNo(),requests.getCustomerId());
+     
+            
         } catch (Exception e) {
             response.setStatus("Failed");
             response.setMessage("Error occurred: " + e.getMessage());
