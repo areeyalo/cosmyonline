@@ -12,11 +12,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.ProductColorDTO;
-import com.business.cosmy.entity.ProductImages;
 import com.business.cosmy.entity.Products;
 import com.business.cosmy.exception.ResourceNotFoundException;
 import com.business.cosmy.model.ProductResult;
-import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.services.ProductService;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,12 +28,6 @@ public class ProductsController {
 
     @Autowired
     ProductService productService;
-
-    // @GetMapping("/list")
-    // public ResponseEntity<?> getProductList() {
-    // List<Products> products = productsService.findAll();
-    // return ResponseEntity.ok(products);
-    // }
 
     @GetMapping("/list")
     public ResponseEntity<ProductResult> getAllProducts(
@@ -72,18 +64,6 @@ public class ProductsController {
             throw new ResourceNotFoundException("Product Not Found", HttpStatus.NO_CONTENT);
 
     }
-
-    // @GetMapping("/{productId}/colors")
-    // public ResponseEntity<List<ProductColors>>
-    // getProductColors(@PathVariable("productId") BigInteger productId)
-    // throws ResourceNotFoundException {
-    // List<ProductColors> colors = productService.getProductColors(productId);
-    // if( colors != null)
-    // return ResponseEntity.ok(colors);
-    // else
-    // throw new ResourceNotFoundException("Product Not Found",
-    // HttpStatus.NO_CONTENT);
-    // }
 
     @GetMapping("/{productId}/colors")
     public ResponseEntity<List<ProductColorDTO>> getColorInProductImgByProductIdAndProductHead(

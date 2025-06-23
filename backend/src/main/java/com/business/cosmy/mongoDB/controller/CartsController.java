@@ -35,104 +35,97 @@ import com.business.cosmy.services.OrderHistoryService;
 @RequestMapping("/api/carts")
 public class CartsController {
 
-    @Autowired
-    private CartsService cartsService;
+	@Autowired
+	private CartsService cartsService;
 
-    @Autowired
-    private OrderHistoryService orderHistoryService;
+	@Autowired
+	private OrderHistoryService orderHistoryService;
 
-    @PostMapping("/create")
-    public ResponseEntity<Carts> createCarts(@RequestParam Integer customerId,
-    		@RequestBody List<ProductRequest> requests) {
-        Carts carts = cartsService.createCart(customerId, requests);
-        return ResponseEntity.status(HttpStatus.CREATED).body(carts);
-    }
+	@PostMapping("/create")
+	public ResponseEntity<Carts> createCarts(@RequestParam Integer customerId,
+			@RequestBody List<ProductRequest> requests) {
+		Carts carts = cartsService.createCart(customerId, requests);
+		return ResponseEntity.status(HttpStatus.CREATED).body(carts);
+	}
 
-    @GetMapping("/get")
-    public ResponseEntity<Carts> getCarts(@RequestParam Integer customerId) {
-        Carts customers = cartsService.getCartByCustomerId(customerId);
-        return ResponseEntity.ok(customers);
-    }
+	@GetMapping("/get")
+	public ResponseEntity<Carts> getCarts(@RequestParam Integer customerId) {
+		Carts customers = cartsService.getCartByCustomerId(customerId);
+		return ResponseEntity.ok(customers);
+	}
 
-    @PostMapping("/additem")
-    public ResponseEntity<Carts> addItem(@RequestParam Integer customerId,
-    		@RequestParam BigInteger productId,
-    		@RequestParam String color,
-            @RequestBody List<ItemRequest> itemRequests) {
-        Carts updatedCart = cartsService.addItem(customerId, productId, color, itemRequests);
-        if (updatedCart != null) {
-            return ResponseEntity.ok(updatedCart);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-    }
-    
-    @PutMapping("/updateqty")
-    public ResponseEntity<Carts> updateReqQty(
-    		@RequestParam Integer customerId,
-            @RequestBody List<ItemChangeQty> itemRequests) {
+	@PostMapping("/additem")
+	public ResponseEntity<Carts> addItem(@RequestParam Integer customerId, @RequestParam BigInteger productId,
+			@RequestParam String color, @RequestBody List<ItemRequest> itemRequests) {
+		Carts updatedCart = cartsService.addItem(customerId, productId, color, itemRequests);
+		if (updatedCart != null) {
+			return ResponseEntity.ok(updatedCart);
+		} else {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+		}
+	}
 
-        Carts carts = cartsService.updateReqQty(customerId, itemRequests);
-        return ResponseEntity.status(HttpStatus.CREATED).body(carts);
-    }
+	@PutMapping("/updateqty")
+	public ResponseEntity<Carts> updateReqQty(@RequestParam Integer customerId,
+			@RequestBody List<ItemChangeQty> itemRequests) {
 
-    @DeleteMapping("/removeItem")
-    public void removeItem(@RequestParam Integer customerId,
-    		@RequestParam BigInteger productId,
-    		@RequestParam String color,
-            @RequestParam String cup,
-            @RequestParam String size) {
-        cartsService.removeItem(customerId, productId, color, cup, size);
-    }
-    
-    @PutMapping("/updateCarts")
-    public ResponseEntity<Carts> updateCart(
-    		@RequestParam Integer customerId,
-    		@RequestParam String orderNo) {
+		Carts carts = cartsService.updateReqQty(customerId, itemRequests);
+		return ResponseEntity.status(HttpStatus.CREATED).body(carts);
+	}
 
-        Carts carts = cartsService.updateCart(customerId, orderNo);
-        return ResponseEntity.status(HttpStatus.CREATED).body(carts);
-    }
+	@DeleteMapping("/removeItem")
+	public void removeItem(@RequestParam Integer customerId, @RequestParam BigInteger productId,
+			@RequestParam String color, @RequestParam String cup, @RequestParam String size) {
+		cartsService.removeItem(customerId, productId, color, cup, size);
+	}
 
-    @GetMapping("/orderHistory/{customerId}/{companyId}")
-    public ResponseEntity<OrderHistoryResponse> findByCustomerId(
-            @RequestParam(defaultValue = "0") Integer pageNo,
-            @RequestParam(defaultValue = "20") Integer pageSize,
-            @RequestParam(defaultValue = "orderDate,stepId_group") String sortBy,
-            @RequestParam(required = false, defaultValue = "") String search,
-            @RequestParam(required = false, defaultValue ="startDate") String startDate, 
-            @RequestParam(required = false, defaultValue ="endDate") String endDate, 
-            @RequestParam(required = false, defaultValue = "") Integer filterId_group,
-            @PathVariable("customerId") Integer customerId, 
-            @PathVariable("companyId") Integer companyId) throws CustomException{
+	@PutMapping("/updateCarts")
+	public ResponseEntity<Carts> updateCart(@RequestParam Integer customerId, @RequestParam String orderNo) {
 
-   try {
-	        Page<OrderHistoryDTO> response = orderHistoryService.findByCustomerId(pageNo, pageSize, sortBy, search, customerId, companyId, startDate, endDate, filterId_group);
-	        List<OrderHistoryDTO> listOrderHistory = response.getContent();
-            
-	        OrderHistoryResponse result = new OrderHistoryResponse();
-	        result.setTotal(response.getTotalElements());
-	        result.setOrderHistoryList(listOrderHistory);
-	        return new ResponseEntity<>(result, HttpStatus.OK);
-	    } catch (Exception e) {
-	        throw new CustomException("Cannot Get Customer Data: " + e.getMessage());
-	    }
-    }
-    @GetMapping("/orderHistoryCount/{customerId}")
-    public ResponseEntity<Integer> getOrderCount(@PathVariable("customerId") Integer customerId) {
-        Integer customers = orderHistoryService.getOrderCount(customerId);
-        return ResponseEntity.ok(customers);
-    }
+		Carts carts = cartsService.updateCart(customerId, orderNo);
+		return ResponseEntity.status(HttpStatus.CREATED).body(carts);
+	}
 
-    @GetMapping("/stepIdGroup")
-public ResponseEntity<List<StepIdGroupDTO>> getStepIdGroup() {
-    List<StepIdGroupDTO> stepIdGroupList = orderHistoryService.getStepIdGroup();
-    return ResponseEntity.ok(stepIdGroupList);
-}
+	@GetMapping("/orderHistory/{customerId}/{companyId}")
+	public ResponseEntity<OrderHistoryResponse> findByCustomerId(@RequestParam(defaultValue = "0") Integer pageNo,
+			@RequestParam(defaultValue = "20") Integer pageSize,
+			@RequestParam(defaultValue = "orderDate,stepId_group") String sortBy,
+			@RequestParam(required = false, defaultValue = "") String search,
+			@RequestParam(required = false, defaultValue = "startDate") String startDate,
+			@RequestParam(required = false, defaultValue = "endDate") String endDate,
+			@RequestParam(required = false, defaultValue = "") Integer filterId_group,
+			@PathVariable("customerId") Integer customerId, @PathVariable("companyId") Integer companyId)
+			throws CustomException {
 
-    @PostMapping("/reorder")
-    public ResponseEntity<Carts> reOrder(@RequestParam Integer customerId,@RequestBody Carts carts) {
-        Carts cart = cartsService.reOrder(customerId, carts);
-        return ResponseEntity.status(HttpStatus.CREATED).body(cart);
-    }
+		try {
+			Page<OrderHistoryDTO> response = orderHistoryService.findByCustomerId(pageNo, pageSize, sortBy, search,
+					customerId, companyId, startDate, endDate, filterId_group);
+			List<OrderHistoryDTO> listOrderHistory = response.getContent();
+
+			OrderHistoryResponse result = new OrderHistoryResponse();
+			result.setTotal(response.getTotalElements());
+			result.setOrderHistoryList(listOrderHistory);
+			return new ResponseEntity<>(result, HttpStatus.OK);
+		} catch (Exception e) {
+			throw new CustomException("Cannot Get Customer Data: " + e.getMessage());
+		}
+	}
+
+	@GetMapping("/orderHistoryCount/{customerId}")
+	public ResponseEntity<Integer> getOrderCount(@PathVariable("customerId") Integer customerId) {
+		Integer customers = orderHistoryService.getOrderCount(customerId);
+		return ResponseEntity.ok(customers);
+	}
+
+	@GetMapping("/stepIdGroup")
+	public ResponseEntity<List<StepIdGroupDTO>> getStepIdGroup() {
+		List<StepIdGroupDTO> stepIdGroupList = orderHistoryService.getStepIdGroup();
+		return ResponseEntity.ok(stepIdGroupList);
+	}
+
+	@PostMapping("/reorder")
+	public ResponseEntity<Carts> reOrder(@RequestParam Integer customerId, @RequestBody Carts carts) {
+		Carts cart = cartsService.reOrder(customerId, carts);
+		return ResponseEntity.status(HttpStatus.CREATED).body(cart);
+	}
 }
