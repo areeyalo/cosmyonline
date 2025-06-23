@@ -104,19 +104,15 @@ public class OrderService {
 
                         totalReqQty += items.getReqQty();
 
-                        DecimalFormat df = new DecimalFormat("#.##");
-                        double priceExcVat = Double.parseDouble(df.format(items.getPrice()));
-                        double priceIncVat = Double.parseDouble(df.format(items.getPrice() * 1.07));
-
-                            StockDTO stock = productRepositoryJdbc.findCheckStock(
-                                    products.getProductName(), details.getColor(), items.getCupSap(), items.getSizeSap());
+                        StockDTO stock = productRepositoryJdbc.findCheckStock(
+                             products.getProductName(), details.getColor(), items.getCupSap(), items.getSizeSap());
                             
-                            newDetail.setStockQty(stock.getLeftQty() != 0 ? stock.getLeftQty() : stock.getStockQtyBgk5());
+                        newDetail.setStockQty(stock.getLeftQty() != 0 ? stock.getLeftQty() : stock.getStockQtyBgk5());
 
-                        newDetail.setPriceExcVat(priceExcVat);
-                        newDetail.setOrderAmtExcvat(priceExcVat * items.getReqQty());
-                        newDetail.setPriceIncVat(priceIncVat);
-                        newDetail.setOrderAmtIncVat(priceIncVat * items.getReqQty());
+                        newDetail.setPriceExcVat(items.getPrice());
+                        newDetail.setOrderAmtExcvat(items.getPrice() * items.getReqQty());
+                        newDetail.setPriceIncVat(items.getPriceIncVat());
+                        newDetail.setOrderAmtIncVat(items.getPriceIncVat() * items.getReqQty());
 
                         totalOrderAmtExcvat += newDetail.getOrderAmtExcvat();
                         totalOrderAmtIncvat += newDetail.getOrderAmtIncVat();
@@ -335,6 +331,7 @@ public class OrderService {
                             item.setSizeSap(cupSize.getSizeSap());
                             item.setReqQty(oDtDetail.getReqQty());
                             item.setPrice(Optional.ofNullable(price.getPriceExcVat()).orElse(0.0));
+                            item.setPriceIncVat(Optional.ofNullable(price.getPriceIncVat()).orElse(0.0));
                             items.add(item);
                         }
                     }

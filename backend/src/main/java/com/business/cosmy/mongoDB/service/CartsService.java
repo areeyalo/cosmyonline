@@ -1,5 +1,6 @@
 package com.business.cosmy.mongoDB.service;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -122,15 +123,11 @@ public class CartsService {
                     item.setSize(cupsize.getSize());
                     item.setCupSap(cupsize.getCupSap());
                     item.setSizeSap(cupsize.getSizeSap());
-                    item.setReqQty(itemRequest.getReqQty());
-                    // DecimalFormat df = new DecimalFormat("#.##");
-                    DecimalFormat df = new DecimalFormat("#.00"); // fix 2 decimal digits
-                    df.setRoundingMode(RoundingMode.HALF_UP); // ปัดเศษแบบทั่วไป
-                    double formattedPrice = Double.parseDouble(df.format(itemRequest.getPrice()));
-                    item.setPrice(formattedPrice);
+                    item.setReqQty(itemRequest.getReqQty());       
                     
-                    double vat = formattedPrice * 1.07;
-                    double priceIncVat = Double.parseDouble(df.format(vat));
+                    double priceIncVat = calcPriceIncVat(itemRequest.getPrice(), 1.07);
+                    
+                    item.setPrice(itemRequest.getPrice());
                     item.setPriceIncVat(priceIncVat);
                     items.add(item);
                     
@@ -260,15 +257,9 @@ public class CartsService {
                     newItem.setCupSap(cupsize.getCupSap());
                     newItem.setSizeSap(cupsize.getSizeSap());
                     newItem.setReqQty(itemRequest.getReqQty());
-                    // DecimalFormat df = new DecimalFormat("#.##");
-                    DecimalFormat df = new DecimalFormat("#.00"); // fix 2 decimal digits
-                    df.setRoundingMode(RoundingMode.HALF_UP); // ปัดเศษแบบทั่วไป
-                    double formattedPrice = Double.parseDouble(df.format(itemRequest.getPrice()));
-                    newItem.setPrice(formattedPrice);
+                    double priceIncVat = calcPriceIncVat(itemRequest.getPrice(), 1.07);
                     
-                    double vat = formattedPrice * 1.07;
-                    //double vat = Double.parseDouble(df.format(itemRequest.getPrice()) ) * 1.07;
-                    double priceIncVat = Double.parseDouble(df.format(vat));
+                    newItem.setPrice(itemRequest.getPrice());
                     newItem.setPriceIncVat(priceIncVat);
                     productDetail.getItems().add(newItem);
                 }
@@ -441,6 +432,21 @@ public class CartsService {
          } catch (Exception e) {
         	 throw new RuntimeException("Error for Re-Order : " + e);
          }
+    }
+    
+    public static double calcPriceIncVat(double price, double vatRate) {
+        double value = price * vatRate;
+        double integerPart = Math.floor(value);
+        double fractionalPart = value - integerPart;
+
+        double result;
+        if (fractionalPart <= 0.01) {
+            result = integerPart;
+        } else {
+            result = Math.ceil(value);
+        }
+
+        return Math.floor(result * 100) / 100.0;
     }
 
 }
