@@ -107,7 +107,8 @@ const OrderSelect = (props) => {
                 cup: row.cup,
                 size: row.size,
                 reqQty: parseInt(formData[row.cupSizeId]) || 0,
-                price: row.price
+                price: row.priceExcVat,
+                priceIncVat: row.priceIncVat
             }))
             .filter((item) => item.reqQty > 0);
     
@@ -213,12 +214,6 @@ const OrderSelect = (props) => {
         }
     };
 
-    const roundVatTo00 = (price, vatRate = 1.07) => {
-        const value = price * vatRate;
-        return (Math.round(value)).toFixed(2);
-      }
-    
-
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
               <TableContainer component={Card} sx={{ height: 'calc(100vh - 150px)', overflowY: 'auto', position: "relative" }}>
@@ -260,7 +255,7 @@ const OrderSelect = (props) => {
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
                                             {/* {((row.price)* 1.07 ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} */}
-                                        {roundVatTo00(row.price)}
+                                        {row.priceIncVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
                                             {row.stockQtyTotal || 0}

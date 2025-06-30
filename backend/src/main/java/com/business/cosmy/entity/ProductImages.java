@@ -38,11 +38,6 @@ public class ProductImages {
     @Column(name = "IMAGE_HEAD")
     private Integer imageHead;
 
-    @Column(name = "COLOR_CODE")
-    private String colorCode;
-
-    @Column(name = "HEX_COLOR_CODE")
-    private String hexColorCode;
 
     // @ManyToOne(fetch = FetchType.LAZY, optional = false)
     // @JoinColumn(name = "productId", nullable = false)

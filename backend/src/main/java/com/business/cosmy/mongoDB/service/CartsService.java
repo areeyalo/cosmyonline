@@ -42,8 +42,6 @@ import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.RunningOrderRepository;
 import com.business.cosmy.repositories.jdbc.OrderHistoryRepositoryJdbc;
-import com.business.cosmy.secondEntity.TwcMaterialAllDTO;
-import com.business.cosmy.secondRepositories.jdbc.TwcMaterialRepositoryJdbc;
 import com.business.cosmy.dto.OrderHistoryDTO;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -124,11 +122,9 @@ public class CartsService {
                     item.setCupSap(cupsize.getCupSap());
                     item.setSizeSap(cupsize.getSizeSap());
                     item.setReqQty(itemRequest.getReqQty());       
-                    
-                    double priceIncVat = calcPriceIncVat(itemRequest.getPrice(), 1.07);
-                    
+                   
                     item.setPrice(itemRequest.getPrice());
-                    item.setPriceIncVat(priceIncVat);
+                    item.setPriceIncVat(itemRequest.getPriceIncVat());
                     items.add(item);
                     
                 }
@@ -256,11 +252,9 @@ public class CartsService {
                     newItem.setSize(cupsize.getSize());
                     newItem.setCupSap(cupsize.getCupSap());
                     newItem.setSizeSap(cupsize.getSizeSap());
-                    newItem.setReqQty(itemRequest.getReqQty());
-                    double priceIncVat = calcPriceIncVat(itemRequest.getPrice(), 1.07);
-                    
+                    newItem.setReqQty(itemRequest.getReqQty());                       
                     newItem.setPrice(itemRequest.getPrice());
-                    newItem.setPriceIncVat(priceIncVat);
+                    newItem.setPriceIncVat(itemRequest.getPriceIncVat());
                     productDetail.getItems().add(newItem);
                 }
             } else {

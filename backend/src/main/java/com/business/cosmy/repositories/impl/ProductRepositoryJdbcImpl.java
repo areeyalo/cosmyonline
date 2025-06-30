@@ -88,7 +88,7 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 				+ "INNER JOIN CM_MAS_PRODUCTS ON CM_MAS_PRODUCTS.PRODUCT_NAME = LEFT(ITEM_CODE,6) "
 				+ "WHERE CM_MAS_PRODUCTS.PRODUCT_ID = ? "
 				+ "AND SUBSTRING(ITEM_CODE ,9 ,2) = ? ) "
-				+ "SELECT Stock.*, COALESCE(Demand.LEFT_QTY, 0) AS LEFT_QTY "
+				+ "SELECT Stock.*, Stock.PRICE_EXCVAT AS priceExcVat, Stock.PRICE_INCVAT AS priceIncVat, COALESCE(Demand.LEFT_QTY, 0) AS LEFT_QTY "
 				+ "FROM StockData Stock "
 				+ "LEFT JOIN DemandData Demand "
 				+ "ON Demand.ITEM_CODE = Stock.ITEM_CODE ";

@@ -7,8 +7,6 @@ import java.util.List;
 
 import org.hibernate.annotations.Filter;
 
-import com.business.cosmy.secondEntity.TwcMaterialAllDTO;
-
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -38,11 +36,11 @@ public class Products {
     @Column(name = "PRODUCT_DESC")
     private String productDesc;
 
-    @Column(name = "MIN_PRICE")
-    private BigDecimal minPrice;
+    @Column(name = "PRICE_EXCVAT")
+    private BigDecimal priceExcVat;
 
-    @Column(name = "MAX_PRICE")
-    private BigDecimal maxPrice;
+    @Column(name = "PRICE_INCVAT")
+    private BigDecimal priceIncVat;
 
     @Column(name="CURRENCY")
     private String currency;
@@ -55,9 +53,18 @@ public class Products {
 
     @Column(name = "CREATED_ON")
     private LocalDateTime createdOn;
+    
+    @Column(name = "CREATED_BY")
+    private String createdBy;
 
     @Column(name = "FLAG_DEL")
     private String flagDel;
+    
+    @Column(name = "CREATED_PRICE_ON")
+    private LocalDateTime createdPriceOn;
+    
+    @Column(name = "CREATED_PRICE_BY")
+    private String createdPriceBy;
     
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "PRODUCT_ID")
@@ -71,8 +78,5 @@ public class Products {
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "PRODUCT_ID")
     private List<ProductCupSize> productCupSize;
-    
-    @Transient
-    private TwcMaterialAllDTO material;
     
 }

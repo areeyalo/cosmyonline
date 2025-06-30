@@ -1,6 +1,8 @@
 package com.business.cosmy.entity;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -37,8 +39,11 @@ public class ProductCupSize {
     @Column(name = "SIZE_SAP")
     private String sizeSap;
 
-    @Column(name = "PRICE")
-    private Double price;
+    @Column(name = "PRICE_EXCVAT")
+    private BigDecimal priceExcVat;
+
+    @Column(name = "PRICE_INCVAT")
+    private BigDecimal priceIncVat;
 
     @Column(name = "STOCK_QTY")
     private Integer stockQty;
@@ -49,4 +54,11 @@ public class ProductCupSize {
 
     @Column(name = "FLAG_DEL")
     private String flagDel;
+    
+    @Column(name = "CREATED_PRICE_ON")
+    private LocalDateTime createdPriceOn;
+    
+    @Column(name = "CREATED_PRICE_BY")
+    private String createdPriceBy;
+    
 }

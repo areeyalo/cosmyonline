@@ -19,8 +19,6 @@ import com.business.cosmy.repositories.ColorHexRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
-import com.business.cosmy.secondEntity.TwcMaterialAllDTO;
-import com.business.cosmy.secondRepositories.jdbc.TwcMaterialRepositoryJdbc;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -34,8 +32,6 @@ public class ProductService {
     @PersistenceContext
     private EntityManager entityManager;
 
-    @Autowired
-    private TwcMaterialRepositoryJdbc twcMaterialRepositoryJdbc;
 
     @Autowired
     private ProductImageRepository productImageRepository;
@@ -57,15 +53,6 @@ public class ProductService {
 
         pagedResult = productRepository.findByFlagDelAndProductTypeIdAndProductNameContainingIgnoreCase("0", productTypeId, keyword, paging);
       
-        for (Products pd : pagedResult) {
-            TwcMaterialAllDTO matetial = twcMaterialRepositoryJdbc.findMaterialByItemCode(pd.getProductName());
-            if (matetial != null) {
-                pd.setMaterial(matetial);
-            } else {
-                pd.setMaterial(null);
-            }
-        }
-
         if (pagedResult.size() > 0) {
             return pagedResult;
         } else {
@@ -104,21 +91,16 @@ public class ProductService {
         List<ProductColorDTO> response = new ArrayList<>();
         List<ProductColorDTO> product = productRepositoryJdbc.findColorProductMaster(productId);
 
-        for (ProductColorDTO dbProduct : product) {
-            TwcMaterialAllDTO colorCode = twcMaterialRepositoryJdbc.findColorByItemCodeAndColorCode(
-                    dbProduct.getProductName(), dbProduct.getColorSap());
-            if (colorCode != null) {
+        for (ProductColorDTO dbProduct : product) {  
                 ColorHex hexColorCode = colorHexRepository.findColorHexByColorCode(
-                        colorCode.getColorCode());
-
+                		dbProduct.getColorSap());
                 if (hexColorCode != null) {
                     ProductColorDTO res = new ProductColorDTO();
-                    res.setColorCode(colorCode.getColorCode());
+                    res.setColorCode(dbProduct.getColorSap());
                     res.setHexColorCode(hexColorCode.getColorCodeHex());
 
                     response.add(res);
                 }
-            }
         }
         return response;
     }
