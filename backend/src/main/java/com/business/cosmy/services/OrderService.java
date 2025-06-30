@@ -35,7 +35,6 @@ import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.ShippingAddressRepository;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
-import com.business.cosmy.secondEntity.TwcMaterialAllDTO;
 
 @Service
 public class OrderService {

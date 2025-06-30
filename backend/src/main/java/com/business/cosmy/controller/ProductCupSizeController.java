@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.ProductCupsizeDTO;
+import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.exception.ResourceNotFoundException;
 import com.business.cosmy.model.ProductCupSizeResult;
 import com.business.cosmy.services.ProductCupSizeService;
@@ -30,7 +31,7 @@ public class ProductCupSizeController {
     public ResponseEntity<ProductCupSizeResult> getTotalProductStock(@PathVariable("productId") BigInteger productId,
     		@PathVariable("colorCode") String colorCode)
             throws ResourceNotFoundException {
-        List<ProductCupsizeDTO> cupsize = productCupSizeService.findTotalStockByProductId(productId,colorCode);
+        List<StockDTO> cupsize = productCupSizeService.findTotalStockByProductId(productId,colorCode);
         ProductCupSizeResult result = new ProductCupSizeResult();
         result.productId = productId;
         result.cupSize = cupsize;

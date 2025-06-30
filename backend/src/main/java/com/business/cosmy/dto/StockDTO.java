@@ -18,5 +18,7 @@ public class StockDTO {
 	private String itemCode;
 	private Integer stockQtyBgk5; 
 	private Integer leftQty;
+	private double priceExcVat;
+	private double priceIncVat;
 
 }
