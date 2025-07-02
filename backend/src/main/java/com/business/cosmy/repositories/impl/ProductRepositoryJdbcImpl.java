@@ -13,7 +13,6 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.business.cosmy.dto.ProductColorDTO;
-import com.business.cosmy.dto.ProductCupsizeDTO;
 import com.business.cosmy.dto.StockDTO;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 
@@ -91,7 +90,8 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 				+ "SELECT Stock.*, Stock.PRICE_EXCVAT AS priceExcVat, Stock.PRICE_INCVAT AS priceIncVat, COALESCE(Demand.LEFT_QTY, 0) AS LEFT_QTY "
 				+ "FROM StockData Stock "
 				+ "LEFT JOIN DemandData Demand "
-				+ "ON Demand.ITEM_CODE = Stock.ITEM_CODE ";
+				+ "ON Demand.ITEM_CODE = Stock.ITEM_CODE "
+				+ "ORDER BY Stock.CUP_SIZE_ID ASC ";
 
 		List<StockDTO> response = new ArrayList<>();
 		try {

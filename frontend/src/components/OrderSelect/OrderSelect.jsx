@@ -258,7 +258,7 @@ const OrderSelect = (props) => {
                                         {row.priceIncVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                         </StyledTableCell>
                                         <StyledTableCell align="right">
-                                            {row.stockQtyTotal || 0}
+                                            {row.stockQtyBgk5|| 0}
                                         </StyledTableCell>
                                         <StyledTableCell align="right"></StyledTableCell>
                                         <StyledTableCell align="center">
