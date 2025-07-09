@@ -74,5 +74,11 @@ public class OrderDetail {
 	    
 	    @Column(name="ORDER_AMT_INCVAT")
 	    private Double orderAmtIncVat;
+	    
+	    @Column(name="CUP_SAP")
+		private String cupSap;
+	    
+	    @Column(name="SIZE_SAP")
+		private String sizeSap;
 	   
 }

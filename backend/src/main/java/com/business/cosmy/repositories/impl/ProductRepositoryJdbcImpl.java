@@ -20,11 +20,11 @@ import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 @Repository
 public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 	
-    private final JdbcTemplate primaryJdbcTemplate;
+    private final JdbcTemplate jdbcTemplate;
 
     @Autowired
-    public ProductRepositoryJdbcImpl(@Qualifier("primaryJdbcTemplate") JdbcTemplate jdbcTemplate) {
-        this.primaryJdbcTemplate = jdbcTemplate;
+    public ProductRepositoryJdbcImpl(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
 
@@ -49,7 +49,7 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 
 		StockDTO response = new StockDTO();
 		try {
-			response = primaryJdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(StockDTO.class),
+			response = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(StockDTO.class),
                     new Object[] {
                     		productName, colorCode, cupSap, sizeSap,
                     		productName, colorCode, cupSap, sizeSap
@@ -66,7 +66,7 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 
 		List<ProductColorDTO> response = new ArrayList<>();
 		try {
-			response = primaryJdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductColorDTO>(ProductColorDTO.class),
+			response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductColorDTO>(ProductColorDTO.class),
 					new Object[] {
 							productId
 					});
@@ -95,7 +95,7 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc{
 
 		List<StockDTO> response = new ArrayList<>();
 		try {
-			response = primaryJdbcTemplate.query(sSql, new BeanPropertyRowMapper<StockDTO>(StockDTO.class),
+			response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<StockDTO>(StockDTO.class),
 					new Object[] {
 							productId, colorCode , productId, colorCode
 					});

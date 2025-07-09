@@ -97,6 +97,8 @@ public class OrderService {
                         newDetail.setStyle(products.getProductName());
                         newDetail.setCup(items.getCup());
                         newDetail.setSize(items.getSize());
+                        newDetail.setCupSap(items.getCupSap());
+                        newDetail.setSizeSap(items.getSizeSap());;
                         newDetail.setColor(details.getColor());
                         newDetail.setReqQty(items.getReqQty());
                         newDetail.setProductId(products.getProductId());
