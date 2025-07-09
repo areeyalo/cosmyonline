@@ -19,11 +19,11 @@ import jakarta.transaction.Transactional;
 @Repository
 public class ResetPasswordRepositoryJdbcImpl implements ResetPasswordRepositoryJdbc {
 
-    private final JdbcTemplate primaryJdbcTemplate;
+    private final JdbcTemplate jdbcTemplate;
 
     @Autowired
-    public ResetPasswordRepositoryJdbcImpl(@Qualifier("primaryJdbcTemplate") JdbcTemplate jdbcTemplate) {
-        this.primaryJdbcTemplate = jdbcTemplate;
+    public ResetPasswordRepositoryJdbcImpl(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
 
@@ -32,7 +32,7 @@ public class ResetPasswordRepositoryJdbcImpl implements ResetPasswordRepositoryJ
         String queryStr = "SELECT * FROM TEMP_RESET_PASSWORD WHERE EMAIL = ? AND RANDOM_CODE = ? AND EXPIRED_DATE >= GETDATE() ";
         List<ResetPassword> pwd = new ArrayList<>();
         try {
-            pwd = primaryJdbcTemplate.query(queryStr,
+            pwd = jdbcTemplate.query(queryStr,
                     new BeanPropertyRowMapper<ResetPassword>(ResetPassword.class),
                     new Object[] {
                             email,

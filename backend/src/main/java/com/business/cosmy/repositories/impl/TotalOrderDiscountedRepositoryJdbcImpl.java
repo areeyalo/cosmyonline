@@ -15,11 +15,11 @@ import jakarta.transaction.Transactional;
 @Repository
 public class TotalOrderDiscountedRepositoryJdbcImpl implements TotalOrderDiscountedRepositoryJdbc {
 	
-    private final JdbcTemplate primaryJdbcTemplate;
+    private final JdbcTemplate jdbcTemplate;
 
     @Autowired
-    public TotalOrderDiscountedRepositoryJdbcImpl(@Qualifier("primaryJdbcTemplate") JdbcTemplate jdbcTemplate) {
-        this.primaryJdbcTemplate = jdbcTemplate;
+    public TotalOrderDiscountedRepositoryJdbcImpl(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -31,7 +31,7 @@ public class TotalOrderDiscountedRepositoryJdbcImpl implements TotalOrderDiscoun
                     FROM CM_TOTAL_DISCOUNTED
                     WHERE CONTRACT_ID = ?
                     """;
-            response = primaryJdbcTemplate.queryForObject(queryStr, Integer.class, contractId);
+            response = jdbcTemplate.queryForObject(queryStr, Integer.class, contractId);
         } catch (DataAccessException e) {
             throw new DatabaseException("Database failed to fetch data", e);
         }

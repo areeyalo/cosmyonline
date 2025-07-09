@@ -20,11 +20,11 @@ import jakarta.transaction.Transactional;
 @Repository
 public class ContractRepositoryJdbcImpl implements ContractRepositoryJdbc {
 
-    private final JdbcTemplate primaryJdbcTemplate;
+    private final JdbcTemplate jdbcTemplate;
 
     @Autowired
-    public ContractRepositoryJdbcImpl(@Qualifier("primaryJdbcTemplate") JdbcTemplate jdbcTemplate) {
-        this.primaryJdbcTemplate = jdbcTemplate;
+    public ContractRepositoryJdbcImpl(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -39,7 +39,7 @@ public class ContractRepositoryJdbcImpl implements ContractRepositoryJdbc {
                     AND CONTRACT_START <= GETDATE() AND GETDATE() <= CONTRACT_END
                     """;
             Object[] objParam = new Object[] { companyId };
-            response = primaryJdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(Contracts.class), objParam);
+            response = jdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(Contracts.class), objParam);
 
         } catch (DataAccessException e) {
             throw new DatabaseException("Database failed to fetch contracts data", e);
