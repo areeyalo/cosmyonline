@@ -79,6 +79,7 @@ const HistoryDetail = () => {
     const [carts, setCarts] = useState('');
     const [stepId, setStepId] = useState('');
     const [customerId, setCustomerId] = useState("");
+    const [custId, setCustId] = useState("");
     const [companyData, setCompanyData] = useState([]);
     const [addressData, setAddressData] = useState("");
     const dispatch = useDispatch();
@@ -105,7 +106,7 @@ const HistoryDetail = () => {
         ).then((res) => {
             setCarts(res.data);
             setStepId(res.data.stepId)
-            console.log("DtepId_g: ", res);
+            setCustId(res.data.customerId)
         }).catch((err) => {
             setCarts([]);
             console.log(err);
@@ -143,8 +144,6 @@ const HistoryDetail = () => {
         });
         dispatch(unLoading());
     };
-
-    
 
     useEffect(() => {
             const fetchStepIdGroups = async () => {
@@ -454,7 +453,7 @@ const HistoryDetail = () => {
                                   </Grid>
                               </TableContainer>
                 </Grid>
-                {stepId == '10' && (
+                {stepId == '10' && custId == customerId &&(
                     <Box align="center" sx={{ mt: 4 }}>
                         <Button variant="contained"
                             color="error"
