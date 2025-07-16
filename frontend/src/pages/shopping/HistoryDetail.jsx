@@ -433,7 +433,7 @@ const HistoryDetail = () => {
                                                           .reduce((totalQty, product) => totalQty + product.productDetails.reduce((subTotalQty, detail) =>
                                                               subTotalQty + detail.items.reduce((itemQtyTotal, item) => itemQtyTotal + item.reqQty, 0)
                                                               , 0)
-                                                              , 0)
+                                                              , 0)?.toLocaleString()
                                                       : '0'}
                                               </Typography>
                                               <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>

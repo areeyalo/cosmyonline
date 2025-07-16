@@ -19,6 +19,7 @@ import {
   MenuItem,
   Toolbar,
   styled,
+  Tooltip
 } from "@mui/material";
 import CartsService from "../../../services/CartsService";
 import PersonIcon from "@mui/icons-material/Person";
@@ -254,6 +255,7 @@ const NavbarContent = (props) => {
 
           <Box sx={{ flexGrow: 1 }} />
           <Box sx={{ display: { xs: "none", md: "flex" } }}>
+             <Tooltip title="Shopping Cart">
             <IconButton
               id="cartIcon"
               size="large"
@@ -272,6 +274,8 @@ const NavbarContent = (props) => {
                 <ShoppingCartIcon sx={{ color: "primary.main" }} />
               </Badge>
             </IconButton>
+            </Tooltip>
+             <Tooltip title="History">
             <IconButton
               size="large"
               aria-label="History"
@@ -289,6 +293,7 @@ const NavbarContent = (props) => {
                 <DescriptionIcon sx={{ color: "primary.main" }} />
               </Badge>
             </IconButton>
+            </Tooltip>
             <ButtonBase onClick={handleClick} sx={{ marginLeft: "6px" }}>
               <Avatar size="sm"></Avatar>
             </ButtonBase>

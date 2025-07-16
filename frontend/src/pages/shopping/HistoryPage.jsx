@@ -16,6 +16,7 @@ import {
     Select,
     InputLabel,
     FormControl,
+    Tooltip
 } from "@mui/material";
 import { styled } from '@mui/material/styles';
 import Table from '@mui/material/Table';
@@ -27,8 +28,9 @@ import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import FilePresentIcon from '@mui/icons-material/FilePresent';
 import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
+import AttachFileIcon from '@mui/icons-material/AttachFile';
 import DiscountIcon from '@mui/icons-material/Discount';
-
+import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import OrderHistoryService from "../../services/OrderHistoryService";
 import CloseIcon from '@mui/icons-material/Close';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
@@ -47,6 +49,7 @@ import moment from 'moment';
 import authendService from "../../services/AuthenService";
 import TokenService from "../../services/TokenService";
 import AlertService from "../../services/AlertService";
+import PrintReportService from "../../services/PrintReportService";
 
 const HistoryPage = () => {
     const [filter, setFilter] = useState('All');
@@ -210,7 +213,7 @@ const HistoryPage = () => {
                 const response = await OrderService.flagDelete(orderNo, customerId);
 
                 if (response.status === 200) {
-                    AlertService.showMessageSuccessAndRedirect("Order has been canceled.", "/shoppingcart");
+                    AlertService.showMessageSuccessAndRedirect("Order has been canceled.", "/history");
                 } else {
                     Swal.fire("Error", "Failed to cancel the order. Please try again.", "error");
                 }
@@ -359,6 +362,23 @@ const HistoryPage = () => {
         };
     };
 
+    const handleDownloadQuotaionReport = async (orderNo) => {
+        try {
+            const response = await PrintReportService.PrintQuotationReport(orderNo);
+            const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", `Quotation_${orderNo}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } catch (error) {
+            console.error("Download failed:", error);
+            alert("ไม่สามารถดาวน์โหลดเอกสารได้");
+        }
+    };
+
+
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
             <Grid item lg={2} xs={10} sm={9} md={8.5} mt={5} p={1} sx={{ display: 'flex', justifyContent: 'center' }}>
@@ -384,11 +404,11 @@ const HistoryPage = () => {
                                 image="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png"
                             />
                             <CardContent sx={{ my: 1 }}>
-                                <Box sx={{display: displayContract}}>
+                                <Box sx={{ display: displayContract }}>
                                     <Typography sx={{ fontWeight: "700", color: "primary.main", padding: "5px", alignItems: "center", display: "flex", flexWrap: "wrap" }}><DateRangeIcon sx={{ paddingRight: "5px", fontSize: "20px" }} /> Contract Period{parentCompanyId}</Typography>
                                     <Typography sx={{ color: "secondary.main", background: "#ededed", borderRadius: "18px", padding: "3px", textAlign: "center" }}>{progress.contractStart == null ? "" : progress.contractStart} - {progress.contractEnd == null ? "" : progress.contractEnd}</Typography>
                                 </Box>
-                                <Box sx={{  display: displayContract}}>
+                                <Box sx={{ display: displayContract }}>
                                     <Typography sx={{ fontWeight: "700", color: "primary.main", padding: "5px", alignItems: "center", display: "flex", flexWrap: "wrap", color: "red", marginTop: "12px" }} ><DiscountIcon sx={{ paddingRight: "5px", fontSize: "20px" }} /> Discount {progress.currentDiscountrate == null ? 0 : progress.currentDiscountrate}%</Typography>
 
                                     <Typography sx={{ fontWeight: "700", color: "primary.main", padding: "5px", alignItems: "center", display: "flex", flexWrap: "wrap" }} ><CardGiftcardIcon sx={{ paddingRight: "5px", fontSize: "20px" }} /> Total Qty</Typography>
@@ -478,10 +498,18 @@ const HistoryPage = () => {
                                             padding: "5px"
                                         }}>
                                             1.If you wish to change an order that has already been placed.
-                                            When the order is in the "Pending" stage, you must click the "Cancel" button.
+                                            When the order is in the   <Box component="span" sx={{ color: "#e08b0cff", fontWeight: "bold" }}>
+                                            "Pending"
+                                            </Box> stage, you must click the   <Box component="span" sx={{ color: "#f60d09ff", fontWeight: "bold" }}>
+                                            "Cancel"
+                                            </Box> button.
                                             <br></br>
                                             <br></br>
-                                            2.The order status will change to "Cancelled" and there will be a "Reorder" button.
+                                            2.The order status will change to <Box component="span" sx={{ color: "#f60d09ff", fontWeight: "bold" }}>
+                                            "Cancelled"
+                                            </Box> and there will be a <Box component="span" sx={{ color: "#3C8473", fontWeight: "bold" }}>
+                                            "Reorder"
+                                            </Box> button.
                                             When you click this button, a new, equivalent order will be created using the order detail data.
                                         </Typography>
                                     </Typography>
@@ -493,7 +521,6 @@ const HistoryPage = () => {
                     <Grid item lg={6} xs={12} sm={12} md={11} >
                         <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', ml: 5, mb: 2 }}>
                             <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                {/* ปุ่ม All ที่แสดงรายการทั้งหมด */}
                                 <Button
                                     key="All"
                                     variant={filter === 'All' ? 'contained' : 'text'}
@@ -503,7 +530,6 @@ const HistoryPage = () => {
                                     All
                                 </Button>
 
-                                {/* ปุ่มจาก stepIdGroupMap */}
                                 {Object.keys(stepIdGroupMap).map((status) => (
                                     <Button
                                         key={status}
@@ -522,7 +548,7 @@ const HistoryPage = () => {
 
                 <Grid item lg={4} wrap="nowrap">
                 </Grid>
-                
+
                 {/* ขยับ search box ให้อยู่บรรทัดเดียวกับ order date และขยับ total order ให้เท่ากับบรรทัด items per page */}
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
                     <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
@@ -550,7 +576,7 @@ const HistoryPage = () => {
                             </LocalizationProvider>
                         </FormGroup>
                     </Box>
-                    <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', mr: 4, mt:2.75 }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', mr: 4, mt: 2.75 }}>
                         <TextField
                             label="Search Data"
                             value={search}
@@ -560,9 +586,8 @@ const HistoryPage = () => {
                     </Box>
                 </Box>
                 <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-start', ml: 1 }}>
                         <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
-                            <InputLabel>Items per page</InputLabel>
+                            <InputLabel >Items per page</InputLabel>
                             <Select
                                 label="Items per page"
                                 value={pageSize}
@@ -573,12 +598,11 @@ const HistoryPage = () => {
                                 <MenuItem value={100}>100</MenuItem>
                             </Select>
                         </FormControl>
-                    </Box>
 
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mt:1.75 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mt: 1.75 }}>
                         <Typography sx={{
                             color: "#003F51",
-                            font: "normal 18px NotoSansThai",
+                            font: "bold 18px NotoSansThai",
                             display: 'flex',
                             flexDirection: 'row',
                             justifyContent: 'flex-end',
@@ -592,7 +616,7 @@ const HistoryPage = () => {
                         </Typography>
                     </Box>
                 </Box>
-                
+
 
 
                 <Box p={2}>
@@ -603,14 +627,13 @@ const HistoryPage = () => {
                                     <StyledTableCell align="center">#</StyledTableCell>
                                     <StyledTableCell align="left">Order No</StyledTableCell>
                                     <StyledTableCell align="left">Company name</StyledTableCell>
-                                    <StyledTableCell align="left">Name</StyledTableCell>
+                                    <StyledTableCell align="left">Cust Name</StyledTableCell>
                                     <StyledTableCell align="center">Order Date</StyledTableCell>
                                     <StyledTableCell align="center">Total QTY</StyledTableCell>
                                     <StyledTableCell align="center">Total (฿)</StyledTableCell>
-
                                     <StyledTableCell align="center">Status</StyledTableCell>
                                     <StyledTableCell align="center">Action</StyledTableCell>
-                                    <StyledTableCell align="center">Detail</StyledTableCell>
+                                    <StyledTableCell align="center">Detail / Quotation</StyledTableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
@@ -640,16 +663,15 @@ const HistoryPage = () => {
                                                     {(pageNo * pageSize) + (index + 1)}
                                                 </StyledTableCell>
                                                 <StyledTableCell align="left">{row.orderNo}</StyledTableCell>
-                                                <StyledTableCell align="left">{row.companyName}</StyledTableCell>
-                                                <StyledTableCell align="left">{row.custName}</StyledTableCell>
+                                                <StyledTableCell align="center">{row.companyName}</StyledTableCell>
+                                                <StyledTableCell align="center">{row.custName}</StyledTableCell>
                                                 <StyledTableCell align="center">{formattedDate}<br></br>{formattedTime}</StyledTableCell>
-                                                <StyledTableCell align="right">{row.totalQTY}</StyledTableCell>
+                                                <StyledTableCell align="right">{row.totalQTY?.toLocaleString()}</StyledTableCell>
                                                 <StyledTableCell align="right">{formatCurrency(row.amount)}</StyledTableCell>
 
                                                 <StyledTableCell align="center">
                                                     <Box
                                                         sx={{
-                                                            borderRadius: 1,
                                                             bgcolor: color,
                                                             color: 'secondary.contrastText',
                                                             px: 2,
@@ -657,8 +679,8 @@ const HistoryPage = () => {
                                                             display: 'flex',
                                                             justifyContent: 'center',
                                                             alignItems: 'center',
-                                                            width: 'auto',
                                                             borderRadius: 50,
+                                                            width: 'auto'
                                                         }}
                                                     >
                                                         {row.stepId_group_name || "Unknown"}
@@ -666,61 +688,156 @@ const HistoryPage = () => {
                                                 </StyledTableCell>
                                                 <StyledTableCell align="center">
                                                     {row.stepId_group === 10 && row.custId === customerId && (
-                                                        <Button
-                                                            variant="contained"
-                                                            color="primary"
-                                                            sx={{
-                                                                width: 'auto',
-                                                                height: '35px',
-                                                                font: 'normal normal bold 14px NotoSansThai',
-                                                                backgroundColor: 'error.main'
-                                                            }}
-                                                            onClick={() => {
-
-                                                                flagDelete(row.orderNo);
-
-                                                            }}
-                                                        >
-                                                            <CloseIcon
-                                                                sx={{ color: "white", fontSize: "25px", marginRight: "3px" }}
-                                                            />
-                                                            Cancel
-                                                        </Button>
+                                                        <Tooltip title="Cancel Order">
+                                                            <Box
+                                                                onClick={() => flagDelete(row.orderNo)}
+                                                                sx={{
+                                                                    bgcolor: 'error.main',
+                                                                    color: 'white',
+                                                                    px: 2,
+                                                                    py: 1,
+                                                                    cursor: 'pointer',
+                                                                    display: 'flex',
+                                                                    justifyContent: 'center',
+                                                                    alignItems: 'center',
+                                                                    borderRadius: 50,
+                                                                    width: 'auto',
+                                                                    fontWeight: 'bold',
+                                                                    fontFamily: 'NotoSansThai',
+                                                                    '&:hover': {
+                                                                        bgcolor: 'error.dark',
+                                                                    },
+                                                                }}
+                                                            > <CloseIcon
+                                                                    sx={{ color: "white", fontSize: "20px"}}
+                                                                />
+                                                                Cancel
+                                                            </Box>
+                                                        </Tooltip>
                                                     )}
                                                     {row.stepId_group === 99 && row.custId === customerId && (
-                                                        <Button
-                                                            variant="contained"
-                                                            color="primary"
-                                                            sx={{
-                                                                width: 'auto',
-                                                                height: '35px',
-                                                                font: 'normal normal bold 14px NotoSansThai',
-                                                                backgroundColor: '#68939F'
-                                                            }}
-                                                            onClick={() => {
-                                                                handleReOrder(row.orderNo);
-                                                            }}
-                                                        >
-                                                            <AutorenewIcon
-                                                                sx={{ color: "white", fontSize: "25px", marginRight: "3px" }}
-                                                            />
-                                                            Reorder
-                                                        </Button>
+                                                        <Tooltip title="Re-Order">
+                                                            <Box
+                                                                onClick={() => { handleReOrder(row.orderNo) }}
+                                                                sx={{
+                                                                    color: 'secondary.contrastText',
+                                                                    backgroundColor: '#3C8473',
+                                                                    px: 2,
+                                                                    py: 1,
+                                                                    cursor: 'pointer',
+                                                                    display: 'flex',
+                                                                    justifyContent: 'center',
+                                                                    alignItems: 'center',
+                                                                    borderRadius: 50,
+                                                                    width: 'auto',
+                                                                    fontWeight: 'bold',
+                                                                    fontFamily: 'NotoSansThai',
+                                                                    '&:hover': {
+                                                                        bgcolor: '#1d3e36ff',
+                                                                    },
+                                                                }}
+                                                            >
+                                                                <AutorenewIcon
+                                                                    sx={{ color: "white", fontSize: "20px"}}
+                                                                />
+                                                                Reorder
+                                                            </Box>
+                                                        </Tooltip>
                                                     )}
                                                 </StyledTableCell>
                                                 <StyledTableCell align="center">
-                                                    <Button
-                                                        variant="contained"
-                                                        color="warning"
-                                                        sx={{
-                                                            width: '10',
-                                                            height: '40px',
-                                                        }}
-                                                        href={`history/${row.orderNo}`}
-                                                    >
-                                                        <FilePresentIcon />
-                                                    </Button>
+                                                    {row.stepId_group === 50 ? (
+                                                        <Box display="flex" gap={1} justifyContent="center">
+                                                            <Tooltip title="Order Detail">
+                                                                <Box
+                                                                    onClick={() => {
+                                                                        window.location.href = `history/${row.orderNo}`;
+                                                                    }}
+                                                                    sx={{
+                                                                        color: 'secondary.contrastText',
+                                                                        backgroundColor: '#A4BFC6',
+                                                                        px: 2,
+                                                                        py: 1,
+                                                                        cursor: 'pointer',
+                                                                        display: 'flex',
+                                                                        justifyContent: 'center',
+                                                                        alignItems: 'center',
+                                                                        borderRadius: 50,
+                                                                        width: '20px',
+                                                                        fontWeight: 'bold',
+                                                                        fontFamily: 'NotoSansThai',
+                                                                        '&:hover': {
+                                                                            bgcolor: '#455559ff',
+                                                                        },
+                                                                    }}
+                                                                >
+                                                                    <InsertDriveFileIcon
+                                                                        sx={{ color: "white", fontSize: "20px"}}
+                                                                    />
+                                                                </Box>
+                                                            </Tooltip>
+                                                            <Tooltip title="Quotation">
+                                                                <Box
+                                                                    onClick={() => {
+                                                                        handleDownloadQuotaionReport(row.orderNo);
+                                                                    }}
+                                                                    sx={{
+                                                                        color: 'secondary.contrastText',
+                                                                        backgroundColor: '#9F7768',
+                                                                        px: 2,
+                                                                        py: 1,
+                                                                        cursor: 'pointer',
+                                                                        display: 'flex',
+                                                                        justifyContent: 'center',
+                                                                        alignItems: 'center',
+                                                                        borderRadius: 50,
+                                                                        width: '20px',
+                                                                        fontWeight: 'bold',
+                                                                        fontFamily: 'NotoSansThai',
+                                                                        '&:hover': {
+                                                                            bgcolor: '#664c42ff',
+                                                                        },
+                                                                    }}
+                                                                >
+                                                                    <AttachFileIcon
+                                                                        sx={{ color: "white", fontSize: "20px"}}
+                                                                    />
+                                                                </Box>
+                                                            </Tooltip>
+                                                        </Box>
+                                                    ) : (
+                                                        <Tooltip title="Order Detail">
+                                                            <Box
+                                                                onClick={() => {
+                                                                    window.location.href = `history/${row.orderNo}`;
+                                                                }}
+                                                                sx={{
+                                                                    color: 'secondary.contrastText',
+                                                                    backgroundColor: '#A4BFC6',
+                                                                    px: 2,
+                                                                    py: 1,
+                                                                    cursor: 'pointer',
+                                                                    display: 'flex',
+                                                                    justifyContent: 'center',
+                                                                    alignItems: 'center',
+                                                                    borderRadius: 50,
+                                                                    width: '20px',
+                                                                    fontWeight: 'bold',
+                                                                    fontFamily: 'NotoSansThai',
+                                                                    '&:hover': {
+                                                                        bgcolor: '#455559ff',
+                                                                    },
+                                                                    margin: '0 auto', 
+                                                                }}
+                                                            >
+                                                                <InsertDriveFileIcon
+                                                                    sx={{ color: "white", fontSize: "20px"}}
+                                                                />
+                                                            </Box>
+                                                        </Tooltip>
+                                                    )}
                                                 </StyledTableCell>
+
                                             </StyledTableRow>
                                         );
                                     })
