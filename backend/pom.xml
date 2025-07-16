@@ -135,7 +135,17 @@
     <artifactId>spring-boot-configuration-processor</artifactId>
     <optional>true</optional>
 </dependency>
-
+	 <dependency>
+	            <!-- Jasper -->
+	            <groupId>net.sf.jasperreports</groupId>
+	            <artifactId>jasperreports</artifactId>
+	            <version>6.20.6</version>
+	        </dependency>
+	 <dependency>
+            <groupId>com.blueswen</groupId>
+            <artifactId>customfont-th</artifactId>
+            <version>1.0</version>
+        </dependency>
  </dependencies>
 
 	<build>

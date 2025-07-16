@@ -374,11 +374,15 @@ public class CartsService {
 
         if (running != null) {
             newCounter = running.getRunningOrder() + 1;
-        }
-        String counterPart = String.format("%05d", newCounter);
-
-        if (running == null) {
-            RunningOrder newRunning = new RunningOrder();
+            String rn = String.format("%05d", newCounter);
+            
+            running.setRunningOrder(newCounter);
+            runningOrderRepository.save(running);
+            String precodeRunning = running.getPrecodeRunning();
+            return precodeRunning + yearOrder + monthPart + rn;                      
+        } else {      	
+        	String rn = String.format("%05d", 1);
+        	RunningOrder newRunning = new RunningOrder();
             newRunning.setYear(yearPart);
             newRunning.setMonth(monthPart);
             newRunning.setPrecodeRunning("C");
@@ -386,13 +390,9 @@ public class CartsService {
             newRunning.setFlagDel("0");
             runningOrderRepository.save(newRunning); 
             String precodeRunning = newRunning.getPrecodeRunning();
-            return precodeRunning + yearOrder + monthPart + counterPart;
-        } else {
-            running.setRunningOrder(running.getRunningOrder() + 1);
-            runningOrderRepository.save(running);
-            String precodeRunning = running.getPrecodeRunning();
-            return precodeRunning + yearOrder + monthPart + counterPart;
+            return precodeRunning + yearOrder + monthPart + rn;
         }
+        
     }
 
     public Carts updateCart(Integer customerId, String orderNo) {
