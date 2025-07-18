@@ -33,10 +33,18 @@ public class DiscountRateRepositoryImpl implements DiscountRateRepository {
         List<DiscountRate> response = new ArrayList<>();
         try {
             String queryStr = """
-                    SELECT * FROM CM_MAS_DISCOUNTRATES WHERE CONTRACT_ID = ?
-                    AND ACTIVE = 1
+                   SELECT * FROM CM_MAS_DISCOUNTRATES 
+                        WHERE CONTRACT_ID = ?
+                        AND ACTIVE = 1
+                        AND DISC_MIN_ITEM_QTY <= (SELECT SUM(TOTAL_QTY) + 1
+                        FROM CM_TOTAL_DISCOUNTED
+                        WHERE CONTRACT_ID = ?)
+
+                        AND (SELECT SUM(TOTAL_QTY) + 1
+                        FROM CM_TOTAL_DISCOUNTED
+                        WHERE CONTRACT_ID = ?) <= DISC_MAX_ITEM_QTY
                     """;
-            Object[] objParam = new Object[] { contractId };
+            Object[] objParam = new Object[] { contractId,contractId, contractId };
             response = jdbcTemplate.query(queryStr, new BeanPropertyRowMapper<>(DiscountRate.class), objParam);
 
         } catch (DataAccessException e) {
