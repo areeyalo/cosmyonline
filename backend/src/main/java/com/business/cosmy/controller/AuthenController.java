@@ -52,10 +52,10 @@ public class AuthenController {
             {
                 String jwt2 = jwtUtil.generateJwtTokenMember(user);
                 JwtResponse response = new JwtResponse(jwt2, username, user.getEmail(), user.getCompanyId(),
-                        user.getId());
+                        user.getId(), user.getRole());
                 return ResponseEntity.ok(response);
             } else {
-                JwtResponse response = new JwtResponse("", username, "", 0, 0);
+                JwtResponse response = new JwtResponse("", username, "", 0, 0, "");
                 return ResponseEntity.ok(response);
             }
         }

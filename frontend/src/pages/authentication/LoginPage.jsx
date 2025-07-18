@@ -68,13 +68,13 @@ export default function LoginPage(props) {
   const dispatch = useDispatch();
   const error_message = sessionStorage.getItem("error_message");
 
-  useEffect(() => {
-    console.log("accessToken: ", accessToken);
-    if (accessToken.length > 0) {
-      sessionStorage.removeItem("error_message");
-      window.location.href = "/main";
-    }
-  }, []);
+  // useEffect(() => {
+  //   console.log("accessToken: ", accessToken);
+  //   if (accessToken.length > 0) {
+  //     sessionStorage.removeItem("error_message");
+  //     window.location.href = "/main";
+  //   }
+  // }, []);
   const handleSubmit = async (event) => {
     dispatch(showLoading());
 
@@ -105,6 +105,7 @@ export default function LoginPage(props) {
       localStorage.setItem("username", result.username); //set session username
       localStorage.setItem("id", result.id); //set session customerId
       localStorage.setItem("companyId", result.companyId);
+      localStorage.setItem("role", result.role);
       TokenService.setAccessToken(result.accessToken);
       let access_token = result.accessToken;
       if (access_token == null || access_token.length == 0) {
