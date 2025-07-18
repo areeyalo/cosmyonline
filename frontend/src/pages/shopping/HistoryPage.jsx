@@ -58,11 +58,11 @@ const HistoryPage = () => {
     const customerId = localStorage.getItem("id");
 
     const companyId = localStorage.getItem("companyId")
+    const role = localStorage.getItem("role")
     const [profile, setProfile] = useState([]);
     const [addressData, setAddressData] = useState("");
     const [parentCompanyId, setParentCompanyId] = useState("");
     const [displayContract, setDisplayContract] = useState("none");
-
     const [pageNo, setPageNo] = useState(0);
     const [total, setTotal] = useState(0);
     const [search, setSearch] = useState("");
@@ -363,6 +363,7 @@ const HistoryPage = () => {
     };
 
     const handleDownloadQuotaionReport = async (orderNo) => {
+        dispatch(showLoading());
         try {
             const response = await PrintReportService.PrintQuotationReport(orderNo);
             const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
@@ -376,6 +377,7 @@ const HistoryPage = () => {
             console.error("Download failed:", error);
             alert("ไม่สามารถดาวน์โหลดเอกสารได้");
         }
+        dispatch(unLoading());
     };
 
 
@@ -633,7 +635,12 @@ const HistoryPage = () => {
                                     <StyledTableCell align="center">Total (฿)</StyledTableCell>
                                     <StyledTableCell align="center">Status</StyledTableCell>
                                     <StyledTableCell align="center">Action</StyledTableCell>
+                                    {role == process.env.REACT_APP_ROLE_MODERATOR && ( 
                                     <StyledTableCell align="center">Detail / Quotation</StyledTableCell>
+                                    )}
+                                    {role != process.env.REACT_APP_ROLE_MODERATOR && ( 
+                                    <StyledTableCell align="center">Detail</StyledTableCell>
+                                    )}
                                 </TableRow>
                             </TableHead>
                             <TableBody>
@@ -776,6 +783,7 @@ const HistoryPage = () => {
                                                                     />
                                                                 </Box>
                                                             </Tooltip>
+                                                            {role == process.env.REACT_APP_ROLE_MODERATOR && (
                                                             <Tooltip title="Quotation">
                                                                 <Box
                                                                     onClick={() => {
@@ -804,6 +812,7 @@ const HistoryPage = () => {
                                                                     />
                                                                 </Box>
                                                             </Tooltip>
+                                                            )}
                                                         </Box>
                                                     ) : (
                                                         <Tooltip title="Order Detail">
