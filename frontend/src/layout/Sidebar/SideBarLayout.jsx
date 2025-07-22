@@ -33,7 +33,6 @@ const SideBarLayout = ({ productGroupId }) => {
   // declare the async data fetching function
   const CallItemCategoryService = useCallback(async (groupId) => {
     let result = await ItemCategoryService.getItemCategorylist();
-    console.log(result);
     setCategory(
       result.map((res) => {
         let catId = res.id;

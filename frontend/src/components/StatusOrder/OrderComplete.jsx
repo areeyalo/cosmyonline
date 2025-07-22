@@ -54,7 +54,7 @@ const OrderComplete = (props) => {
   useEffect(() => {
     setCustomerId(localStorage.getItem("id"));
   });
-  console.log(customerId)
+
   useEffect(() => {
     if (customerId) {
       getProfileByCustomerId(customerId);

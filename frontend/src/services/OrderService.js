@@ -1,31 +1,29 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
-
+import api from "./api";
 
 const createOrder = (shipNo,body)=>{
-    return axios.post(`${baseURL}/api/order/create?shipNo=${shipNo}`,
+    return api.post(`/api/order/create?shipNo=${shipNo}`,
         body
     );
 }
 
 const getOrderByOrderNo = (orderNo) => {
-    return axios.get(`${baseURL}/api/order/${orderNo}`);
+    return api.get(`/api/order/${orderNo}`);
 }
 
 const flagDelete = (orderNo,customerId) => {
-    return axios.put(`${baseURL}/api/order/update/${orderNo}/${customerId}`);
+    return api.put(`/api/order/update/${orderNo}/${customerId}`);
 }
 
 const getOrderShippingAddressByOrderNo = (orderNo) => {
-    return axios.get(`${baseURL}/api/order/shippingAddress/${orderNo}`);
+    return api.get(`/api/order/shippingAddress/${orderNo}`);
 }
 
 const getOrderReorder = (orderNo) => {
-    return axios.get(`${baseURL}/api/order/reorder/${orderNo}`);
+    return api.get(`/api/order/reorder/${orderNo}`);
 }
 
 const updateStep = (orderNo, customerId) => {
-    return axios.post(`${baseURL}/api/order/update-step/${orderNo}/${customerId}`);
+    return api.post(`/api/order/update-step/${orderNo}/${customerId}`);
 };
 
 const OrderSerivce = {

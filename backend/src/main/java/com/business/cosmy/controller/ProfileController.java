@@ -35,10 +35,12 @@ public class ProfileController {
     @GetMapping("/get/{customerId}")
     public ResponseEntity<ProfileDTO> getProfileByCustomerId(@PathVariable Integer customerId)throws ResourceNotFoundException {
     	ProfileDTO profile = profileSerivce.findProfileByCustomerId(customerId);
-        if (profile != null)
+        if (profile != null) {
             return ResponseEntity.ok(profile);
-        else
+        }
+        else {
             throw new ResourceNotFoundException("Profile Not Found", HttpStatus.NO_CONTENT);
+        }
 
     }
     
@@ -46,10 +48,12 @@ public class ProfileController {
     public ResponseEntity<List<ShippingAddress>> getShippingAddressByCompanyId(@PathVariable Integer companyId
     		,@PathVariable String mainAddress)throws ResourceNotFoundException {
     	List<ShippingAddress> shippingAddress = profileSerivce.findByCompanyIdAndFlag(companyId, mainAddress);
-        if (shippingAddress != null)
+        if (shippingAddress != null) {
             return ResponseEntity.ok(shippingAddress);
-        else
+        }
+        else {
             throw new ResourceNotFoundException("Shipping Address Not Found", HttpStatus.NO_CONTENT);
+        }
 
     }
     

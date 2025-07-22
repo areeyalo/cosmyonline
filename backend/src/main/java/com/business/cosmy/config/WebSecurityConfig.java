@@ -30,11 +30,9 @@ public class WebSecurityConfig {
         @Autowired
         private AuthEntryPointJwt unauthorizedHandler;
 
-        @Bean
-        public AuthTokenFilter authenticationJwtTokenFilter() {
-                return new AuthTokenFilter();
-        }
-
+        @Autowired
+        private AuthTokenFilter authTokenFilter;
+        
         @Bean
         public DaoAuthenticationProvider authenticationProvider() {
                 DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
@@ -62,28 +60,21 @@ public class WebSecurityConfig {
                 corsConfiguration.setAllowCredentials(true);
                 corsConfiguration.setExposedHeaders(List.of("Authorization"));
 
-                http.cors(Customizer.withDefaults()).csrf(csrf -> csrf.disable())
-                                .authorizeHttpRequests(
-                                                request -> request
-                                                                .requestMatchers(new AntPathRequestMatcher(
-                                                                                "/api/auth/**"))
-                                                                .permitAll()
-                                                                .requestMatchers(new AntPathRequestMatcher(
-                                                                                "/api/**"))
-                                                                .permitAll()
-                                                                .requestMatchers(new AntPathRequestMatcher(
-                                                                                "/api/test/**"))
-                                                                .permitAll()
-                                                                .requestMatchers(new AntPathRequestMatcher("**"))
-                                                                .permitAll().anyRequest()
-                                                                .authenticated())
-                                .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
-                                .sessionManagement(manager -> manager
-                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                                .authenticationProvider(authenticationProvider()).addFilterBefore(
-                                                authenticationJwtTokenFilter(),
-                                                UsernamePasswordAuthenticationFilter.class);
-                return http.build();
+                http
+                .cors(Customizer.withDefaults())
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(request -> request
+                    .requestMatchers(new AntPathRequestMatcher("/api/auth/**")).permitAll()
+                    .requestMatchers(new AntPathRequestMatcher("/api/**")).permitAll()
+                    .requestMatchers(new AntPathRequestMatcher("/api/test/**")).permitAll()
+                    .requestMatchers(new AntPathRequestMatcher("**")).permitAll()
+                    .anyRequest().authenticated())
+                .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
+                .sessionManagement(manager -> manager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authenticationProvider(authenticationProvider())
+                .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class);
+
+            return http.build();
 
         }
 

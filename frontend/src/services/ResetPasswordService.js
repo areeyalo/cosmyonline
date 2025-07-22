@@ -1,16 +1,14 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 
 const sendForgotPassword = async (email) => {
   let datas = {
     email: email,
   };
-  return await axios
-    .post(`${baseURL}/api/email/forgotpassword`, datas)
+  return await api
+    .post(`/api/email/forgotpassword`, datas)
     .then((response) => {
       return response.data;
     });
-
 };
 
 const checkCode = async (email, code) => {
@@ -18,8 +16,8 @@ const checkCode = async (email, code) => {
     email: email,
     code: code,
   };
-  return await axios
-    .post(`${baseURL}/api/email/checkcode`, datas)
+  return await api
+    .post(`/api/email/checkcode`, datas)
     .then((response) => {
       return response.data;
     });
@@ -30,8 +28,8 @@ const resetPassword = async (email, password) => {
     email: email,
     password: password,
   };
-  return await axios
-    .put(`${baseURL}/api/email/resetpassword`, datas)
+  return await api
+    .put(`/api/email/resetpassword`, datas)
     .then((response) => {
       return response;
     });

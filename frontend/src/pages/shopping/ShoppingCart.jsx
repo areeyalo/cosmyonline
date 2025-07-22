@@ -86,7 +86,9 @@ const ShoppingCart = () => {
     }, [customerId]);
 
     useEffect(() => {
+        if(companyId) {
         getShippingAddressByCompanyIdAndMainAddress(companyId);
+        }
     }, [companyId]);
 
     const handleEditAddress = (address) => {
@@ -149,7 +151,6 @@ const ShoppingCart = () => {
             companyId, "0"
         ).then((res) => {
             setShippingAddress(res.data);
-            console.log(res.data)
             dispatch(unLoading());
         }).catch((err) => {
             setShippingAddress([]);
@@ -211,7 +212,6 @@ const ShoppingCart = () => {
                             await OrderService.updateStep(order.orderNo, customerId);
 
                             localStorage.setItem('orderDetails', JSON.stringify(order));
-                            console.log('Order stored in localStorage:', order);
                             dispatch(unLoading());
                             window.location.href = `/shoppingcart/confirm/status/${order.status}`;
                         } catch (err) {

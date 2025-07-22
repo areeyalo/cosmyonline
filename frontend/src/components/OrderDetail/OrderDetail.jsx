@@ -204,7 +204,6 @@ const OrderDetail = (props) => {
 
             if (result.isConfirmed) {
                 dispatch(showLoading());
-                console.log(cartEdit)
                   await CartsService.updateReqQty(
                         customerId,
                         cartEdit
