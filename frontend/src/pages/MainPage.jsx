@@ -100,7 +100,6 @@ const MainPage = () => {
 
         let priceText = price;
         let pathLocation = `product/${res.productId}`;
-        console.log(priceText)
         return (
           <Grid
             item
@@ -211,7 +210,7 @@ const MainPage = () => {
   };
   useEffect(() => {
     //check session
-    authendService.checkSession(accessToken);
+    // authendService.checkSession(accessToken);
     getCategoryList();
     getProductList(0, pageSize, "productName", keyword, productGroup);
   }, []);

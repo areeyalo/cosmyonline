@@ -87,7 +87,6 @@ export default function ForgotPassword() {
       //check valid email
       ResetPasswordService.sendForgotPassword(email)
         .then((response) => {
-          console.log(response);
           setElement(false, true, false);
           //setIsBack(true);
           dispatch(unLoading());
@@ -124,7 +123,6 @@ export default function ForgotPassword() {
       //check valid email
       ResetPasswordService.checkCode(email, code)
         .then((data) => {
-          console.log(data);
           dispatch(unLoading());
           let getCode = data.code;
           if (getCode == code) {
@@ -151,7 +149,6 @@ export default function ForgotPassword() {
     dispatch(showLoading());
     ResetPasswordService.sendForgotPassword(email)
       .then((response) => {
-        console.log(response);
         dispatch(unLoading());
         setEmail(email);
         //window.location.href = "/forgotpassword";
@@ -187,7 +184,6 @@ export default function ForgotPassword() {
       ResetPasswordService.resetPassword(email, confirmpassword)
         .then((response) => {
           dispatch(unLoading());
-          console.log(response);
           if (response.data == "success") {
             AlertService.showMessageSuccessAndRedirect("Update Password Successfully.","/");
           }else{

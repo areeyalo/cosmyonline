@@ -137,7 +137,6 @@ const HistoryDetail = () => {
             orderId
         ).then((res) => {
             setAddressData(res.data);
-            console.log(res.data)
         }).catch((err) => {
             setAddressData([]);
             console.log(err);

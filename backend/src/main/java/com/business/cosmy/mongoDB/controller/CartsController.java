@@ -50,8 +50,12 @@ public class CartsController {
 
 	@GetMapping("/get")
 	public ResponseEntity<Carts> getCarts(@RequestParam Integer customerId) {
-		Carts customers = cartsService.getCartByCustomerId(customerId);
-		return ResponseEntity.ok(customers);
+		Carts data = cartsService.getCartByCustomerId(customerId);
+		if(data != null) {
+			return ResponseEntity.ok(data);
+		}else {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+		}
 	}
 
 	@PostMapping("/additem")

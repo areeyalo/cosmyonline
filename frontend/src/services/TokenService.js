@@ -1,30 +1,48 @@
-//Set User
 const setUser = (user) => {
   localStorage.setItem("user", JSON.stringify(user));
+  if (user.accessToken) {
+    localStorage.setItem("accessToken", user.accessToken);
+  }
+};
+
+const getUser = () => {
+  const userStr = localStorage.getItem("user");
+  if (!userStr) return null;
+  try {
+    return JSON.parse(userStr);
+  } catch {
+    return null;
+  }
 };
 
 const getAccessToken = () => {
-  let accesToken =
-    localStorage.getItem("accessToken") == null
-      ? ""
-      : localStorage.getItem("accessToken");
-  return accesToken;
+  const accessToken = localStorage.getItem("accessToken");
+  if (accessToken) return accessToken;
+
+  const user = getUser();
+  return user?.accessToken || null;
 };
+
 const setAccessToken = (accessToken) => {
   localStorage.setItem("accessToken", accessToken);
 };
-const removeAccessToken = () => {
+
+const removeUser = () => {
+  localStorage.removeItem("user");
   localStorage.removeItem("accessToken");
 };
+
 const clearLocalStorage = () => {
   localStorage.clear();
 };
+
 const TokenService = {
   setUser,
+  getUser,
   getAccessToken,
   setAccessToken,
+  removeUser,
   clearLocalStorage,
-  removeAccessToken,
 };
 
 export default TokenService;

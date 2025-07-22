@@ -1,6 +1,5 @@
-import axios from "axios";
 import TokenService from "./TokenService";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 
 const login = async (username, password) => {
   let headers = {
@@ -14,31 +13,30 @@ const login = async (username, password) => {
     username,
     password,
   };
-  return await axios
-    .post(`${baseURL}/api/auth/signin`, datas)
+  return await api
+    .post(`/api/auth/signin`, datas)
     .then((response) => {
       if (response.data.accessToken) {
         TokenService.setUser(response.data);
-        console.log(
-          localStorage.getItem("user", JSON.stringify(response.data))
-        );
       }
 
       return response.data;
     });
 };
 
-const checkSession = (accessToken) => {
-  if (accessToken.length <= 0) {
-    sessionStorage.setItem(
-      "error_message",
-      "You cannot access page. Please Login"
-    );
-    window.location.href = "/";
-  }
-};
+// const checkSession = (accessToken) => {
+//   console.log("accessToken: ", accessToken);
+
+//   if (!accessToken || accessToken.length === 0) {
+//     sessionStorage.setItem(
+//       "error_message",
+//       "You cannot access page. Please Login"
+//     );
+//     window.location.href = "/";
+//   }
+// };
 const authendService = {
   login,
-  checkSession,
+  // checkSession,
 };
 export default authendService;

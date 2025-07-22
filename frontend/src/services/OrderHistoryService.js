@@ -1,5 +1,5 @@
-import axios from 'axios';
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
+
 const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -9,8 +9,8 @@ const headers = {
   };
 
 const findByCustomerId = async (pageNo, pageSize, search, custId, companyId, startDate, endDate, filterId_group ) => {
-    const url = `${baseURL}/api/carts/orderHistory/${custId}/${companyId}`; 
-    return await axios
+    const url = `/api/carts/orderHistory/${custId}/${companyId}`; 
+    return await api
         .get(url, {
             params: { pageNo, pageSize, sortBy: 'orderDate,stepId_group', search, startDate, endDate, filterId_group},
             headers: headers,
@@ -25,9 +25,9 @@ const findByCustomerId = async (pageNo, pageSize, search, custId, companyId, sta
 };
 
 const getOrderCount = async (custId) => {
-    const url = `${baseURL}/api/carts/orderHistoryCount/${custId}`; 
+    const url = `/api/carts/orderHistoryCount/${custId}`; 
     try {
-        const response = await axios.get(url);
+        const response = await api.get(url);
         return response.data;
     } catch (error) {
         console.error("Error fetching order history count:", error);
@@ -36,9 +36,9 @@ const getOrderCount = async (custId) => {
 }
 
 const getStepIdGroup = async () => {
-    const url = `${baseURL}/api/carts/stepIdGroup`; 
+    const url = `/api/carts/stepIdGroup`; 
     try {
-        const response = await axios.get(url);
+        const response = await api.get(url);
         return response.data;
     } catch (error) {
         console.error("Error fetching stepIdGroup:", error);

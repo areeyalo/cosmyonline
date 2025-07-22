@@ -134,7 +134,7 @@ const HistoryPage = () => {
 
     useEffect(() => {
         //check session
-        authendService.checkSession(accessToken);
+        // authendService.checkSession(accessToken);
         fetchData2();
         fetchData(pageNo, pageSize, search, startDate, endDate, filterId_group);
     }, []);

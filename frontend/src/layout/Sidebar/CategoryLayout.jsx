@@ -15,7 +15,6 @@ const CategoryLayout = () => {
     
     await ItemCategoryService.getItemCategorylist().then((response) => {
         setData(response.data);
-        console.log(response.data)
         dispatch(unLoading());
       }).catch((err) => {
         setData([]);

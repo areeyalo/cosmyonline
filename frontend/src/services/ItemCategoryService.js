@@ -1,8 +1,7 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 
 const getItemCategorylist = () => {
-  return axios.get(`${baseURL}/api/category/list`);
+  return api.get(`/api/category/list`);
 };
 const ItemCategoryService = {
   getItemCategorylist,

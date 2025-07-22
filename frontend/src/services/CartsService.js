@@ -1,42 +1,41 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 
 const getCarts = (customerId)=>{
-    return axios.get(`${baseURL}/api/carts/get?customerId=${customerId}`);
+    return api.get(`/api/carts/get?customerId=${customerId}`);
 }
 
 //New Create Cart
 const createCart = (customerId,body)=>{
-    return axios.post(`${baseURL}/api/carts/create?customerId=${customerId}`,
+    return api.post(`/api/carts/create?customerId=${customerId}`,
         body
     );
 }
 
 //New Items Cart
 const createItemsCart = (customerId,productId,color,body)=>{
-    return axios.post(`${baseURL}/api/carts/additem?customerId=${customerId}&productId=${productId}&color=${color}`,
+    return api.post(`/api/carts/additem?customerId=${customerId}&productId=${productId}&color=${color}`,
         body
     );
 }
 
 //Update reqQty in cart
 const updateReqQty = (customerId,itemRequests)=>{
-    return axios.put(`${baseURL}/api/carts/updateqty?customerId=${customerId}`,
+    return api.put(`/api/carts/updateqty?customerId=${customerId}`,
         itemRequests
     );
 }
 
 //Delete item in cart
 const delItem = (customerId, productId, color, cup, size) => {
-    return axios.delete(`${baseURL}/api/carts/removeItem?customerId=${customerId}&productId=${productId}&color=${color}&cup=${cup}&size=${size}`);
+    return api.delete(`/api/carts/removeItem?customerId=${customerId}&productId=${productId}&color=${color}&cup=${cup}&size=${size}`);
 };
 
 const updateCart = (customerId, orderNo) => {
-    return axios.put(`${baseURL}/api/carts/updateCarts?customerId=${customerId}&orderNo=${orderNo}`);
+    return api.put(`/api/carts/updateCarts?customerId=${customerId}&orderNo=${orderNo}`);
 }
 
 const reOrder = (customerId,body) => {
-    return axios.post(`${baseURL}/api/carts/reorder?customerId=${customerId}`,
+    return api.post(`/api/carts/reorder?customerId=${customerId}`,
         body
     );
 }
