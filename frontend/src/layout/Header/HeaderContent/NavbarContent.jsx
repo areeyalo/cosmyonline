@@ -34,6 +34,7 @@ import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import { Outlet } from "react-router-dom";
 import logoPath from "../../../assets/images/logos/logo.jpg";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+import FileExport from '@mui/icons-material/FileUploadOutlined';
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import MailIcon from "@mui/icons-material/Mail";
 import NotificationsIcon from "@mui/icons-material/Notifications";
@@ -255,6 +256,19 @@ const NavbarContent = (props) => {
 
           <Box sx={{ flexGrow: 1 }} />
           <Box sx={{ display: { xs: "none", md: "flex" } }}>
+             <Tooltip title="Export Excel">
+            <IconButton
+              id="ExportIcon"
+              size="large"
+              aria-label="Export"
+              color="inherit"
+              href="/ExportExcel"
+            >
+              
+            <FileExport sx={{ color: "primary.main" }} />
+             
+            </IconButton>
+            </Tooltip>
              <Tooltip title="Shopping Cart">
             <IconButton
               id="cartIcon"

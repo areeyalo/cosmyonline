@@ -2,6 +2,7 @@ import { lazy } from "react";
 import Loadable from "../components/third-party/Loadable";
 import NavbarContent from "../layout/Header/HeaderContent/NavbarContent";
 import ProfilePage from "../pages/profile";
+import ExportExcel from "../pages/ExportExcel";
 import ShoppingCart from "../pages/shopping/ShoppingCart";
 import HistoryPage from "../pages/shopping/HistoryPage";
 import SideBarLayout from "../layout/Sidebar/SideBarLayout";
@@ -37,6 +38,11 @@ const MainRoutes = {
     {
       path: "profile",
       element: <ProfilePage />,
+      errorElement: <ErrorPage />,
+    },
+    {
+      path: "ExportExcel",
+      element: <ExportExcel />,
       errorElement: <ErrorPage />,
     },
     {
