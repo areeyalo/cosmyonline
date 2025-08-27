@@ -21,7 +21,7 @@ public class PrintReportController {
 	@Autowired
 	PrintReportService printReportSerivce;
 	
-	@GetMapping("/quotation/orderno/{orderno}")
+	@GetMapping("/printQuotationReport/orderno/{orderno}")
 	public void exportprintQuotationReport(
 			HttpServletResponse response,
 			@PathVariable String orderno) {
@@ -32,6 +32,29 @@ public class PrintReportController {
 			response.setHeader(headerKey, headerValue);
 
 			printReportSerivce.generateQuotationReport(response, orderno);
+
+		} catch (Exception e) { 
+			e.printStackTrace(); 
+		
+			try {
+				response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+						"Error generating report: " + e.getMessage());
+			} catch (IOException ioException) {
+				ioException.printStackTrace();
+			}
+		}
+	}
+	@GetMapping("/printQuotationReportNoItem/orderno/{orderno}")
+	public void exportprintQuotationReportNoItem (
+			HttpServletResponse response,
+			@PathVariable String orderno) {
+		try {
+			response.setContentType("application/pdf");
+			String headerKey = "Content-Disposition";
+			String headerValue = "attachment; filename=PrintQuotationReport" + orderno + ".pdf";
+			response.setHeader(headerKey, headerValue);
+
+			printReportSerivce.generateQuotationReportNoItem(response, orderno);
 
 		} catch (Exception e) { 
 			e.printStackTrace(); 

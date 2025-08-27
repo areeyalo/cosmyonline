@@ -12,13 +12,16 @@ import org.springframework.data.domain.Sort;
 
 import com.business.cosmy.dto.OrderHistoryDTO;
 import com.business.cosmy.repositories.jdbc.OrderHistoryRepositoryJdbc;
-
+import com.business.cosmy.repositories.jdbc.ReportRepositoryJdbc;
 import com.business.cosmy.dto.StepIdGroupDTO;
 @Service
 public class OrderHistoryService {
 
     @Autowired
     private OrderHistoryRepositoryJdbc orderHistoryRepositoryjdbc;
+    
+    @Autowired
+    private ReportRepositoryJdbc reportRepositoryJdbc;
 
     public Page<OrderHistoryDTO> findByCustomerId(Integer pageNo, Integer pageSize, String sortBy, String search, Integer custId, Integer companyId, String startDate, String endDate, Integer filterId_group) { 
         //Sort sort = Sort.by(Sort.Direction.ASC, "companyName");
@@ -43,6 +46,10 @@ public class OrderHistoryService {
     }
 	    Pageable paging = PageRequest.of(pageNo, pageSize, sort);
         Page<OrderHistoryDTO> result = orderHistoryRepositoryjdbc.findByCustomerId(paging, search, custId, companyId, startDate, endDate, filterId_group);
+        result.getContent().forEach(dto -> {
+            Integer count = reportRepositoryJdbc.findOrderStockShortage(dto.getOrderNo());
+            dto.setStockShortage(count);
+        });
     return result;
     }
 

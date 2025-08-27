@@ -362,24 +362,40 @@ const HistoryPage = () => {
         };
     };
 
-    const handleDownloadQuotaionReport = async (orderNo) => {
-        dispatch(showLoading());
-        try {
-            const response = await PrintReportService.PrintQuotationReport(orderNo);
-            const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
-            const link = document.createElement("a");
-            link.href = url;
-            link.setAttribute("download", `Quotation_${orderNo}.pdf`);
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-        } catch (error) {
-            console.error("Download failed:", error);
-            alert("ไม่สามารถดาวน์โหลดเอกสารได้");
-        }
-        dispatch(unLoading());
-    };
-
+  const handleDownloadQuotationReport = async (orderno) => {
+    dispatch(showLoading());
+    try {
+      const response = await PrintReportService.downloadQuotationReport(orderno);
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `QuotationReport_${orderno}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error("Download failed:", error);
+      alert("ไม่สามารถดาวน์โหลดเอกสารได้");
+    }
+    dispatch(unLoading());
+  };
+  const handleDownloadQuotationReportNoItem = async (orderno) => {
+    dispatch(showLoading());
+    try {
+      const response = await PrintReportService.downloadQuotationReportNoItem(orderno);
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `QuotationReport_${orderno}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error("Download failed:", error);
+      alert("ไม่สามารถดาวน์โหลดเอกสารได้");
+    }
+    dispatch(unLoading());
+  };
 
     return (
         <Grid container lg={12} sx={{ minHeight: "100vh" }}>
@@ -787,7 +803,13 @@ const HistoryPage = () => {
                                                             <Tooltip title="Quotation">
                                                                 <Box
                                                                     onClick={() => {
-                                                                        handleDownloadQuotaionReport(row.orderNo);
+                                                                        if (row.stockShortage == 1) {
+                                                                            handleDownloadQuotationReportNoItem(row.orderNo);
+                                                                        }else if (row.stockShortage == 0){
+                                                                            handleDownloadQuotationReport(row.orderNo);
+                                                                        } else {
+                                                                            AlertService.showMessageError("ไม่สามารถดาวน์โหลดเอกสารได้ เนื่องจากยังไม่ได้รับการอนุมัติ ");
+                                                                        }
                                                                     }}
                                                                     sx={{
                                                                         color: 'secondary.contrastText',

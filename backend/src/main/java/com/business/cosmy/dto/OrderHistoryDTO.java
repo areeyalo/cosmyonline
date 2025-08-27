@@ -18,5 +18,6 @@ public class OrderHistoryDTO {
     private Integer stepId_group;
     private String stepId_group_name;
     private Integer show_stepId_group;
+    private Integer stockShortage;
 
 }
