@@ -1,13 +1,20 @@
 import api from "./api";
 
-const PrintQuotationReport = (orderNo) => {
-    return api.get(`/api/print/report/quotation/orderno/${orderNo}`, {
+const downloadQuotationReport = async (orderno) => {
+  return await api.get(`/api/print/report/printQuotationReport/orderno/${orderno}`, {
     responseType: "blob",
   });
-}
+};
+
+const downloadQuotationReportNoItem = async (orderno) => {
+  return await api.get(`/api/print/report/printQuotationReportNoItem/orderno/${orderno}`, {
+    responseType: "blob",
+  });
+};
 
 const PrintReportService = {
-    PrintQuotationReport,
+    downloadQuotationReport,
+    downloadQuotationReportNoItem
 
 }
 

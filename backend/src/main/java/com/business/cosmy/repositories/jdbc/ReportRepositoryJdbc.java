@@ -2,13 +2,15 @@ package com.business.cosmy.repositories.jdbc;
 
 import java.util.List;
 
-import com.business.cosmy.dto.PrintQuotationReportDTO;
+import com.business.cosmy.dto.OrderNoPrintQuotationReportDTO;
 
 public interface ReportRepositoryJdbc {
 
-	 List<PrintQuotationReportDTO> PrintQuotationPageReportByOrderNo(String orderno);
+	 List<OrderNoPrintQuotationReportDTO> PrintQuotationPageReportByOrderNo(String orderno);
 	    
-	 List<PrintQuotationReportDTO> PrintQuotationReportByOrderNo(String orderno);
+	 List<OrderNoPrintQuotationReportDTO> PrintQuotationReportByOrderNo(String orderno);
 	     
-	 List<PrintQuotationReportDTO> PrintQuotationNoItemsReportByOrderNo(String orderno);
+	 List<OrderNoPrintQuotationReportDTO> PrintQuotationNoItemsReportByOrderNo(String orderno);
+	 
+	 Integer findOrderStockShortage(String orderNo);
 }
