@@ -30,7 +30,7 @@ public class ExportRepositoryJdbcImpl implements ExportRepositoryJdbc {
 
         String checkOrderNoSql = """
                     SELECT COUNT(1)
-                    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D
+                    FROM CM_SAP_SALES_ORDER_D
                     WHERE ORDER_NO LIKE ?
                 """;
 
@@ -92,11 +92,11 @@ public class ExportRepositoryJdbcImpl implements ExportRepositoryJdbc {
 
                                 ORDER BY dd.ORDER_NO
                             ) AS row_no
-                        FROM cosmy_online.dbo.cm_sap_sales_order_d d
-                        INNER JOIN cosmy_online.dbo.cmy_demand_order_d dd ON d.order_no = dd.order_no
-                        INNER JOIN cosmy_online.dbo.cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO AND d.SALES_NUMBER = h.SALES_ORDER_NO
+                        FROM cm_sap_sales_order_d d
+                        INNER JOIN cmy_demand_order_d dd ON d.order_no = dd.order_no
+                        INNER JOIN cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO AND d.SALES_NUMBER = h.SALES_ORDER_NO
 
-                        INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO
+                        INNER JOIN cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO
                         WHERE LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR
                             AND dh.STEP_ID >= 50
                             AND dh.STEP_ID != 99
@@ -142,7 +142,7 @@ public class ExportRepositoryJdbcImpl implements ExportRepositoryJdbc {
     public long countItems(String startDate, String endDate, String search) {
         String checkOrderNoSql = """
                     SELECT COUNT(1)
-                    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D
+                    FROM CM_SAP_SALES_ORDER_D
                     WHERE ORDER_NO LIKE ?
                 """;
 
@@ -197,10 +197,10 @@ public class ExportRepositoryJdbcImpl implements ExportRepositoryJdbc {
                             PARTITION BY dd.ORDER_NO, h.BILLING_NO, d.REF_ID, LEFT(d.MATERIAL, 6), (d.SUB_TOTAL / d.CUM_CF_QTY) * 1.07
                             ORDER BY dd.ORDER_NO
                         ) AS row_no
-                    FROM cosmy_online.dbo.cm_sap_sales_order_d d
-                    INNER JOIN cosmy_online.dbo.cmy_demand_order_d dd ON d.order_no = dd.order_no
-                    INNER JOIN cosmy_online.dbo.cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO AND d.SALES_NUMBER = h.SALES_ORDER_NO
-                    INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO
+                    FROM cm_sap_sales_order_d d
+                    INNER JOIN cmy_demand_order_d dd ON d.order_no = dd.order_no
+                    INNER JOIN cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO AND d.SALES_NUMBER = h.SALES_ORDER_NO
+                    INNER JOIN cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO
                     WHERE LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR
                         AND dh.STEP_ID >= 50
                         AND dh.STEP_ID != 99
